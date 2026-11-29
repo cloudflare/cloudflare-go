@@ -237,6 +237,8 @@ type CertificatePackCertificateUpdateResponseSSL struct {
 	BundleMethod BundleMethod `json:"bundle_method"`
 	// The Certificate Authority that will issue the certificate.
 	CertificateAuthority shared.CertificateCA `json:"certificate_authority"`
+	// List of SSL certificates for the custom hostname.
+	Certificates []CertificatePackCertificateUpdateResponseSSLCertificate `json:"certificates"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrID string `json:"custom_csr_id"`
 	// DCV Delegation records for domain validation.
@@ -276,6 +278,7 @@ type certificatePackCertificateUpdateResponseSSLJSON struct {
 	ID                   apijson.Field
 	BundleMethod         apijson.Field
 	CertificateAuthority apijson.Field
+	Certificates         apijson.Field
 	CustomCsrID          apijson.Field
 	DCVDelegationRecords apijson.Field
 	ExpiresOn            apijson.Field
@@ -300,6 +303,49 @@ func (r *CertificatePackCertificateUpdateResponseSSL) UnmarshalJSON(data []byte)
 }
 
 func (r certificatePackCertificateUpdateResponseSSLJSON) RawJSON() string {
+	return r.raw
+}
+
+type CertificatePackCertificateUpdateResponseSSLCertificate struct {
+	// Custom hostname SSL certificate identifier tag.
+	ID string `json:"id"`
+	// The time the certificate expires on.
+	ExpiresOn time.Time `json:"expires_on" format:"date-time"`
+	// The SHA-256 fingerprint of the certificate.
+	FingerprintSha256 string `json:"fingerprint_sha256"`
+	// The time the certificate was issued.
+	IssuedOn time.Time `json:"issued_on" format:"date-time"`
+	// The issuer on the certificate.
+	Issuer string `json:"issuer"`
+	// The serial number on the certificate.
+	SerialNumber string `json:"serial_number"`
+	// The signature on the certificate.
+	Signature string `json:"signature"`
+	// The time the custom certificate was uploaded.
+	UploadedOn time.Time                                                  `json:"uploaded_on" format:"date-time"`
+	JSON       certificatePackCertificateUpdateResponseSSLCertificateJSON `json:"-"`
+}
+
+// certificatePackCertificateUpdateResponseSSLCertificateJSON contains the JSON
+// metadata for the struct [CertificatePackCertificateUpdateResponseSSLCertificate]
+type certificatePackCertificateUpdateResponseSSLCertificateJSON struct {
+	ID                apijson.Field
+	ExpiresOn         apijson.Field
+	FingerprintSha256 apijson.Field
+	IssuedOn          apijson.Field
+	Issuer            apijson.Field
+	SerialNumber      apijson.Field
+	Signature         apijson.Field
+	UploadedOn        apijson.Field
+	raw               string
+	ExtraFields       map[string]apijson.Field
+}
+
+func (r *CertificatePackCertificateUpdateResponseSSLCertificate) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r certificatePackCertificateUpdateResponseSSLCertificateJSON) RawJSON() string {
 	return r.raw
 }
 
