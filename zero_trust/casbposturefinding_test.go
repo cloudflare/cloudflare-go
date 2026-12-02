@@ -41,7 +41,7 @@ func TestCasbPostureFindingListWithOptionalParams(t *testing.T) {
 		Observation:       cloudflare.F(zero_trust.CasbPostureFindingListParamsObservationActivity),
 		Order:             cloudflare.F(zero_trust.CasbPostureFindingListParamsOrderFindingName),
 		Page:              cloudflare.F(int64(0)),
-		PerPage:           cloudflare.F(int64(0)),
+		PerPage:           cloudflare.F(int64(1)),
 		Product:           cloudflare.F(zero_trust.CasbPostureFindingListParamsProductCloud),
 		Search:            cloudflare.F("search"),
 		Severity:          cloudflare.F(zero_trust.CasbPostureFindingListParamsSeverityCritical),

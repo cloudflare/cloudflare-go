@@ -2564,6 +2564,11 @@ func (r AccessApplicationNewResponseEndUserApplication) implementsAccessApplicat
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewResponseEndUserApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationNewResponseEndUserApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationNewResponseEndUserApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Managed OAuth is required for end user applications and cannot be disabled.
@@ -2577,6 +2582,7 @@ type AccessApplicationNewResponseEndUserApplicationOAuthConfiguration struct {
 // the JSON metadata for the struct
 // [AccessApplicationNewResponseEndUserApplicationOAuthConfiguration]
 type accessApplicationNewResponseEndUserApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -2589,6 +2595,35 @@ func (r *AccessApplicationNewResponseEndUserApplicationOAuthConfiguration) Unmar
 }
 
 func (r accessApplicationNewResponseEndUserApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewResponseEndUserApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                    `json:"enabled"`
+	JSON    accessApplicationNewResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationNewResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationNewResponseEndUserApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationNewResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationNewResponseEndUserApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationNewResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -2704,7 +2739,8 @@ type AccessApplicationNewResponseEndUserApplicationDestination struct {
 	// This field can have the runtime type of [[]DestinationOverride].
 	Overrides interface{}                                                    `json:"overrides"`
 	Type      AccessApplicationNewResponseEndUserApplicationDestinationsType `json:"type"`
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI string `json:"uri"`
 	// The ID of the Cloudflare Worker to secure.
 	WorkerID string                                                        `json:"worker_id"`
@@ -2790,7 +2826,8 @@ func init() {
 }
 
 type AccessApplicationNewResponseEndUserApplicationDestinationsAccessEndUserPublicDestination struct {
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI string `json:"uri" api:"required"`
 	// Rules that override how Access handles requests to this destination. Each rule
 	// can make a matching path public, bypassing Access authentication. Overrides are
@@ -3218,6 +3255,7 @@ type AccessApplicationNewResponseSelfHostedApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -3336,6 +3374,7 @@ type AccessApplicationNewResponseSelfHostedApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationNewResponseSelfHostedApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -3786,6 +3825,11 @@ func (r AccessApplicationNewResponseSelfHostedApplicationMfaConfigAllowedAuthent
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewResponseSelfHostedApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -3801,6 +3845,7 @@ type AccessApplicationNewResponseSelfHostedApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationNewResponseSelfHostedApplicationOAuthConfiguration]
 type accessApplicationNewResponseSelfHostedApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -3813,6 +3858,35 @@ func (r *AccessApplicationNewResponseSelfHostedApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationNewResponseSelfHostedApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationNewResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -5364,6 +5438,7 @@ type AccessApplicationNewResponseBrowserSSHApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -5482,6 +5557,7 @@ type AccessApplicationNewResponseBrowserSSHApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationNewResponseBrowserSSHApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -5932,6 +6008,11 @@ func (r AccessApplicationNewResponseBrowserSSHApplicationMfaConfigAllowedAuthent
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewResponseBrowserSSHApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -5947,6 +6028,7 @@ type AccessApplicationNewResponseBrowserSSHApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationNewResponseBrowserSSHApplicationOAuthConfiguration]
 type accessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -5959,6 +6041,35 @@ func (r *AccessApplicationNewResponseBrowserSSHApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationNewResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -6768,6 +6879,7 @@ type AccessApplicationNewResponseBrowserVNCApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -6886,6 +6998,7 @@ type AccessApplicationNewResponseBrowserVNCApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationNewResponseBrowserVNCApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -7336,6 +7449,11 @@ func (r AccessApplicationNewResponseBrowserVNCApplicationMfaConfigAllowedAuthent
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewResponseBrowserVNCApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -7351,6 +7469,7 @@ type AccessApplicationNewResponseBrowserVNCApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationNewResponseBrowserVNCApplicationOAuthConfiguration]
 type accessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -7363,6 +7482,35 @@ func (r *AccessApplicationNewResponseBrowserVNCApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationNewResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -10360,6 +10508,7 @@ type AccessApplicationNewResponseBrowserRDPApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -10478,6 +10627,7 @@ type AccessApplicationNewResponseBrowserRDPApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationNewResponseBrowserRDPApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -10928,6 +11078,11 @@ func (r AccessApplicationNewResponseBrowserRDPApplicationMfaConfigAllowedAuthent
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewResponseBrowserRDPApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -10943,6 +11098,7 @@ type AccessApplicationNewResponseBrowserRDPApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationNewResponseBrowserRDPApplicationOAuthConfiguration]
 type accessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -10955,6 +11111,35 @@ func (r *AccessApplicationNewResponseBrowserRDPApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationNewResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -11678,6 +11863,7 @@ type AccessApplicationNewResponseMcpServerApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -11796,6 +11982,7 @@ type AccessApplicationNewResponseMcpServerApplicationDestinationsPublicDestinati
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                            `json:"uri"`
 	JSON accessApplicationNewResponseMcpServerApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -12198,6 +12385,11 @@ func (r AccessApplicationNewResponseMcpServerApplicationDestinationsType) IsKnow
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewResponseMcpServerApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationNewResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationNewResponseMcpServerApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -12213,6 +12405,7 @@ type AccessApplicationNewResponseMcpServerApplicationOAuthConfiguration struct {
 // the JSON metadata for the struct
 // [AccessApplicationNewResponseMcpServerApplicationOAuthConfiguration]
 type accessApplicationNewResponseMcpServerApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -12225,6 +12418,35 @@ func (r *AccessApplicationNewResponseMcpServerApplicationOAuthConfiguration) Unm
 }
 
 func (r accessApplicationNewResponseMcpServerApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                      `json:"enabled"`
+	JSON    accessApplicationNewResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationNewResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationNewResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationNewResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationNewResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationNewResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -12952,6 +13174,7 @@ type AccessApplicationNewResponseMcpServerPortalApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -13070,6 +13293,7 @@ type AccessApplicationNewResponseMcpServerPortalApplicationDestinationsPublicDes
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                                  `json:"uri"`
 	JSON accessApplicationNewResponseMcpServerPortalApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -13472,6 +13696,11 @@ func (r AccessApplicationNewResponseMcpServerPortalApplicationDestinationsType) 
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -13487,6 +13716,7 @@ type AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfiguration st
 // contains the JSON metadata for the struct
 // [AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfiguration]
 type accessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -13499,6 +13729,35 @@ func (r *AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfiguratio
 }
 
 func (r accessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                            `json:"enabled"`
+	JSON    accessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationNewResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -14521,6 +14780,11 @@ func (r AccessApplicationUpdateResponseEndUserApplication) implementsAccessAppli
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateResponseEndUserApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Managed OAuth is required for end user applications and cannot be disabled.
@@ -14534,6 +14798,7 @@ type AccessApplicationUpdateResponseEndUserApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationUpdateResponseEndUserApplicationOAuthConfiguration]
 type accessApplicationUpdateResponseEndUserApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -14546,6 +14811,35 @@ func (r *AccessApplicationUpdateResponseEndUserApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationUpdateResponseEndUserApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationUpdateResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -14661,7 +14955,8 @@ type AccessApplicationUpdateResponseEndUserApplicationDestination struct {
 	// This field can have the runtime type of [[]DestinationOverride].
 	Overrides interface{}                                                       `json:"overrides"`
 	Type      AccessApplicationUpdateResponseEndUserApplicationDestinationsType `json:"type"`
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI string `json:"uri"`
 	// The ID of the Cloudflare Worker to secure.
 	WorkerID string                                                           `json:"worker_id"`
@@ -14747,7 +15042,8 @@ func init() {
 }
 
 type AccessApplicationUpdateResponseEndUserApplicationDestinationsAccessEndUserPublicDestination struct {
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI string `json:"uri" api:"required"`
 	// Rules that override how Access handles requests to this destination. Each rule
 	// can make a matching path public, bypassing Access authentication. Overrides are
@@ -15176,6 +15472,7 @@ type AccessApplicationUpdateResponseSelfHostedApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -15294,6 +15591,7 @@ type AccessApplicationUpdateResponseSelfHostedApplicationDestinationsPublicDesti
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                                `json:"uri"`
 	JSON accessApplicationUpdateResponseSelfHostedApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -15744,6 +16042,11 @@ func (r AccessApplicationUpdateResponseSelfHostedApplicationMfaConfigAllowedAuth
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -15759,6 +16062,7 @@ type AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfiguration stru
 // contains the JSON metadata for the struct
 // [AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfiguration]
 type accessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -15771,6 +16075,35 @@ func (r *AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfiguration)
 }
 
 func (r accessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                          `json:"enabled"`
+	JSON    accessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationUpdateResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -17324,6 +17657,7 @@ type AccessApplicationUpdateResponseBrowserSSHApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -17442,6 +17776,7 @@ type AccessApplicationUpdateResponseBrowserSSHApplicationDestinationsPublicDesti
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                                `json:"uri"`
 	JSON accessApplicationUpdateResponseBrowserSSHApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -17892,6 +18227,11 @@ func (r AccessApplicationUpdateResponseBrowserSSHApplicationMfaConfigAllowedAuth
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -17907,6 +18247,7 @@ type AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfiguration stru
 // contains the JSON metadata for the struct
 // [AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfiguration]
 type accessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -17919,6 +18260,35 @@ func (r *AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfiguration)
 }
 
 func (r accessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                          `json:"enabled"`
+	JSON    accessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationUpdateResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -18729,6 +19099,7 @@ type AccessApplicationUpdateResponseBrowserVNCApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -18847,6 +19218,7 @@ type AccessApplicationUpdateResponseBrowserVNCApplicationDestinationsPublicDesti
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                                `json:"uri"`
 	JSON accessApplicationUpdateResponseBrowserVNCApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -19297,6 +19669,11 @@ func (r AccessApplicationUpdateResponseBrowserVNCApplicationMfaConfigAllowedAuth
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -19312,6 +19689,7 @@ type AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfiguration stru
 // contains the JSON metadata for the struct
 // [AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfiguration]
 type accessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -19324,6 +19702,35 @@ func (r *AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfiguration)
 }
 
 func (r accessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                          `json:"enabled"`
+	JSON    accessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationUpdateResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -22325,6 +22732,7 @@ type AccessApplicationUpdateResponseBrowserRDPApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -22443,6 +22851,7 @@ type AccessApplicationUpdateResponseBrowserRDPApplicationDestinationsPublicDesti
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                                `json:"uri"`
 	JSON accessApplicationUpdateResponseBrowserRDPApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -22893,6 +23302,11 @@ func (r AccessApplicationUpdateResponseBrowserRDPApplicationMfaConfigAllowedAuth
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -22908,6 +23322,7 @@ type AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfiguration stru
 // contains the JSON metadata for the struct
 // [AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfiguration]
 type accessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -22920,6 +23335,35 @@ func (r *AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfiguration)
 }
 
 func (r accessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                          `json:"enabled"`
+	JSON    accessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationUpdateResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -23644,6 +24088,7 @@ type AccessApplicationUpdateResponseMcpServerApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -23762,6 +24207,7 @@ type AccessApplicationUpdateResponseMcpServerApplicationDestinationsPublicDestin
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                               `json:"uri"`
 	JSON accessApplicationUpdateResponseMcpServerApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -24164,6 +24610,11 @@ func (r AccessApplicationUpdateResponseMcpServerApplicationDestinationsType) IsK
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateResponseMcpServerApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -24179,6 +24630,7 @@ type AccessApplicationUpdateResponseMcpServerApplicationOAuthConfiguration struc
 // contains the JSON metadata for the struct
 // [AccessApplicationUpdateResponseMcpServerApplicationOAuthConfiguration]
 type accessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -24191,6 +24643,35 @@ func (r *AccessApplicationUpdateResponseMcpServerApplicationOAuthConfiguration) 
 }
 
 func (r accessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                         `json:"enabled"`
+	JSON    accessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationUpdateResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -24920,6 +25401,7 @@ type AccessApplicationUpdateResponseMcpServerPortalApplicationDestination struct
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -25038,6 +25520,7 @@ type AccessApplicationUpdateResponseMcpServerPortalApplicationDestinationsPublic
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                                     `json:"uri"`
 	JSON accessApplicationUpdateResponseMcpServerPortalApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -25440,6 +25923,11 @@ func (r AccessApplicationUpdateResponseMcpServerPortalApplicationDestinationsTyp
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -25455,6 +25943,7 @@ type AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfiguration
 // contains the JSON metadata for the struct
 // [AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfiguration]
 type accessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -25467,6 +25956,35 @@ func (r *AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigura
 }
 
 func (r accessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                               `json:"enabled"`
+	JSON    accessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationUpdateResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -26488,6 +27006,11 @@ func (r AccessApplicationListResponseEndUserApplication) implementsAccessApplica
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationListResponseEndUserApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationListResponseEndUserApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationListResponseEndUserApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Managed OAuth is required for end user applications and cannot be disabled.
@@ -26501,6 +27024,7 @@ type AccessApplicationListResponseEndUserApplicationOAuthConfiguration struct {
 // the JSON metadata for the struct
 // [AccessApplicationListResponseEndUserApplicationOAuthConfiguration]
 type accessApplicationListResponseEndUserApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -26513,6 +27037,35 @@ func (r *AccessApplicationListResponseEndUserApplicationOAuthConfiguration) Unma
 }
 
 func (r accessApplicationListResponseEndUserApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationListResponseEndUserApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                     `json:"enabled"`
+	JSON    accessApplicationListResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationListResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationListResponseEndUserApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationListResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationListResponseEndUserApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationListResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -26628,7 +27181,8 @@ type AccessApplicationListResponseEndUserApplicationDestination struct {
 	// This field can have the runtime type of [[]DestinationOverride].
 	Overrides interface{}                                                     `json:"overrides"`
 	Type      AccessApplicationListResponseEndUserApplicationDestinationsType `json:"type"`
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI string `json:"uri"`
 	// The ID of the Cloudflare Worker to secure.
 	WorkerID string                                                         `json:"worker_id"`
@@ -26714,7 +27268,8 @@ func init() {
 }
 
 type AccessApplicationListResponseEndUserApplicationDestinationsAccessEndUserPublicDestination struct {
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI string `json:"uri" api:"required"`
 	// Rules that override how Access handles requests to this destination. Each rule
 	// can make a matching path public, bypassing Access authentication. Overrides are
@@ -27143,6 +27698,7 @@ type AccessApplicationListResponseSelfHostedApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -27261,6 +27817,7 @@ type AccessApplicationListResponseSelfHostedApplicationDestinationsPublicDestina
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                              `json:"uri"`
 	JSON accessApplicationListResponseSelfHostedApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -27711,6 +28268,11 @@ func (r AccessApplicationListResponseSelfHostedApplicationMfaConfigAllowedAuthen
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationListResponseSelfHostedApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationListResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationListResponseSelfHostedApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -27726,6 +28288,7 @@ type AccessApplicationListResponseSelfHostedApplicationOAuthConfiguration struct
 // contains the JSON metadata for the struct
 // [AccessApplicationListResponseSelfHostedApplicationOAuthConfiguration]
 type accessApplicationListResponseSelfHostedApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -27738,6 +28301,35 @@ func (r *AccessApplicationListResponseSelfHostedApplicationOAuthConfiguration) U
 }
 
 func (r accessApplicationListResponseSelfHostedApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationListResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                        `json:"enabled"`
+	JSON    accessApplicationListResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationListResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationListResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationListResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationListResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationListResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -29290,6 +29882,7 @@ type AccessApplicationListResponseBrowserSSHApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -29408,6 +30001,7 @@ type AccessApplicationListResponseBrowserSSHApplicationDestinationsPublicDestina
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                              `json:"uri"`
 	JSON accessApplicationListResponseBrowserSSHApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -29858,6 +30452,11 @@ func (r AccessApplicationListResponseBrowserSSHApplicationMfaConfigAllowedAuthen
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationListResponseBrowserSSHApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -29873,6 +30472,7 @@ type AccessApplicationListResponseBrowserSSHApplicationOAuthConfiguration struct
 // contains the JSON metadata for the struct
 // [AccessApplicationListResponseBrowserSSHApplicationOAuthConfiguration]
 type accessApplicationListResponseBrowserSSHApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -29885,6 +30485,35 @@ func (r *AccessApplicationListResponseBrowserSSHApplicationOAuthConfiguration) U
 }
 
 func (r accessApplicationListResponseBrowserSSHApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                        `json:"enabled"`
+	JSON    accessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationListResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -30695,6 +31324,7 @@ type AccessApplicationListResponseBrowserVNCApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -30813,6 +31443,7 @@ type AccessApplicationListResponseBrowserVNCApplicationDestinationsPublicDestina
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                              `json:"uri"`
 	JSON accessApplicationListResponseBrowserVNCApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -31263,6 +31894,11 @@ func (r AccessApplicationListResponseBrowserVNCApplicationMfaConfigAllowedAuthen
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationListResponseBrowserVNCApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -31278,6 +31914,7 @@ type AccessApplicationListResponseBrowserVNCApplicationOAuthConfiguration struct
 // contains the JSON metadata for the struct
 // [AccessApplicationListResponseBrowserVNCApplicationOAuthConfiguration]
 type accessApplicationListResponseBrowserVNCApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -31290,6 +31927,35 @@ func (r *AccessApplicationListResponseBrowserVNCApplicationOAuthConfiguration) U
 }
 
 func (r accessApplicationListResponseBrowserVNCApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                        `json:"enabled"`
+	JSON    accessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationListResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -34288,6 +34954,7 @@ type AccessApplicationListResponseBrowserRDPApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -34406,6 +35073,7 @@ type AccessApplicationListResponseBrowserRDPApplicationDestinationsPublicDestina
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                              `json:"uri"`
 	JSON accessApplicationListResponseBrowserRDPApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -34856,6 +35524,11 @@ func (r AccessApplicationListResponseBrowserRDPApplicationMfaConfigAllowedAuthen
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationListResponseBrowserRDPApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -34871,6 +35544,7 @@ type AccessApplicationListResponseBrowserRDPApplicationOAuthConfiguration struct
 // contains the JSON metadata for the struct
 // [AccessApplicationListResponseBrowserRDPApplicationOAuthConfiguration]
 type accessApplicationListResponseBrowserRDPApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -34883,6 +35557,35 @@ func (r *AccessApplicationListResponseBrowserRDPApplicationOAuthConfiguration) U
 }
 
 func (r accessApplicationListResponseBrowserRDPApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                        `json:"enabled"`
+	JSON    accessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationListResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -35607,6 +36310,7 @@ type AccessApplicationListResponseMcpServerApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -35725,6 +36429,7 @@ type AccessApplicationListResponseMcpServerApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationListResponseMcpServerApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -36127,6 +36832,11 @@ func (r AccessApplicationListResponseMcpServerApplicationDestinationsType) IsKno
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationListResponseMcpServerApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationListResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationListResponseMcpServerApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -36142,6 +36852,7 @@ type AccessApplicationListResponseMcpServerApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationListResponseMcpServerApplicationOAuthConfiguration]
 type accessApplicationListResponseMcpServerApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -36154,6 +36865,35 @@ func (r *AccessApplicationListResponseMcpServerApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationListResponseMcpServerApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationListResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationListResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationListResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationListResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationListResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationListResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationListResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -36883,6 +37623,7 @@ type AccessApplicationListResponseMcpServerPortalApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -37001,6 +37742,7 @@ type AccessApplicationListResponseMcpServerPortalApplicationDestinationsPublicDe
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                                   `json:"uri"`
 	JSON accessApplicationListResponseMcpServerPortalApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -37403,6 +38145,11 @@ func (r AccessApplicationListResponseMcpServerPortalApplicationDestinationsType)
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationListResponseMcpServerPortalApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -37418,6 +38165,7 @@ type AccessApplicationListResponseMcpServerPortalApplicationOAuthConfiguration s
 // contains the JSON metadata for the struct
 // [AccessApplicationListResponseMcpServerPortalApplicationOAuthConfiguration]
 type accessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -37430,6 +38178,35 @@ func (r *AccessApplicationListResponseMcpServerPortalApplicationOAuthConfigurati
 }
 
 func (r accessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                             `json:"enabled"`
+	JSON    accessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationListResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -38473,6 +39250,11 @@ func (r AccessApplicationGetResponseEndUserApplication) implementsAccessApplicat
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationGetResponseEndUserApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationGetResponseEndUserApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationGetResponseEndUserApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Managed OAuth is required for end user applications and cannot be disabled.
@@ -38486,6 +39268,7 @@ type AccessApplicationGetResponseEndUserApplicationOAuthConfiguration struct {
 // the JSON metadata for the struct
 // [AccessApplicationGetResponseEndUserApplicationOAuthConfiguration]
 type accessApplicationGetResponseEndUserApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -38498,6 +39281,35 @@ func (r *AccessApplicationGetResponseEndUserApplicationOAuthConfiguration) Unmar
 }
 
 func (r accessApplicationGetResponseEndUserApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationGetResponseEndUserApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                    `json:"enabled"`
+	JSON    accessApplicationGetResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationGetResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationGetResponseEndUserApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationGetResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationGetResponseEndUserApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationGetResponseEndUserApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -38613,7 +39425,8 @@ type AccessApplicationGetResponseEndUserApplicationDestination struct {
 	// This field can have the runtime type of [[]DestinationOverride].
 	Overrides interface{}                                                    `json:"overrides"`
 	Type      AccessApplicationGetResponseEndUserApplicationDestinationsType `json:"type"`
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI string `json:"uri"`
 	// The ID of the Cloudflare Worker to secure.
 	WorkerID string                                                        `json:"worker_id"`
@@ -38699,7 +39512,8 @@ func init() {
 }
 
 type AccessApplicationGetResponseEndUserApplicationDestinationsAccessEndUserPublicDestination struct {
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI string `json:"uri" api:"required"`
 	// Rules that override how Access handles requests to this destination. Each rule
 	// can make a matching path public, bypassing Access authentication. Overrides are
@@ -39127,6 +39941,7 @@ type AccessApplicationGetResponseSelfHostedApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -39245,6 +40060,7 @@ type AccessApplicationGetResponseSelfHostedApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationGetResponseSelfHostedApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -39695,6 +40511,11 @@ func (r AccessApplicationGetResponseSelfHostedApplicationMfaConfigAllowedAuthent
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationGetResponseSelfHostedApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -39710,6 +40531,7 @@ type AccessApplicationGetResponseSelfHostedApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationGetResponseSelfHostedApplicationOAuthConfiguration]
 type accessApplicationGetResponseSelfHostedApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -39722,6 +40544,35 @@ func (r *AccessApplicationGetResponseSelfHostedApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationGetResponseSelfHostedApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationGetResponseSelfHostedApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -41273,6 +42124,7 @@ type AccessApplicationGetResponseBrowserSSHApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -41391,6 +42243,7 @@ type AccessApplicationGetResponseBrowserSSHApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationGetResponseBrowserSSHApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -41841,6 +42694,11 @@ func (r AccessApplicationGetResponseBrowserSSHApplicationMfaConfigAllowedAuthent
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationGetResponseBrowserSSHApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -41856,6 +42714,7 @@ type AccessApplicationGetResponseBrowserSSHApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationGetResponseBrowserSSHApplicationOAuthConfiguration]
 type accessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -41868,6 +42727,35 @@ func (r *AccessApplicationGetResponseBrowserSSHApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationGetResponseBrowserSSHApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -42677,6 +43565,7 @@ type AccessApplicationGetResponseBrowserVNCApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -42795,6 +43684,7 @@ type AccessApplicationGetResponseBrowserVNCApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationGetResponseBrowserVNCApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -43245,6 +44135,11 @@ func (r AccessApplicationGetResponseBrowserVNCApplicationMfaConfigAllowedAuthent
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationGetResponseBrowserVNCApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -43260,6 +44155,7 @@ type AccessApplicationGetResponseBrowserVNCApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationGetResponseBrowserVNCApplicationOAuthConfiguration]
 type accessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -43272,6 +44168,35 @@ func (r *AccessApplicationGetResponseBrowserVNCApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationGetResponseBrowserVNCApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -46269,6 +47194,7 @@ type AccessApplicationGetResponseBrowserRDPApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -46387,6 +47313,7 @@ type AccessApplicationGetResponseBrowserRDPApplicationDestinationsPublicDestinat
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                             `json:"uri"`
 	JSON accessApplicationGetResponseBrowserRDPApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -46837,6 +47764,11 @@ func (r AccessApplicationGetResponseBrowserRDPApplicationMfaConfigAllowedAuthent
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationGetResponseBrowserRDPApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -46852,6 +47784,7 @@ type AccessApplicationGetResponseBrowserRDPApplicationOAuthConfiguration struct 
 // the JSON metadata for the struct
 // [AccessApplicationGetResponseBrowserRDPApplicationOAuthConfiguration]
 type accessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -46864,6 +47797,35 @@ func (r *AccessApplicationGetResponseBrowserRDPApplicationOAuthConfiguration) Un
 }
 
 func (r accessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                       `json:"enabled"`
+	JSON    accessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationGetResponseBrowserRDPApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -47587,6 +48549,7 @@ type AccessApplicationGetResponseMcpServerApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -47705,6 +48668,7 @@ type AccessApplicationGetResponseMcpServerApplicationDestinationsPublicDestinati
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                            `json:"uri"`
 	JSON accessApplicationGetResponseMcpServerApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -48107,6 +49071,11 @@ func (r AccessApplicationGetResponseMcpServerApplicationDestinationsType) IsKnow
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationGetResponseMcpServerApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationGetResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationGetResponseMcpServerApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -48122,6 +49091,7 @@ type AccessApplicationGetResponseMcpServerApplicationOAuthConfiguration struct {
 // the JSON metadata for the struct
 // [AccessApplicationGetResponseMcpServerApplicationOAuthConfiguration]
 type accessApplicationGetResponseMcpServerApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -48134,6 +49104,35 @@ func (r *AccessApplicationGetResponseMcpServerApplicationOAuthConfiguration) Unm
 }
 
 func (r accessApplicationGetResponseMcpServerApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationGetResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                      `json:"enabled"`
+	JSON    accessApplicationGetResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationGetResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationGetResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationGetResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationGetResponseMcpServerApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationGetResponseMcpServerApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -48861,6 +49860,7 @@ type AccessApplicationGetResponseMcpServerPortalApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI string `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID string `json:"vnet_id"`
@@ -48979,6 +49979,7 @@ type AccessApplicationGetResponseMcpServerPortalApplicationDestinationsPublicDes
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI  string                                                                                  `json:"uri"`
 	JSON accessApplicationGetResponseMcpServerPortalApplicationDestinationsPublicDestinationJSON `json:"-"`
 }
@@ -49381,6 +50382,11 @@ func (r AccessApplicationGetResponseMcpServerPortalApplicationDestinationsType) 
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDynamicClientRegistration `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -49396,6 +50402,7 @@ type AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfiguration st
 // contains the JSON metadata for the struct
 // [AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfiguration]
 type accessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationJSON struct {
+	DeviceAuthorization       apijson.Field
 	DynamicClientRegistration apijson.Field
 	Enabled                   apijson.Field
 	Grant                     apijson.Field
@@ -49408,6 +50415,35 @@ func (r *AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfiguratio
 }
 
 func (r accessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled bool                                                                                            `json:"enabled"`
+	JSON    accessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON `json:"-"`
+}
+
+// accessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON
+// contains the JSON metadata for the struct
+// [AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization]
+type accessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON struct {
+	Enabled     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *AccessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r accessApplicationGetResponseMcpServerPortalApplicationOAuthConfigurationDeviceAuthorizationJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -50230,6 +51266,11 @@ func (r AccessApplicationNewParamsBodyAccessEndUserProps) implementsAccessApplic
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Managed OAuth is required for end user applications and cannot be disabled.
@@ -50239,6 +51280,21 @@ type AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfiguration struct {
 }
 
 func (r AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -50321,7 +51377,8 @@ func (r AccessApplicationNewParamsBodyAccessEndUserPropsType) IsKnown() bool {
 type AccessApplicationNewParamsBodyAccessEndUserPropsDestination struct {
 	Overrides param.Field[interface{}]                                                      `json:"overrides"`
 	Type      param.Field[AccessApplicationNewParamsBodyAccessEndUserPropsDestinationsType] `json:"type"`
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The ID of the Cloudflare Worker to secure.
 	WorkerID param.Field[string] `json:"worker_id"`
@@ -50346,7 +51403,8 @@ type AccessApplicationNewParamsBodyAccessEndUserPropsDestinationUnion interface 
 }
 
 type AccessApplicationNewParamsBodyAccessEndUserPropsDestinationsAccessEndUserPublicDestination struct {
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI param.Field[string] `json:"uri" api:"required"`
 	// Rules that override how Access handles requests to this destination. Each rule
 	// can make a matching path public, bypassing Access authentication. Overrides are
@@ -50650,6 +51708,7 @@ type AccessApplicationNewParamsBodySelfHostedApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -50691,6 +51750,7 @@ type AccessApplicationNewParamsBodySelfHostedApplicationDestinationsPublicDestin
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -51013,6 +52073,11 @@ func (r AccessApplicationNewParamsBodySelfHostedApplicationMfaConfigAllowedAuthe
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewParamsBodySelfHostedApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationNewParamsBodySelfHostedApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationNewParamsBodySelfHostedApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -51024,6 +52089,21 @@ type AccessApplicationNewParamsBodySelfHostedApplicationOAuthConfiguration struc
 }
 
 func (r AccessApplicationNewParamsBodySelfHostedApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewParamsBodySelfHostedApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationNewParamsBodySelfHostedApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -52176,6 +53256,7 @@ type AccessApplicationNewParamsBodyBrowserSSHApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -52217,6 +53298,7 @@ type AccessApplicationNewParamsBodyBrowserSSHApplicationDestinationsPublicDestin
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -52539,6 +53621,11 @@ func (r AccessApplicationNewParamsBodyBrowserSSHApplicationMfaConfigAllowedAuthe
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewParamsBodyBrowserSSHApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationNewParamsBodyBrowserSSHApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationNewParamsBodyBrowserSSHApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -52550,6 +53637,21 @@ type AccessApplicationNewParamsBodyBrowserSSHApplicationOAuthConfiguration struc
 }
 
 func (r AccessApplicationNewParamsBodyBrowserSSHApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewParamsBodyBrowserSSHApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationNewParamsBodyBrowserSSHApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -53165,6 +54267,7 @@ type AccessApplicationNewParamsBodyBrowserVNCApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -53206,6 +54309,7 @@ type AccessApplicationNewParamsBodyBrowserVNCApplicationDestinationsPublicDestin
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -53528,6 +54632,11 @@ func (r AccessApplicationNewParamsBodyBrowserVNCApplicationMfaConfigAllowedAuthe
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewParamsBodyBrowserVNCApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationNewParamsBodyBrowserVNCApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationNewParamsBodyBrowserVNCApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -53539,6 +54648,21 @@ type AccessApplicationNewParamsBodyBrowserVNCApplicationOAuthConfiguration struc
 }
 
 func (r AccessApplicationNewParamsBodyBrowserVNCApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewParamsBodyBrowserVNCApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationNewParamsBodyBrowserVNCApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -55691,6 +56815,7 @@ type AccessApplicationNewParamsBodyBrowserRDPApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -55732,6 +56857,7 @@ type AccessApplicationNewParamsBodyBrowserRDPApplicationDestinationsPublicDestin
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -56054,6 +57180,11 @@ func (r AccessApplicationNewParamsBodyBrowserRDPApplicationMfaConfigAllowedAuthe
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewParamsBodyBrowserRDPApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationNewParamsBodyBrowserRDPApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationNewParamsBodyBrowserRDPApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -56065,6 +57196,21 @@ type AccessApplicationNewParamsBodyBrowserRDPApplicationOAuthConfiguration struc
 }
 
 func (r AccessApplicationNewParamsBodyBrowserRDPApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewParamsBodyBrowserRDPApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationNewParamsBodyBrowserRDPApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -56607,6 +57753,7 @@ type AccessApplicationNewParamsBodyMcpServerApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -56648,6 +57795,7 @@ type AccessApplicationNewParamsBodyMcpServerApplicationDestinationsPublicDestina
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -56938,6 +58086,11 @@ func (r AccessApplicationNewParamsBodyMcpServerApplicationDestinationsType) IsKn
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewParamsBodyMcpServerApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationNewParamsBodyMcpServerApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationNewParamsBodyMcpServerApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -56949,6 +58102,21 @@ type AccessApplicationNewParamsBodyMcpServerApplicationOAuthConfiguration struct
 }
 
 func (r AccessApplicationNewParamsBodyMcpServerApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewParamsBodyMcpServerApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationNewParamsBodyMcpServerApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -57494,6 +58662,7 @@ type AccessApplicationNewParamsBodyMcpServerPortalApplicationDestination struct 
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -57535,6 +58704,7 @@ type AccessApplicationNewParamsBodyMcpServerPortalApplicationDestinationsPublicD
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -57825,6 +58995,11 @@ func (r AccessApplicationNewParamsBodyMcpServerPortalApplicationDestinationsType
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationNewParamsBodyMcpServerPortalApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationNewParamsBodyMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationNewParamsBodyMcpServerPortalApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -57836,6 +59011,21 @@ type AccessApplicationNewParamsBodyMcpServerPortalApplicationOAuthConfiguration 
 }
 
 func (r AccessApplicationNewParamsBodyMcpServerPortalApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationNewParamsBodyMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationNewParamsBodyMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -58647,6 +59837,11 @@ func (r AccessApplicationUpdateParamsBodyAccessEndUserProps) implementsAccessApp
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Managed OAuth is required for end user applications and cannot be disabled.
@@ -58656,6 +59851,21 @@ type AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfiguration struc
 }
 
 func (r AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -58738,7 +59948,8 @@ func (r AccessApplicationUpdateParamsBodyAccessEndUserPropsType) IsKnown() bool 
 type AccessApplicationUpdateParamsBodyAccessEndUserPropsDestination struct {
 	Overrides param.Field[interface{}]                                                         `json:"overrides"`
 	Type      param.Field[AccessApplicationUpdateParamsBodyAccessEndUserPropsDestinationsType] `json:"type"`
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The ID of the Cloudflare Worker to secure.
 	WorkerID param.Field[string] `json:"worker_id"`
@@ -58763,7 +59974,8 @@ type AccessApplicationUpdateParamsBodyAccessEndUserPropsDestinationUnion interfa
 }
 
 type AccessApplicationUpdateParamsBodyAccessEndUserPropsDestinationsAccessEndUserPublicDestination struct {
-	// The public hostname and optional path to secure.
+	// The public hostname and optional path to secure. Non-ASCII whitespace in the
+	// path must be percent-encoded.
 	URI param.Field[string] `json:"uri" api:"required"`
 	// Rules that override how Access handles requests to this destination. Each rule
 	// can make a matching path public, bypassing Access authentication. Overrides are
@@ -59067,6 +60279,7 @@ type AccessApplicationUpdateParamsBodySelfHostedApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -59108,6 +60321,7 @@ type AccessApplicationUpdateParamsBodySelfHostedApplicationDestinationsPublicDes
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -59430,6 +60644,11 @@ func (r AccessApplicationUpdateParamsBodySelfHostedApplicationMfaConfigAllowedAu
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateParamsBodySelfHostedApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationUpdateParamsBodySelfHostedApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationUpdateParamsBodySelfHostedApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -59441,6 +60660,21 @@ type AccessApplicationUpdateParamsBodySelfHostedApplicationOAuthConfiguration st
 }
 
 func (r AccessApplicationUpdateParamsBodySelfHostedApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateParamsBodySelfHostedApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationUpdateParamsBodySelfHostedApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -60593,6 +61827,7 @@ type AccessApplicationUpdateParamsBodyBrowserSSHApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -60634,6 +61869,7 @@ type AccessApplicationUpdateParamsBodyBrowserSSHApplicationDestinationsPublicDes
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -60956,6 +62192,11 @@ func (r AccessApplicationUpdateParamsBodyBrowserSSHApplicationMfaConfigAllowedAu
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateParamsBodyBrowserSSHApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationUpdateParamsBodyBrowserSSHApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationUpdateParamsBodyBrowserSSHApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -60967,6 +62208,21 @@ type AccessApplicationUpdateParamsBodyBrowserSSHApplicationOAuthConfiguration st
 }
 
 func (r AccessApplicationUpdateParamsBodyBrowserSSHApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateParamsBodyBrowserSSHApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationUpdateParamsBodyBrowserSSHApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -61582,6 +62838,7 @@ type AccessApplicationUpdateParamsBodyBrowserVNCApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -61623,6 +62880,7 @@ type AccessApplicationUpdateParamsBodyBrowserVNCApplicationDestinationsPublicDes
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -61945,6 +63203,11 @@ func (r AccessApplicationUpdateParamsBodyBrowserVNCApplicationMfaConfigAllowedAu
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateParamsBodyBrowserVNCApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationUpdateParamsBodyBrowserVNCApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationUpdateParamsBodyBrowserVNCApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -61956,6 +63219,21 @@ type AccessApplicationUpdateParamsBodyBrowserVNCApplicationOAuthConfiguration st
 }
 
 func (r AccessApplicationUpdateParamsBodyBrowserVNCApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateParamsBodyBrowserVNCApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationUpdateParamsBodyBrowserVNCApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -64108,6 +65386,7 @@ type AccessApplicationUpdateParamsBodyBrowserRDPApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -64149,6 +65428,7 @@ type AccessApplicationUpdateParamsBodyBrowserRDPApplicationDestinationsPublicDes
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -64471,6 +65751,11 @@ func (r AccessApplicationUpdateParamsBodyBrowserRDPApplicationMfaConfigAllowedAu
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateParamsBodyBrowserRDPApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationUpdateParamsBodyBrowserRDPApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationUpdateParamsBodyBrowserRDPApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -64482,6 +65767,21 @@ type AccessApplicationUpdateParamsBodyBrowserRDPApplicationOAuthConfiguration st
 }
 
 func (r AccessApplicationUpdateParamsBodyBrowserRDPApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateParamsBodyBrowserRDPApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationUpdateParamsBodyBrowserRDPApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -65024,6 +66324,7 @@ type AccessApplicationUpdateParamsBodyMcpServerApplicationDestination struct {
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -65065,6 +66366,7 @@ type AccessApplicationUpdateParamsBodyMcpServerApplicationDestinationsPublicDest
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -65355,6 +66657,11 @@ func (r AccessApplicationUpdateParamsBodyMcpServerApplicationDestinationsType) I
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateParamsBodyMcpServerApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationUpdateParamsBodyMcpServerApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationUpdateParamsBodyMcpServerApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -65366,6 +66673,21 @@ type AccessApplicationUpdateParamsBodyMcpServerApplicationOAuthConfiguration str
 }
 
 func (r AccessApplicationUpdateParamsBodyMcpServerApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateParamsBodyMcpServerApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationUpdateParamsBodyMcpServerApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -65911,6 +67233,7 @@ type AccessApplicationUpdateParamsBodyMcpServerPortalApplicationDestination stru
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 	// The VNET ID to match the destination. When omitted, all VNETs will match.
 	VnetID param.Field[string] `json:"vnet_id"`
@@ -65952,6 +67275,7 @@ type AccessApplicationUpdateParamsBodyMcpServerPortalApplicationDestinationsPubl
 	// The URI of the destination. Public destinations' URIs can include a domain and
 	// path with
 	// [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
+	// Non-ASCII whitespace in the path must be percent-encoded.
 	URI param.Field[string] `json:"uri"`
 }
 
@@ -66242,6 +67566,11 @@ func (r AccessApplicationUpdateParamsBodyMcpServerPortalApplicationDestinationsT
 // [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) (Resource Indicators
 // for OAuth 2.0). This feature is currently in beta.
 type AccessApplicationUpdateParamsBodyMcpServerPortalApplicationOAuthConfiguration struct {
+	// Settings for the OAuth 2.0 Device Authorization Grant
+	// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+	// input-constrained devices and command-line tools obtain tokens by having the
+	// user approve the request on another device.
+	DeviceAuthorization param.Field[AccessApplicationUpdateParamsBodyMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization] `json:"device_authorization"`
 	// Settings for OAuth dynamic client registration.
 	DynamicClientRegistration param.Field[AccessApplicationUpdateParamsBodyMcpServerPortalApplicationOAuthConfigurationDynamicClientRegistration] `json:"dynamic_client_registration"`
 	// Whether the OAuth configuration is enabled for this application. When set to
@@ -66253,6 +67582,21 @@ type AccessApplicationUpdateParamsBodyMcpServerPortalApplicationOAuthConfigurati
 }
 
 func (r AccessApplicationUpdateParamsBodyMcpServerPortalApplicationOAuthConfiguration) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Settings for the OAuth 2.0 Device Authorization Grant
+// ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets
+// input-constrained devices and command-line tools obtain tokens by having the
+// user approve the request on another device.
+type AccessApplicationUpdateParamsBodyMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization struct {
+	// Whether clients can use the device authorization grant for this application. Has
+	// no effect when the OAuth configuration is disabled. Defaults to `false` if
+	// omitted.
+	Enabled param.Field[bool] `json:"enabled"`
+}
+
+func (r AccessApplicationUpdateParamsBodyMcpServerPortalApplicationOAuthConfigurationDeviceAuthorization) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 

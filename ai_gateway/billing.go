@@ -111,12 +111,20 @@ func (r *BillingService) UsageHistory(ctx context.Context, params BillingUsageHi
 }
 
 type BillingCreditBalanceResponse struct {
-	Balance                 float64                                   `json:"balance" api:"required"`
-	HasDefaultPaymentMethod bool                                      `json:"has_default_payment_method" api:"required"`
-	PaymentMethod           BillingCreditBalanceResponsePaymentMethod `json:"payment_method" api:"required,nullable"`
-	TopupConfig             BillingCreditBalanceResponseTopupConfig   `json:"topup_config" api:"required"`
-	FirstTopupSuccess       bool                                      `json:"first_topup_success"`
-	JSON                    billingCreditBalanceResponseJSON          `json:"-"`
+	// Credit balance in US cents. Can be fractional, because usage is deducted in
+	// fractions of a cent, and is negative when usage overdraws it.
+	Balance float64 `json:"balance" api:"required"`
+	// Whether AI Gateway billing has a default payment method for the account.
+	HasDefaultPaymentMethod bool `json:"has_default_payment_method" api:"required"`
+	// The default payment method's card. Null when there is no default, it isn't a
+	// card, or it couldn't be read.
+	PaymentMethod BillingCreditBalanceResponsePaymentMethod `json:"payment_method" api:"required,nullable"`
+	// Auto top-up configuration, as GET /topup/config returns it.
+	TopupConfig BillingCreditBalanceResponseTopupConfig `json:"topup_config" api:"required"`
+	// Whether the account completed its first top-up. Auto top-up can be set up only
+	// after it.
+	FirstTopupSuccess bool                             `json:"first_topup_success"`
+	JSON              billingCreditBalanceResponseJSON `json:"-"`
 }
 
 // billingCreditBalanceResponseJSON contains the JSON metadata for the struct
@@ -139,8 +147,12 @@ func (r billingCreditBalanceResponseJSON) RawJSON() string {
 	return r.raw
 }
 
+// The default payment method's card. Null when there is no default, it isn't a
+// card, or it couldn't be read.
 type BillingCreditBalanceResponsePaymentMethod struct {
-	Brand string                                        `json:"brand"`
+	// Card brand, such as `visa`.
+	Brand string `json:"brand"`
+	// Last 4 digits of the card.
 	Last4 string                                        `json:"last4"`
 	JSON  billingCreditBalanceResponsePaymentMethodJSON `json:"-"`
 }
@@ -162,13 +174,21 @@ func (r billingCreditBalanceResponsePaymentMethodJSON) RawJSON() string {
 	return r.raw
 }
 
+// Auto top-up configuration, as GET /topup/config returns it.
 type BillingCreditBalanceResponseTopupConfig struct {
-	Amount         float64                                     `json:"amount" api:"required,nullable"`
-	Threshold      float64                                     `json:"threshold" api:"required,nullable"`
-	DisabledReason string                                      `json:"disabledReason" api:"nullable"`
-	Error          string                                      `json:"error" api:"nullable"`
-	LastFailedAt   float64                                     `json:"lastFailedAt" api:"nullable"`
-	JSON           billingCreditBalanceResponseTopupConfigJSON `json:"-"`
+	// Amount in cents that each auto top-up adds. 0 when auto top-up is off.
+	Amount float64 `json:"amount" api:"required,nullable"`
+	// Balance threshold in cents that triggers an auto top-up. 0 when auto top-up is
+	// off.
+	Threshold float64 `json:"threshold" api:"required,nullable"`
+	// Why auto top-up was stopped. Present only once it stopped.
+	DisabledReason string `json:"disabledReason" api:"nullable"`
+	// Message from the failure that stopped auto top-up. Present only once it stopped.
+	Error string `json:"error" api:"nullable"`
+	// When auto top-up was stopped, as a Unix timestamp in milliseconds. Present only
+	// once it stopped.
+	LastFailedAt float64                                     `json:"lastFailedAt" api:"nullable"`
+	JSON         billingCreditBalanceResponseTopupConfigJSON `json:"-"`
 }
 
 // billingCreditBalanceResponseTopupConfigJSON contains the JSON metadata for the
@@ -192,7 +212,9 @@ func (r billingCreditBalanceResponseTopupConfigJSON) RawJSON() string {
 }
 
 type BillingInvoiceHistoryResponse struct {
-	Invoices   []BillingInvoiceHistoryResponseInvoice  `json:"invoices" api:"required"`
+	// Top-up invoices matching `type`, up to 100.
+	Invoices []BillingInvoiceHistoryResponseInvoice `json:"invoices" api:"required"`
+	// Pagination details. Results come in a single page.
 	Pagination BillingInvoiceHistoryResponsePagination `json:"pagination" api:"required"`
 	JSON       billingInvoiceHistoryResponseJSON       `json:"-"`
 }
@@ -215,21 +237,37 @@ func (r billingInvoiceHistoryResponseJSON) RawJSON() string {
 }
 
 type BillingInvoiceHistoryResponseInvoice struct {
-	AmountDue       float64                                  `json:"amount_due" api:"required"`
-	AmountPaid      float64                                  `json:"amount_paid" api:"required"`
-	AmountRemaining float64                                  `json:"amount_remaining" api:"required"`
-	Currency        string                                   `json:"currency" api:"required"`
-	ID              string                                   `json:"id" api:"nullable"`
-	AttemptCount    float64                                  `json:"attempt_count"`
-	Attempted       bool                                     `json:"attempted"`
-	AutoAdvance     bool                                     `json:"auto_advance" api:"nullable"`
-	Created         float64                                  `json:"created"`
-	CreatedBy       string                                   `json:"created_by"`
-	Description     string                                   `json:"description" api:"nullable"`
-	InvoiceOrigin   string                                   `json:"invoice_origin"`
-	InvoicePDF      string                                   `json:"invoice_pdf" api:"nullable"`
-	Status          string                                   `json:"status" api:"nullable"`
-	JSON            billingInvoiceHistoryResponseInvoiceJSON `json:"-"`
+	// Amount due, in US cents.
+	AmountDue float64 `json:"amount_due" api:"required"`
+	// Amount paid, in US cents.
+	AmountPaid float64 `json:"amount_paid" api:"required"`
+	// Amount still owed, in US cents.
+	AmountRemaining float64 `json:"amount_remaining" api:"required"`
+	// Lowercase ISO 4217 currency code.
+	Currency string `json:"currency" api:"required"`
+	// Invoice number, as printed on the invoice, rather than an identifier. Null until
+	// the invoice is finalized.
+	ID string `json:"id" api:"nullable"`
+	// Number of payment attempts.
+	AttemptCount float64 `json:"attempt_count"`
+	// Whether payment was attempted.
+	Attempted bool `json:"attempted"`
+	// Whether the invoice is finalized and collected without an explicit action. False
+	// for top-up invoices, which are charged when the top-up is made.
+	AutoAdvance bool `json:"auto_advance" api:"nullable"`
+	// When the invoice was created, as a Unix timestamp in seconds.
+	Created float64 `json:"created"`
+	// What created the invoice. Always `AI_GATEWAY`.
+	CreatedBy string `json:"created_by"`
+	// Invoice description.
+	Description string `json:"description" api:"nullable"`
+	// How the top-up was made: `auto` or `manual`.
+	InvoiceOrigin string `json:"invoice_origin"`
+	// URL of the invoice PDF. Null until the invoice is finalized.
+	InvoicePDF string `json:"invoice_pdf" api:"nullable"`
+	// Invoice status: `draft`, `open`, `paid`, `uncollectible`, or `void`.
+	Status string                                   `json:"status" api:"nullable"`
+	JSON   billingInvoiceHistoryResponseInvoiceJSON `json:"-"`
 }
 
 // billingInvoiceHistoryResponseInvoiceJSON contains the JSON metadata for the
@@ -261,10 +299,15 @@ func (r billingInvoiceHistoryResponseInvoiceJSON) RawJSON() string {
 	return r.raw
 }
 
+// Pagination details. Results come in a single page.
 type BillingInvoiceHistoryResponsePagination struct {
-	HasMore    bool                                        `json:"has_more" api:"required"`
-	Page       float64                                     `json:"page" api:"required"`
-	PerPage    float64                                     `json:"per_page" api:"required"`
+	// Whether more invoices match than returned.
+	HasMore bool `json:"has_more" api:"required"`
+	// Page number. Always 1.
+	Page float64 `json:"page" api:"required"`
+	// Page size.
+	PerPage float64 `json:"per_page" api:"required"`
+	// Number of matching invoices.
 	TotalCount float64                                     `json:"total_count" api:"required"`
 	JSON       billingInvoiceHistoryResponsePaginationJSON `json:"-"`
 }
@@ -289,16 +332,26 @@ func (r billingInvoiceHistoryResponsePaginationJSON) RawJSON() string {
 }
 
 type BillingInvoicePreviewResponse struct {
-	ID              string                                     `json:"id" api:"required"`
-	AmountDue       float64                                    `json:"amount_due" api:"required"`
-	AmountPaid      float64                                    `json:"amount_paid" api:"required"`
-	AmountRemaining float64                                    `json:"amount_remaining" api:"required"`
-	Currency        string                                     `json:"currency" api:"required"`
-	InvoiceLines    []BillingInvoicePreviewResponseInvoiceLine `json:"invoice_lines" api:"required"`
-	PeriodEnd       float64                                    `json:"period_end" api:"required"`
-	PeriodStart     float64                                    `json:"period_start" api:"required"`
-	Status          BillingInvoicePreviewResponseStatus        `json:"status" api:"required"`
-	JSON            billingInvoicePreviewResponseJSON          `json:"-"`
+	// Invoice number, as printed on the invoice, rather than an identifier. Empty
+	// until the invoice is finalized.
+	ID string `json:"id" api:"required"`
+	// Amount due, in US cents.
+	AmountDue float64 `json:"amount_due" api:"required"`
+	// Amount paid, in US cents.
+	AmountPaid float64 `json:"amount_paid" api:"required"`
+	// Amount still owed, in US cents.
+	AmountRemaining float64 `json:"amount_remaining" api:"required"`
+	// Lowercase ISO 4217 currency code.
+	Currency string `json:"currency" api:"required"`
+	// Invoice line items.
+	InvoiceLines []BillingInvoicePreviewResponseInvoiceLine `json:"invoice_lines" api:"required"`
+	// End of the billing period, as a Unix timestamp in seconds.
+	PeriodEnd float64 `json:"period_end" api:"required"`
+	// Start of the billing period, as a Unix timestamp in seconds.
+	PeriodStart float64 `json:"period_start" api:"required"`
+	// Invoice status.
+	Status BillingInvoicePreviewResponseStatus `json:"status" api:"required"`
+	JSON   billingInvoicePreviewResponseJSON   `json:"-"`
 }
 
 // billingInvoicePreviewResponseJSON contains the JSON metadata for the struct
@@ -326,12 +379,19 @@ func (r billingInvoicePreviewResponseJSON) RawJSON() string {
 }
 
 type BillingInvoicePreviewResponseInvoiceLine struct {
-	Amount              float64                                                       `json:"amount" api:"required"`
-	Currency            string                                                        `json:"currency" api:"required"`
-	Description         string                                                        `json:"description" api:"required,nullable"`
-	Period              BillingInvoicePreviewResponseInvoiceLinesPeriod               `json:"period" api:"required"`
-	Pricing             BillingInvoicePreviewResponseInvoiceLinesPricing              `json:"pricing" api:"required"`
-	Quantity            float64                                                       `json:"quantity" api:"required"`
+	// Line item amount, in US cents.
+	Amount float64 `json:"amount" api:"required"`
+	// Lowercase ISO 4217 currency code.
+	Currency string `json:"currency" api:"required"`
+	// Line item description.
+	Description string `json:"description" api:"required,nullable"`
+	// Period the line item covers.
+	Period BillingInvoicePreviewResponseInvoiceLinesPeriod `json:"period" api:"required"`
+	// Line item pricing.
+	Pricing BillingInvoicePreviewResponseInvoiceLinesPricing `json:"pricing" api:"required"`
+	// Quantity billed.
+	Quantity float64 `json:"quantity" api:"required"`
+	// Credits applied to the line item before tax.
 	PretaxCreditAmounts []BillingInvoicePreviewResponseInvoiceLinesPretaxCreditAmount `json:"pretax_credit_amounts"`
 	JSON                billingInvoicePreviewResponseInvoiceLineJSON                  `json:"-"`
 }
@@ -358,8 +418,11 @@ func (r billingInvoicePreviewResponseInvoiceLineJSON) RawJSON() string {
 	return r.raw
 }
 
+// Period the line item covers.
 type BillingInvoicePreviewResponseInvoiceLinesPeriod struct {
-	End   float64                                             `json:"end" api:"required"`
+	// End of the period, as a Unix timestamp in seconds.
+	End float64 `json:"end" api:"required"`
+	// Start of the period, as a Unix timestamp in seconds.
 	Start float64                                             `json:"start" api:"required"`
 	JSON  billingInvoicePreviewResponseInvoiceLinesPeriodJSON `json:"-"`
 }
@@ -381,7 +444,9 @@ func (r billingInvoicePreviewResponseInvoiceLinesPeriodJSON) RawJSON() string {
 	return r.raw
 }
 
+// Line item pricing.
 type BillingInvoicePreviewResponseInvoiceLinesPricing struct {
+	// Unit price in US cents, as a decimal string.
 	UnitAmountDecimal string                                               `json:"unit_amount_decimal" api:"required,nullable"`
 	JSON              billingInvoicePreviewResponseInvoiceLinesPricingJSON `json:"-"`
 }
@@ -403,11 +468,16 @@ func (r billingInvoicePreviewResponseInvoiceLinesPricingJSON) RawJSON() string {
 }
 
 type BillingInvoicePreviewResponseInvoiceLinesPretaxCreditAmount struct {
-	Amount                   float64                                                         `json:"amount" api:"required"`
-	Type                     string                                                          `json:"type" api:"required"`
-	CreditBalanceTransaction string                                                          `json:"credit_balance_transaction" api:"nullable"`
-	Discount                 string                                                          `json:"discount" api:"nullable"`
-	JSON                     billingInvoicePreviewResponseInvoiceLinesPretaxCreditAmountJSON `json:"-"`
+	// Credit applied, in US cents.
+	Amount float64 `json:"amount" api:"required"`
+	// Credit type: `credit_balance_transaction` or `discount`.
+	Type string `json:"type" api:"required"`
+	// Credit balance transaction identifier, when `type` is
+	// `credit_balance_transaction`.
+	CreditBalanceTransaction string `json:"credit_balance_transaction" api:"nullable"`
+	// Discount identifier, when `type` is `discount`.
+	Discount string                                                          `json:"discount" api:"nullable"`
+	JSON     billingInvoicePreviewResponseInvoiceLinesPretaxCreditAmountJSON `json:"-"`
 }
 
 // billingInvoicePreviewResponseInvoiceLinesPretaxCreditAmountJSON contains the
@@ -430,6 +500,7 @@ func (r billingInvoicePreviewResponseInvoiceLinesPretaxCreditAmountJSON) RawJSON
 	return r.raw
 }
 
+// Invoice status.
 type BillingInvoicePreviewResponseStatus string
 
 const (
@@ -449,6 +520,7 @@ func (r BillingInvoicePreviewResponseStatus) IsKnown() bool {
 }
 
 type BillingUsageHistoryResponse struct {
+	// Usage cost per window of `value_grouping_window`.
 	History []BillingUsageHistoryResponseHistory `json:"history" api:"required"`
 	JSON    billingUsageHistoryResponseJSON      `json:"-"`
 }
@@ -470,12 +542,15 @@ func (r billingUsageHistoryResponseJSON) RawJSON() string {
 }
 
 type BillingUsageHistoryResponseHistory struct {
+	// Usage summary identifier.
 	ID string `json:"id" api:"required"`
 	// AI Gateway usage cost in the window, in US dollars.
-	AggregatedValue float64                                `json:"aggregated_value" api:"required"`
-	EndTime         float64                                `json:"end_time" api:"required"`
-	StartTime       float64                                `json:"start_time" api:"required"`
-	JSON            billingUsageHistoryResponseHistoryJSON `json:"-"`
+	AggregatedValue float64 `json:"aggregated_value" api:"required"`
+	// End of the window (exclusive), as a Unix timestamp in seconds.
+	EndTime float64 `json:"end_time" api:"required"`
+	// Start of the window, as a Unix timestamp in seconds.
+	StartTime float64                                `json:"start_time" api:"required"`
+	JSON      billingUsageHistoryResponseHistoryJSON `json:"-"`
 }
 
 // billingUsageHistoryResponseHistoryJSON contains the JSON metadata for the struct

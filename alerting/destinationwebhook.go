@@ -53,7 +53,8 @@ func (r *DestinationWebhookService) New(ctx context.Context, params DestinationW
 	return res, nil
 }
 
-// Update a webhook destination.
+// Update a webhook destination. Only `name` can be updated. `url` and `secret` are
+// immutable; to change them, delete the webhook and create a new one.
 func (r *DestinationWebhookService) Update(ctx context.Context, webhookID string, params DestinationWebhookUpdateParams, opts ...option.RequestOption) (res *DestinationWebhookUpdateResponse, err error) {
 	var env DestinationWebhookUpdateResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -446,12 +447,6 @@ type DestinationWebhookUpdateParams struct {
 	// The name of the webhook destination. This will be included in the request body
 	// when you receive a webhook notification.
 	Name param.Field[string] `json:"name" api:"required"`
-	// The POST endpoint to call when dispatching a notification.
-	URL param.Field[string] `json:"url" api:"required"`
-	// Optional secret that will be passed in the `cf-webhook-auth` header when
-	// dispatching generic webhook notifications or formatted for supported
-	// destinations. Secrets are not returned in any API response body.
-	Secret param.Field[string] `json:"secret"`
 }
 
 func (r DestinationWebhookUpdateParams) MarshalJSON() (data []byte, err error) {

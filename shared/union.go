@@ -489,7 +489,20 @@ func (UnionString) ImplementsPDFNewParamsBodyObjectPDFOptionsMarginRightUnion() 
 func (UnionString) ImplementsPDFNewParamsBodyObjectPDFOptionsMarginTopUnion()                  {}
 func (UnionString) ImplementsPDFNewParamsBodyObjectPDFOptionsWidthUnion()                      {}
 func (UnionString) ImplementsSnapshotNewResponseAccessibilityTreeValueUnion()                  {}
+func (UnionString) ImplementsSnapshotNewParamsBodyObjectPDFOptionsHeightUnion()                {}
+func (UnionString) ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginBottomUnion()          {}
+func (UnionString) ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginLeftUnion()            {}
+func (UnionString) ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginRightUnion()           {}
+func (UnionString) ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginTopUnion()             {}
+func (UnionString) ImplementsSnapshotNewParamsBodyObjectPDFOptionsWidthUnion()                 {}
 func (UnionString) ImplementsAccessibilityTreeNewResponseAccessibilityTreeValueUnion()         {}
+func (UnionString) ImplementsCrawlGetResponseRecordsJsonUnion()                                {}
+func (UnionString) ImplementsCrawlGetResponseRecordsJsonMapUnionItem()                         {}
+func (UnionString) ImplementsCrawlGetResponseRecordsJsonArrayUnionItem()                       {}
+func (UnionString) ImplementsScriptNewResponseUnion()                                          {}
+func (UnionString) ImplementsScriptNewResponseArrayUnionItem()                                 {}
+func (UnionString) ImplementsScriptExecuteResponseUnion()                                      {}
+func (UnionString) ImplementsScriptExecuteResponseArrayUnionItem()                             {}
 
 type UnionBool bool
 
@@ -812,6 +825,12 @@ func (UnionBool) ImplementsSnapshotNewResponseAccessibilityTreeCheckedUnion()   
 func (UnionBool) ImplementsSnapshotNewResponseAccessibilityTreePressedUnion()                {}
 func (UnionBool) ImplementsAccessibilityTreeNewResponseAccessibilityTreeCheckedUnion()       {}
 func (UnionBool) ImplementsAccessibilityTreeNewResponseAccessibilityTreePressedUnion()       {}
+func (UnionBool) ImplementsCrawlGetResponseRecordsJsonMapUnionItem()                         {}
+func (UnionBool) ImplementsCrawlGetResponseRecordsJsonArrayUnionItem()                       {}
+func (UnionBool) ImplementsScriptNewResponseUnion()                                          {}
+func (UnionBool) ImplementsScriptNewResponseArrayUnionItem()                                 {}
+func (UnionBool) ImplementsScriptExecuteResponseUnion()                                      {}
+func (UnionBool) ImplementsScriptExecuteResponseArrayUnionItem()                             {}
 
 type UnionInt int64
 
@@ -1169,4 +1188,16 @@ func (UnionFloat) ImplementsPDFNewParamsBodyObjectPDFOptionsMarginRightUnion()  
 func (UnionFloat) ImplementsPDFNewParamsBodyObjectPDFOptionsMarginTopUnion()                  {}
 func (UnionFloat) ImplementsPDFNewParamsBodyObjectPDFOptionsWidthUnion()                      {}
 func (UnionFloat) ImplementsSnapshotNewResponseAccessibilityTreeValueUnion()                  {}
+func (UnionFloat) ImplementsSnapshotNewParamsBodyObjectPDFOptionsHeightUnion()                {}
+func (UnionFloat) ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginBottomUnion()          {}
+func (UnionFloat) ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginLeftUnion()            {}
+func (UnionFloat) ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginRightUnion()           {}
+func (UnionFloat) ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginTopUnion()             {}
+func (UnionFloat) ImplementsSnapshotNewParamsBodyObjectPDFOptionsWidthUnion()                 {}
 func (UnionFloat) ImplementsAccessibilityTreeNewResponseAccessibilityTreeValueUnion()         {}
+func (UnionFloat) ImplementsCrawlGetResponseRecordsJsonMapUnionItem()                         {}
+func (UnionFloat) ImplementsCrawlGetResponseRecordsJsonArrayUnionItem()                       {}
+func (UnionFloat) ImplementsScriptNewResponseUnion()                                          {}
+func (UnionFloat) ImplementsScriptNewResponseArrayUnionItem()                                 {}
+func (UnionFloat) ImplementsScriptExecuteResponseUnion()                                      {}
+func (UnionFloat) ImplementsScriptExecuteResponseArrayUnionItem()                             {}

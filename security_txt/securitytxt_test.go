@@ -31,12 +31,12 @@ func TestSecurityTXTUpdateWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.SecurityTXT.Update(context.TODO(), security_txt.SecurityTXTUpdateParams{
 		ZoneID:             cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		Contact:            cloudflare.F([]string{"mailto:security@example.com", "tel:+1-201-555-0123", "https://example.com/security-contact.html"}),
+		Expires:            cloudflare.F(time.Now()),
 		Acknowledgments:    cloudflare.F([]string{"https://example.com/hall-of-fame.html"}),
 		Canonical:          cloudflare.F([]string{"https://www.example.com/.well-known/security.txt"}),
-		Contact:            cloudflare.F([]string{"mailto:security@example.com", "tel:+1-201-555-0123", "https://example.com/security-contact.html"}),
 		Enabled:            cloudflare.F(true),
 		Encryption:         cloudflare.F([]string{"https://example.com/pgp-key.txt", "dns:5d2d37ab76d47d36._openpgpkey.example.com?type=OPENPGPKEY", "openpgp4fpr:5f2de5521c63a801ab59ccb603d49de44b29100f"}),
-		Expires:            cloudflare.F(time.Now()),
 		Hiring:             cloudflare.F([]string{"https://example.com/jobs.html"}),
 		Policy:             cloudflare.F([]string{"https://example.com/disclosure-policy.html"}),
 		PreferredLanguages: cloudflare.F("en, es, fr"),

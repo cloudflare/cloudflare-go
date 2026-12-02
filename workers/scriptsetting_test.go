@@ -36,7 +36,12 @@ func TestScriptSettingEditWithOptionalParams(t *testing.T) {
 			ScriptSetting: workers.ScriptSettingParam{
 				Logpush: cloudflare.F(false),
 				Observability: cloudflare.F(workers.ScriptSettingObservabilityParam{
-					Enabled:          cloudflare.F(true),
+					Enabled: cloudflare.F(true),
+					Agents: cloudflare.F(workers.ScriptSettingObservabilityAgentsParam{
+						Enabled:          cloudflare.F(true),
+						HeadSamplingRate: cloudflare.F(0.100000),
+						Persist:          cloudflare.F(true),
+					}),
 					HeadSamplingRate: cloudflare.F(0.100000),
 					Issues: cloudflare.F(workers.ScriptSettingObservabilityIssuesParam{
 						Enabled: cloudflare.F(true),

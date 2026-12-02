@@ -119,7 +119,12 @@ func TestDispatchNamespaceScriptUpdateWithOptionalParams(t *testing.T) {
 					}}),
 				}),
 				Observability: cloudflare.F(workers_for_platforms.DispatchNamespaceScriptUpdateParamsMetadataObservability{
-					Enabled:          cloudflare.F(true),
+					Enabled: cloudflare.F(true),
+					Agents: cloudflare.F(workers_for_platforms.DispatchNamespaceScriptUpdateParamsMetadataObservabilityAgents{
+						Enabled:          cloudflare.F(true),
+						HeadSamplingRate: cloudflare.F(0.100000),
+						Persist:          cloudflare.F(true),
+					}),
 					HeadSamplingRate: cloudflare.F(0.100000),
 					Issues: cloudflare.F(workers_for_platforms.DispatchNamespaceScriptUpdateParamsMetadataObservabilityIssues{
 						Enabled: cloudflare.F(true),

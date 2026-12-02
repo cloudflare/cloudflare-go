@@ -12,6 +12,7 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/browser_rendering"
 	"github.com/cloudflare/cloudflare-go/v7/internal/testutil"
 	"github.com/cloudflare/cloudflare-go/v7/option"
+	"github.com/cloudflare/cloudflare-go/v7/shared"
 )
 
 func TestSnapshotNewWithOptionalParams(t *testing.T) {
@@ -66,17 +67,57 @@ func TestSnapshotNewWithOptionalParams(t *testing.T) {
 				SourceScheme: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectCookiesSourceSchemeUnset),
 				URL:          cloudflare.F("url"),
 			}}),
-			EmulateMediaType: cloudflare.F("emulateMediaType"),
-			Formats:          cloudflare.F([]browser_rendering.SnapshotNewParamsBodyObjectFormat{browser_rendering.SnapshotNewParamsBodyObjectFormatContent, browser_rendering.SnapshotNewParamsBodyObjectFormatScreenshot}),
+			CustomAI: cloudflare.F([]browser_rendering.SnapshotNewParamsBodyObjectCustomAI{{
+				Model:         cloudflare.F("model"),
+				Authorization: cloudflare.F("authorization"),
+			}}),
+			Elements: cloudflare.F([]browser_rendering.SnapshotNewParamsBodyObjectElement{{
+				Selector: cloudflare.F("selector"),
+			}}),
+			EmulateMediaType:     cloudflare.F("emulateMediaType"),
+			ExcludeExternalLinks: cloudflare.F(true),
+			Formats:              cloudflare.F([]browser_rendering.SnapshotNewParamsBodyObjectFormat{browser_rendering.SnapshotNewParamsBodyObjectFormatContent, browser_rendering.SnapshotNewParamsBodyObjectFormatScreenshot}),
 			GotoOptions: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectGotoOptions{
 				Referer:        cloudflare.F("referer"),
 				ReferrerPolicy: cloudflare.F("referrerPolicy"),
 				Timeout:        cloudflare.F(60000.000000),
 				WaitUntil:      cloudflare.F[browser_rendering.SnapshotNewParamsBodyObjectGotoOptionsWaitUntilUnion](browser_rendering.SnapshotNewParamsBodyObjectGotoOptionsWaitUntilString(browser_rendering.SnapshotNewParamsBodyObjectGotoOptionsWaitUntilStringLoad)),
 			}),
-			HTML:                 cloudflare.F("html"),
+			HTML:            cloudflare.F("html"),
+			InterestingOnly: cloudflare.F(true),
+			PDFOptions: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectPDFOptions{
+				DisplayHeaderFooter: cloudflare.F(true),
+				FooterTemplate:      cloudflare.F("footerTemplate"),
+				Format:              cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectPDFOptionsFormatLetter),
+				HeaderTemplate:      cloudflare.F("headerTemplate"),
+				Height:              cloudflare.F[browser_rendering.SnapshotNewParamsBodyObjectPDFOptionsHeightUnion](shared.UnionString("string")),
+				Landscape:           cloudflare.F(true),
+				Margin: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectPDFOptionsMargin{
+					Bottom: cloudflare.F[browser_rendering.SnapshotNewParamsBodyObjectPDFOptionsMarginBottomUnion](shared.UnionString("string")),
+					Left:   cloudflare.F[browser_rendering.SnapshotNewParamsBodyObjectPDFOptionsMarginLeftUnion](shared.UnionString("string")),
+					Right:  cloudflare.F[browser_rendering.SnapshotNewParamsBodyObjectPDFOptionsMarginRightUnion](shared.UnionString("string")),
+					Top:    cloudflare.F[browser_rendering.SnapshotNewParamsBodyObjectPDFOptionsMarginTopUnion](shared.UnionString("string")),
+				}),
+				OmitBackground:    cloudflare.F(true),
+				Outline:           cloudflare.F(true),
+				PageRanges:        cloudflare.F("pageRanges"),
+				PreferCSSPageSize: cloudflare.F(true),
+				PrintBackground:   cloudflare.F(true),
+				Scale:             cloudflare.F(0.100000),
+				Tagged:            cloudflare.F(true),
+				Timeout:           cloudflare.F(0.000000),
+				Width:             cloudflare.F[browser_rendering.SnapshotNewParamsBodyObjectPDFOptionsWidthUnion](shared.UnionString("string")),
+			}),
+			Prompt:               cloudflare.F("prompt"),
 			RejectRequestPattern: cloudflare.F([]string{"string"}),
 			RejectResourceTypes:  cloudflare.F([]browser_rendering.SnapshotNewParamsBodyObjectRejectResourceType{browser_rendering.SnapshotNewParamsBodyObjectRejectResourceTypeDocument}),
+			ResponseFormat: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectResponseFormat{
+				Type: cloudflare.F("type"),
+				JsonSchema: cloudflare.F(map[string]interface{}{
+					"foo": "bar",
+				}),
+			}),
+			Root: cloudflare.F("root"),
 			ScreenshotOptions: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectScreenshotOptions{
 				CaptureBeyondViewport: cloudflare.F(true),
 				Clip: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectScreenshotOptionsClip{
@@ -93,6 +134,8 @@ func TestSnapshotNewWithOptionalParams(t *testing.T) {
 				Quality:          cloudflare.F(0.000000),
 				Type:             cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectScreenshotOptionsTypePNG),
 			}),
+			ScrollPage: cloudflare.F(true),
+			Selector:   cloudflare.F("selector"),
 			SetExtraHTTPHeaders: cloudflare.F(map[string]string{
 				"foo": "string",
 			}),
@@ -106,6 +149,7 @@ func TestSnapshotNewWithOptionalParams(t *testing.T) {
 				IsLandscape:       cloudflare.F(true),
 				IsMobile:          cloudflare.F(true),
 			}),
+			VisibleLinksOnly: cloudflare.F(true),
 			WaitForSelector: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectWaitForSelector{
 				Selector: cloudflare.F("selector"),
 				Hidden:   cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectWaitForSelectorHiddenTrue),

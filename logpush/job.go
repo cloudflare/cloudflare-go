@@ -211,6 +211,8 @@ type LogpushJob struct {
 	// pushed. Additional configuration parameters supported by the destination may be
 	// included.
 	DestinationConf string `json:"destination_conf" format:"uri"`
+	// Sanitized destination descriptor with credentials removed.
+	DestinationName string `json:"destination_name" format:"uri"`
 	// Flag that indicates if the job is enabled.
 	Enabled bool `json:"enabled"`
 	// If not null, the job is currently failing. Failures are usually. repetitive
@@ -278,6 +280,7 @@ type logpushJobJSON struct {
 	ID                       apijson.Field
 	Dataset                  apijson.Field
 	DestinationConf          apijson.Field
+	DestinationName          apijson.Field
 	Enabled                  apijson.Field
 	ErrorMessage             apijson.Field
 	FilterAttackTraffic      apijson.Field

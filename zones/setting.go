@@ -2974,11 +2974,11 @@ func (r PrefetchPreloadEditable) IsKnown() bool {
 	return false
 }
 
-// Maximum time between two read operations from origin.
+// Maximum time in seconds between two read operations from origin.
 type ProxyReadTimeout struct {
 	// ID of the zone setting.
 	ID ProxyReadTimeoutID `json:"id" api:"required"`
-	// Value of the zone setting. Notes: Value must be between 1 and 6000
+	// Value of the zone setting, in seconds. Notes: Value must be between 1 and 6000
 	Value ProxyReadTimeoutValueUnion `json:"value" api:"required"`
 	// Whether or not this setting can be modified for this zone (based on your
 	// Cloudflare plan level).
@@ -3026,7 +3026,7 @@ func (r ProxyReadTimeoutID) IsKnown() bool {
 	return false
 }
 
-// Value of the zone setting. Notes: Value must be between 1 and 6000
+// Value of the zone setting, in seconds. Notes: Value must be between 1 and 6000
 //
 // Union satisfied by [shared.UnionString], [shared.UnionFloat], [shared.UnionBool]
 // or [ProxyReadTimeoutValueArray].
@@ -3954,7 +3954,10 @@ func (r SSLRecommenderID) IsKnown() bool {
 	return false
 }
 
-// Enables Crypto TLS 1.3 feature for a zone.
+// Enables Crypto TLS 1.3 feature for a zone. This setting also controls 0-RTT.
+// `zrt` enables TLS 1.3 and 0-RTT, `on` enables TLS 1.3 and disables 0-RTT, and
+// `off` disables both. Reads return `zrt` when TLS 1.3 and 0-RTT are both enabled,
+// so setting `on` while 0-RTT is enabled turns 0-RTT off.
 type TLS1_3 struct {
 	// ID of the zone setting.
 	ID TLS1_3ID `json:"id" api:"required"`
@@ -4546,7 +4549,9 @@ func (r WebsocketEditable) IsKnown() bool {
 	return false
 }
 
-// 0-RTT session resumption enabled for this zone.
+// 0-RTT session resumption enabled for this zone. Changing this setting does not
+// enable or disable TLS 1.3. Writing the `tls_1_3` setting also changes 0-RTT:
+// `zrt` enables it, and `on` or `off` disables it.
 type ZeroRTT struct {
 	// ID of the zone setting.
 	ID ZeroRTTID `json:"id" api:"required"`
@@ -4653,7 +4658,9 @@ func (r ZeroRTTEditable) IsKnown() bool {
 	return false
 }
 
-// 0-RTT session resumption enabled for this zone.
+// 0-RTT session resumption enabled for this zone. Changing this setting does not
+// enable or disable TLS 1.3. Writing the `tls_1_3` setting also changes 0-RTT:
+// `zrt` enables it, and `on` or `off` disables it.
 type SettingEditResponse struct {
 	// ID of the zone setting.
 	ID SettingEditResponseID `json:"id"`
@@ -4790,7 +4797,9 @@ func (r SettingEditResponse) AsUnion() SettingEditResponseUnion {
 	return r.union
 }
 
-// 0-RTT session resumption enabled for this zone.
+// 0-RTT session resumption enabled for this zone. Changing this setting does not
+// enable or disable TLS 1.3. Writing the `tls_1_3` setting also changes 0-RTT:
+// `zrt` enables it, and `on` or `off` disables it.
 //
 // Union satisfied by [ZeroRTT], [AdvancedDDoS],
 // [SettingEditResponseZonesCacheRulesAegis], [AlwaysOnline],
@@ -7960,9 +7969,9 @@ func (r SettingEditResponseZonesSchemasAutomaticPlatformOptimizationEditable) Is
 }
 
 // When enabled, Cloudflare provisions an AI Search instance for the zone and
-// exposes a /.well-known/ai-search endpoint that AI agents can query. Markdown
-// responses also receive an agent: YAML capability block advertising the search
-// endpoint.
+// exposes a /.well-known/search endpoint that AI agents can query. Available on
+// all plans. Markdown responses also receive an agent: YAML capability block
+// advertising the search endpoint.
 type SettingEditResponseZonesSearchForAgents struct {
 	// ID of the zone setting.
 	ID SettingEditResponseZonesSearchForAgentsID `json:"id" api:"required"`
@@ -9633,7 +9642,9 @@ func (r SettingEditResponseEditable) IsKnown() bool {
 	return false
 }
 
-// 0-RTT session resumption enabled for this zone.
+// 0-RTT session resumption enabled for this zone. Changing this setting does not
+// enable or disable TLS 1.3. Writing the `tls_1_3` setting also changes 0-RTT:
+// `zrt` enables it, and `on` or `off` disables it.
 type SettingGetResponse struct {
 	// ID of the zone setting.
 	ID SettingGetResponseID `json:"id"`
@@ -9769,7 +9780,9 @@ func (r SettingGetResponse) AsUnion() SettingGetResponseUnion {
 	return r.union
 }
 
-// 0-RTT session resumption enabled for this zone.
+// 0-RTT session resumption enabled for this zone. Changing this setting does not
+// enable or disable TLS 1.3. Writing the `tls_1_3` setting also changes 0-RTT:
+// `zrt` enables it, and `on` or `off` disables it.
 //
 // Union satisfied by [ZeroRTT], [AdvancedDDoS],
 // [SettingGetResponseZonesCacheRulesAegis], [AlwaysOnline],
@@ -12938,9 +12951,9 @@ func (r SettingGetResponseZonesSchemasAutomaticPlatformOptimizationEditable) IsK
 }
 
 // When enabled, Cloudflare provisions an AI Search instance for the zone and
-// exposes a /.well-known/ai-search endpoint that AI agents can query. Markdown
-// responses also receive an agent: YAML capability block advertising the search
-// endpoint.
+// exposes a /.well-known/search endpoint that AI agents can query. Available on
+// all plans. Markdown responses also receive an agent: YAML capability block
+// advertising the search endpoint.
 type SettingGetResponseZonesSearchForAgents struct {
 	// ID of the zone setting.
 	ID SettingGetResponseZonesSearchForAgentsID `json:"id" api:"required"`
@@ -14772,7 +14785,9 @@ type SettingEditResponseEnvelope struct {
 	Messages []shared.ResponseInfo `json:"messages" api:"required"`
 	// Whether the API call was successful
 	Success bool `json:"success" api:"required"`
-	// 0-RTT session resumption enabled for this zone.
+	// 0-RTT session resumption enabled for this zone. Changing this setting does not
+	// enable or disable TLS 1.3. Writing the `tls_1_3` setting also changes 0-RTT:
+	// `zrt` enables it, and `on` or `off` disables it.
 	Result SettingEditResponse             `json:"result"`
 	JSON   settingEditResponseEnvelopeJSON `json:"-"`
 }
@@ -14806,7 +14821,9 @@ type SettingGetResponseEnvelope struct {
 	Messages []shared.ResponseInfo `json:"messages" api:"required"`
 	// Whether the API call was successful
 	Success bool `json:"success" api:"required"`
-	// 0-RTT session resumption enabled for this zone.
+	// 0-RTT session resumption enabled for this zone. Changing this setting does not
+	// enable or disable TLS 1.3. Writing the `tls_1_3` setting also changes 0-RTT:
+	// `zrt` enables it, and `on` or `off` disables it.
 	Result SettingGetResponse             `json:"result"`
 	JSON   settingGetResponseEnvelopeJSON `json:"-"`
 }

@@ -6,6 +6,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"reflect"
 	"slices"
 
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
@@ -13,6 +14,7 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
+	"github.com/tidwall/gjson"
 )
 
 // SearchService contains methods and other services that help with interacting
@@ -38,7 +40,8 @@ func NewSearchService(opts ...option.RequestOption) (r *SearchService) {
 // certificate logs, certificate authorities, industries and verticals. Location
 // names can be localized by sending an `Accept-Language` HTTP header with a BCP 47
 // language tag (e.g., `Accept-Language: pt-PT`). The full quality-value chain is
-// supported (e.g., `pt-PT,pt;q=0.9,en;q=0.8`).
+// supported (e.g., `pt-PT,pt;q=0.9,en;q=0.8`). ASN, ADM1 and ADM2 results include
+// an `entity` with details about the matched entity.
 func (r *SearchService) Global(ctx context.Context, query SearchGlobalParams, opts ...option.RequestOption) (res *SearchGlobalResponse, err error) {
 	var env SearchGlobalResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -73,10 +76,13 @@ func (r searchGlobalResponseJSON) RawJSON() string {
 }
 
 type SearchGlobalResponseSearch struct {
-	Code string                         `json:"code" api:"required"`
-	Name string                         `json:"name" api:"required"`
-	Type string                         `json:"type" api:"required"`
-	JSON searchGlobalResponseSearchJSON `json:"-"`
+	Code string `json:"code" api:"required"`
+	Name string `json:"name" api:"required"`
+	Type string `json:"type" api:"required"`
+	// Matched entity: an AS for `asn` results, a geolocation for `adm1` and `adm2`.
+	// Null for other types.
+	Entity SearchGlobalResponseSearchEntity `json:"entity"`
+	JSON   searchGlobalResponseSearchJSON   `json:"-"`
 }
 
 // searchGlobalResponseSearchJSON contains the JSON metadata for the struct
@@ -85,6 +91,7 @@ type searchGlobalResponseSearchJSON struct {
 	Code        apijson.Field
 	Name        apijson.Field
 	Type        apijson.Field
+	Entity      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -95,6 +102,171 @@ func (r *SearchGlobalResponseSearch) UnmarshalJSON(data []byte) (err error) {
 
 func (r searchGlobalResponseSearchJSON) RawJSON() string {
 	return r.raw
+}
+
+// Matched entity: an AS for `asn` results, a geolocation for `adm1` and `adm2`.
+// Null for other types.
+type SearchGlobalResponseSearchEntity struct {
+	// AS name.
+	Name string `json:"name" api:"required,nullable"`
+	// Alternative name of the AS.
+	Aka string `json:"aka" api:"nullable"`
+	// AS number.
+	ASN int64 `json:"asn"`
+	// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+	// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+	// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+	// servers). `null` when the AS is not classified.
+	Category SearchGlobalResponseSearchEntityCategory `json:"category" api:"nullable"`
+	// Alpha-2 code of the country or territory where the AS is registered.
+	Country string `json:"country" api:"nullable"`
+	// GeoNames ID of the geolocation.
+	GeoID string `json:"geoId"`
+	// This field can have the runtime type of
+	// [SearchGlobalResponseSearchEntityObjectParent].
+	Parent interface{}                          `json:"parent"`
+	JSON   searchGlobalResponseSearchEntityJSON `json:"-"`
+	union  SearchGlobalResponseSearchEntityUnion
+}
+
+// searchGlobalResponseSearchEntityJSON contains the JSON metadata for the struct
+// [SearchGlobalResponseSearchEntity]
+type searchGlobalResponseSearchEntityJSON struct {
+	Name        apijson.Field
+	Aka         apijson.Field
+	ASN         apijson.Field
+	Category    apijson.Field
+	Country     apijson.Field
+	GeoID       apijson.Field
+	Parent      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r searchGlobalResponseSearchEntityJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r *SearchGlobalResponseSearchEntity) UnmarshalJSON(data []byte) (err error) {
+	*r = SearchGlobalResponseSearchEntity{}
+	err = apijson.UnmarshalRoot(data, &r.union)
+	if err != nil {
+		return err
+	}
+	return apijson.Port(r.union, &r)
+}
+
+// AsUnion returns a [SearchGlobalResponseSearchEntityUnion] interface which you
+// can cast to the specific types for more type safety.
+//
+// Possible runtime types of the union are
+// [SearchGlobalResponseSearchEntityObject],
+// [SearchGlobalResponseSearchEntityObject].
+func (r SearchGlobalResponseSearchEntity) AsUnion() SearchGlobalResponseSearchEntityUnion {
+	return r.union
+}
+
+// Matched entity: an AS for `asn` results, a geolocation for `adm1` and `adm2`.
+// Null for other types.
+//
+// Union satisfied by [SearchGlobalResponseSearchEntityObject] or
+// [SearchGlobalResponseSearchEntityObject].
+type SearchGlobalResponseSearchEntityUnion interface {
+	implementsSearchGlobalResponseSearchEntity()
+}
+
+func init() {
+	apijson.RegisterUnion(
+		reflect.TypeOf((*SearchGlobalResponseSearchEntityUnion)(nil)).Elem(),
+		"",
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(SearchGlobalResponseSearchEntityObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(SearchGlobalResponseSearchEntityObject{}),
+		},
+	)
+}
+
+type SearchGlobalResponseSearchEntityObject struct {
+	// Alternative name of the AS.
+	Aka string `json:"aka" api:"required,nullable"`
+	// AS number.
+	ASN int64 `json:"asn" api:"required"`
+	// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+	// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+	// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+	// servers). `null` when the AS is not classified.
+	Category SearchGlobalResponseSearchEntityObjectCategory `json:"category" api:"required,nullable"`
+	// Alpha-2 code of the country or territory where the AS is registered.
+	Country string `json:"country" api:"required,nullable"`
+	// AS name.
+	Name string                                     `json:"name" api:"required,nullable"`
+	JSON searchGlobalResponseSearchEntityObjectJSON `json:"-"`
+}
+
+// searchGlobalResponseSearchEntityObjectJSON contains the JSON metadata for the
+// struct [SearchGlobalResponseSearchEntityObject]
+type searchGlobalResponseSearchEntityObjectJSON struct {
+	Aka         apijson.Field
+	ASN         apijson.Field
+	Category    apijson.Field
+	Country     apijson.Field
+	Name        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SearchGlobalResponseSearchEntityObject) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r searchGlobalResponseSearchEntityObjectJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r SearchGlobalResponseSearchEntityObject) implementsSearchGlobalResponseSearchEntity() {}
+
+// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+// servers). `null` when the AS is not classified.
+type SearchGlobalResponseSearchEntityObjectCategory string
+
+const (
+	SearchGlobalResponseSearchEntityObjectCategoryAccessISP           SearchGlobalResponseSearchEntityObjectCategory = "ACCESS_ISP"
+	SearchGlobalResponseSearchEntityObjectCategoryHostingCloudContent SearchGlobalResponseSearchEntityObjectCategory = "HOSTING_CLOUD_CONTENT"
+	SearchGlobalResponseSearchEntityObjectCategoryOrganization        SearchGlobalResponseSearchEntityObjectCategory = "ORGANIZATION"
+)
+
+func (r SearchGlobalResponseSearchEntityObjectCategory) IsKnown() bool {
+	switch r {
+	case SearchGlobalResponseSearchEntityObjectCategoryAccessISP, SearchGlobalResponseSearchEntityObjectCategoryHostingCloudContent, SearchGlobalResponseSearchEntityObjectCategoryOrganization:
+		return true
+	}
+	return false
+}
+
+// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+// servers). `null` when the AS is not classified.
+type SearchGlobalResponseSearchEntityCategory string
+
+const (
+	SearchGlobalResponseSearchEntityCategoryAccessISP           SearchGlobalResponseSearchEntityCategory = "ACCESS_ISP"
+	SearchGlobalResponseSearchEntityCategoryHostingCloudContent SearchGlobalResponseSearchEntityCategory = "HOSTING_CLOUD_CONTENT"
+	SearchGlobalResponseSearchEntityCategoryOrganization        SearchGlobalResponseSearchEntityCategory = "ORGANIZATION"
+)
+
+func (r SearchGlobalResponseSearchEntityCategory) IsKnown() bool {
+	switch r {
+	case SearchGlobalResponseSearchEntityCategoryAccessISP, SearchGlobalResponseSearchEntityCategoryHostingCloudContent, SearchGlobalResponseSearchEntityCategoryOrganization:
+		return true
+	}
+	return false
 }
 
 type SearchGlobalParams struct {

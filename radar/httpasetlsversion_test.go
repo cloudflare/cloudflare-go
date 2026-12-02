@@ -33,6 +33,7 @@ func TestHTTPAseTLSVersionGetWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		radar.HTTPAseTLSVersionGetParamsTLSVersionTlSv1_0,
 		radar.HTTPAseTLSVersionGetParams{
+			AsCategory:    cloudflare.F([]radar.HTTPAseTLSVersionGetParamsAsCategory{radar.HTTPAseTLSVersionGetParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			BotClass:      cloudflare.F([]radar.HTTPAseTLSVersionGetParamsBotClass{radar.HTTPAseTLSVersionGetParamsBotClassLikelyAutomated}),
 			BrowserFamily: cloudflare.F([]radar.HTTPAseTLSVersionGetParamsBrowserFamily{radar.HTTPAseTLSVersionGetParamsBrowserFamilyChrome}),

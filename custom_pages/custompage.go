@@ -24,8 +24,9 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewCustomPageService] method instead.
 type CustomPageService struct {
-	Options []option.RequestOption
-	Assets  *AssetService
+	Options       []option.RequestOption
+	Assets        *AssetService
+	PreviewTokens *PreviewTokenService
 }
 
 // NewCustomPageService generates a new service that applies the given options to
@@ -35,6 +36,7 @@ func NewCustomPageService(opts ...option.RequestOption) (r *CustomPageService) {
 	r = &CustomPageService{}
 	r.Options = opts
 	r.Assets = NewAssetService(opts...)
+	r.PreviewTokens = NewPreviewTokenService(opts...)
 	return
 }
 

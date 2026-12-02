@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
+	"github.com/cloudflare/cloudflare-go/v7/internal/apiquery"
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
@@ -41,12 +43,14 @@ func NewRiskScoringService(opts ...option.RequestOption) (r *RiskScoringService)
 	return
 }
 
-// Retrieves the detailed risk score breakdown for a specific user, including
-// contributing factors.
-func (r *RiskScoringService) Get(ctx context.Context, userID string, query RiskScoringGetParams, opts ...option.RequestOption) (res *RiskScoringGetResponse, err error) {
+// Gets the risk level, the last reset time, and the risk events of one user. The
+// server reads risk events from at most 180 days before the current time, and
+// after the last reset of the user. Returns 404 when the request reaches a server
+// outside of the configured region of the account.
+func (r *RiskScoringService) Get(ctx context.Context, userID string, params RiskScoringGetParams, opts ...option.RequestOption) (res *RiskScoringGetResponse, err error) {
 	var env RiskScoringGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
-	if query.AccountID.Value == "" {
+	if params.AccountID.Value == "" {
 		err = errors.New("missing required account_id parameter")
 		return nil, err
 	}
@@ -54,8 +58,8 @@ func (r *RiskScoringService) Get(ctx context.Context, userID string, query RiskS
 		err = errors.New("missing required user_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("accounts/%s/zt_risk_scoring/%s", query.AccountID, userID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &env, opts...)
+	path := fmt.Sprintf("accounts/%s/zt_risk_scoring/%s", params.AccountID, userID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, params, &env, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +67,8 @@ func (r *RiskScoringService) Get(ctx context.Context, userID string, query RiskS
 	return res, nil
 }
 
-// Resets risk scores for specified users, clearing their accumulated risk history.
+// Resets the risk score of one user. Risk events before the reset do not count
+// toward the score of the user.
 func (r *RiskScoringService) Reset(ctx context.Context, userID string, body RiskScoringResetParams, opts ...option.RequestOption) (res *RiskScoringResetResponse, err error) {
 	var env RiskScoringResetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -84,13 +89,20 @@ func (r *RiskScoringService) Reset(ctx context.Context, userID string, body Risk
 	return res, nil
 }
 
+// Risk level, last reset time, and risk events of one user.
 type RiskScoringGetResponse struct {
-	Email         string                          `json:"email" api:"required"`
-	Events        []RiskScoringGetResponseEvent   `json:"events" api:"required"`
-	Name          string                          `json:"name" api:"required"`
-	LastResetTime time.Time                       `json:"last_reset_time" api:"nullable" format:"date-time"`
-	RiskLevel     RiskScoringGetResponseRiskLevel `json:"risk_level"`
-	JSON          riskScoringGetResponseJSON      `json:"-"`
+	// Email address of the user.
+	Email string `json:"email" api:"required"`
+	// Risk events of the user on this page.
+	Events []RiskScoringGetResponseEvent `json:"events" api:"required"`
+	// Time of the last risk score reset of the user. The value is null when the score
+	// was never reset.
+	LastResetTime time.Time `json:"last_reset_time" api:"required,nullable" format:"date-time"`
+	// Name of the user.
+	Name string `json:"name" api:"required"`
+	// Risk level of a behavior or an event.
+	RiskLevel RiskScoringGetResponseRiskLevel `json:"risk_level"`
+	JSON      riskScoringGetResponseJSON      `json:"-"`
 }
 
 // riskScoringGetResponseJSON contains the JSON metadata for the struct
@@ -98,8 +110,8 @@ type RiskScoringGetResponse struct {
 type riskScoringGetResponseJSON struct {
 	Email         apijson.Field
 	Events        apijson.Field
-	Name          apijson.Field
 	LastResetTime apijson.Field
+	Name          apijson.Field
 	RiskLevel     apijson.Field
 	raw           string
 	ExtraFields   map[string]apijson.Field
@@ -113,13 +125,22 @@ func (r riskScoringGetResponseJSON) RawJSON() string {
 	return r.raw
 }
 
+// One risk event of a user.
 type RiskScoringGetResponseEvent struct {
-	ID           string                                `json:"id" api:"required"`
-	Name         string                                `json:"name" api:"required"`
-	RiskLevel    RiskScoringGetResponseEventsRiskLevel `json:"risk_level" api:"required"`
-	Timestamp    time.Time                             `json:"timestamp" api:"required" format:"date-time"`
-	EventDetails interface{}                           `json:"event_details"`
-	JSON         riskScoringGetResponseEventJSON       `json:"-"`
+	// ID of the behavior that caused the event.
+	ID string `json:"id" api:"required"`
+	// Name of the behavior that caused the event.
+	Name string `json:"name" api:"required"`
+	// Risk score points of a behavior.
+	Points int64 `json:"points" api:"required"`
+	// Risk level of a behavior or an event.
+	RiskLevel RiskScoringGetResponseEventsRiskLevel `json:"risk_level" api:"required"`
+	// Time of the event.
+	Timestamp time.Time `json:"timestamp" api:"required" format:"date-time"`
+	// Details of the event. The fields depend on the behavior. The server omits the
+	// field when the details are not valid JSON.
+	EventDetails map[string]interface{}          `json:"event_details"`
+	JSON         riskScoringGetResponseEventJSON `json:"-"`
 }
 
 // riskScoringGetResponseEventJSON contains the JSON metadata for the struct
@@ -127,6 +148,7 @@ type RiskScoringGetResponseEvent struct {
 type riskScoringGetResponseEventJSON struct {
 	ID           apijson.Field
 	Name         apijson.Field
+	Points       apijson.Field
 	RiskLevel    apijson.Field
 	Timestamp    apijson.Field
 	EventDetails apijson.Field
@@ -142,6 +164,7 @@ func (r riskScoringGetResponseEventJSON) RawJSON() string {
 	return r.raw
 }
 
+// Risk level of a behavior or an event.
 type RiskScoringGetResponseEventsRiskLevel string
 
 const (
@@ -159,6 +182,7 @@ func (r RiskScoringGetResponseEventsRiskLevel) IsKnown() bool {
 	return false
 }
 
+// Risk level of a behavior or an event.
 type RiskScoringGetResponseRiskLevel string
 
 const (
@@ -180,14 +204,83 @@ type RiskScoringResetResponse = interface{}
 
 type RiskScoringGetParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Sort direction.
+	Direction param.Field[RiskScoringGetParamsDirection] `query:"direction"`
+	// Field to sort the events by.
+	OrderBy param.Field[RiskScoringGetParamsOrderBy] `query:"order_by"`
+	// Page number, starting at 1.
+	Page param.Field[int64] `query:"page"`
+	// Number of results per page. The server uses 100 for a larger value.
+	PerPage param.Field[int64] `query:"per_page"`
+	// IANA time zone name. The server validates the value. The value does not change
+	// the response.
+	TimeZone  param.Field[string]                        `query:"time_zone"`
+	Timestamp param.Field[RiskScoringGetParamsTimestamp] `query:"timestamp"`
+}
+
+// URLQuery serializes [RiskScoringGetParams]'s query parameters as `url.Values`.
+func (r RiskScoringGetParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+// Sort direction.
+type RiskScoringGetParamsDirection string
+
+const (
+	RiskScoringGetParamsDirectionAsc  RiskScoringGetParamsDirection = "asc"
+	RiskScoringGetParamsDirectionDesc RiskScoringGetParamsDirection = "desc"
+)
+
+func (r RiskScoringGetParamsDirection) IsKnown() bool {
+	switch r {
+	case RiskScoringGetParamsDirectionAsc, RiskScoringGetParamsDirectionDesc:
+		return true
+	}
+	return false
+}
+
+// Field to sort the events by.
+type RiskScoringGetParamsOrderBy string
+
+const (
+	RiskScoringGetParamsOrderByTimestamp RiskScoringGetParamsOrderBy = "timestamp"
+	RiskScoringGetParamsOrderByRiskLevel RiskScoringGetParamsOrderBy = "risk_level"
+)
+
+func (r RiskScoringGetParamsOrderBy) IsKnown() bool {
+	switch r {
+	case RiskScoringGetParamsOrderByTimestamp, RiskScoringGetParamsOrderByRiskLevel:
+		return true
+	}
+	return false
+}
+
+type RiskScoringGetParamsTimestamp struct {
+	// Time range as <start_seconds>:<end_seconds> in Unix epoch seconds. The start
+	// must be before the end.
+	Between param.Field[string] `query:"between"`
+}
+
+// URLQuery serializes [RiskScoringGetParamsTimestamp]'s query parameters as
+// `url.Values`.
+func (r RiskScoringGetParamsTimestamp) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }
 
 type RiskScoringGetResponseEnvelope struct {
 	Errors   []RiskScoringGetResponseEnvelopeErrors   `json:"errors" api:"required"`
 	Messages []RiskScoringGetResponseEnvelopeMessages `json:"messages" api:"required"`
 	// Whether the API call was successful.
-	Success    RiskScoringGetResponseEnvelopeSuccess    `json:"success" api:"required"`
-	Result     RiskScoringGetResponse                   `json:"result"`
+	Success RiskScoringGetResponseEnvelopeSuccess `json:"success" api:"required"`
+	// Risk level, last reset time, and risk events of one user.
+	Result RiskScoringGetResponse `json:"result"`
+	// Pagination information. The server always returns every field.
 	ResultInfo RiskScoringGetResponseEnvelopeResultInfo `json:"result_info"`
 	JSON       riskScoringGetResponseEnvelopeJSON       `json:"-"`
 }
@@ -323,17 +416,16 @@ func (r RiskScoringGetResponseEnvelopeSuccess) IsKnown() bool {
 	return false
 }
 
+// Pagination information. The server always returns every field.
 type RiskScoringGetResponseEnvelopeResultInfo struct {
-	// Total number of results for the requested service.
-	Count float64 `json:"count"`
-	// Current page within paginated list of results.
-	Page float64 `json:"page"`
-	// Number of results per page of results.
-	PerPage float64 `json:"per_page"`
-	// Total results available without any search parameters.
-	TotalCount float64 `json:"total_count"`
-	// The number of total pages in the entire result set.
-	TotalPages float64                                      `json:"total_pages"`
+	// Number of results on this page.
+	Count int64 `json:"count" api:"required"`
+	// Current page within the paginated list of results.
+	Page int64 `json:"page" api:"required"`
+	// Number of results per page.
+	PerPage int64 `json:"per_page" api:"required"`
+	// Total number of results that match the request.
+	TotalCount int64                                        `json:"total_count" api:"required"`
 	JSON       riskScoringGetResponseEnvelopeResultInfoJSON `json:"-"`
 }
 
@@ -344,7 +436,6 @@ type riskScoringGetResponseEnvelopeResultInfoJSON struct {
 	Page        apijson.Field
 	PerPage     apijson.Field
 	TotalCount  apijson.Field
-	TotalPages  apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -366,8 +457,9 @@ type RiskScoringResetResponseEnvelope struct {
 	Messages []RiskScoringResetResponseEnvelopeMessages `json:"messages" api:"required"`
 	// Whether the API call was successful.
 	Success RiskScoringResetResponseEnvelopeSuccess `json:"success" api:"required"`
-	Result  RiskScoringResetResponse                `json:"result" api:"nullable"`
-	JSON    riskScoringResetResponseEnvelopeJSON    `json:"-"`
+	// Empty result.
+	Result RiskScoringResetResponse             `json:"result" api:"nullable"`
+	JSON   riskScoringResetResponseEnvelopeJSON `json:"-"`
 }
 
 // riskScoringResetResponseEnvelopeJSON contains the JSON metadata for the struct

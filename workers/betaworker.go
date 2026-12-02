@@ -226,6 +226,8 @@ func (r workerJSON) RawJSON() string {
 
 // Observability settings for the Worker.
 type WorkerObservability struct {
+	// Agents observability settings for the Worker.
+	Agents WorkerObservabilityAgents `json:"agents" api:"nullable"`
 	// Whether observability is enabled for the Worker.
 	Enabled bool `json:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -244,6 +246,7 @@ type WorkerObservability struct {
 // workerObservabilityJSON contains the JSON metadata for the struct
 // [WorkerObservability]
 type workerObservabilityJSON struct {
+	Agents            apijson.Field
 	Enabled           apijson.Field
 	HeadSamplingRate  apijson.Field
 	Issues            apijson.Field
@@ -259,6 +262,35 @@ func (r *WorkerObservability) UnmarshalJSON(data []byte) (err error) {
 }
 
 func (r workerObservabilityJSON) RawJSON() string {
+	return r.raw
+}
+
+// Agents observability settings for the Worker.
+type WorkerObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate float64 `json:"head_sampling_rate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool                          `json:"persist"`
+	JSON    workerObservabilityAgentsJSON `json:"-"`
+}
+
+// workerObservabilityAgentsJSON contains the JSON metadata for the struct
+// [WorkerObservabilityAgents]
+type workerObservabilityAgentsJSON struct {
+	Enabled          apijson.Field
+	HeadSamplingRate apijson.Field
+	Persist          apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *WorkerObservabilityAgents) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r workerObservabilityAgentsJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -754,6 +786,8 @@ func (r workerPreviewsBaseConfigLimitsJSON) RawJSON() string {
 
 // Observability settings used when creating new Previews.
 type WorkerPreviewsBaseConfigObservability struct {
+	// Agents observability settings for the Worker.
+	Agents WorkerPreviewsBaseConfigObservabilityAgents `json:"agents" api:"nullable"`
 	// Whether observability is enabled for the Worker.
 	Enabled bool `json:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -772,6 +806,7 @@ type WorkerPreviewsBaseConfigObservability struct {
 // workerPreviewsBaseConfigObservabilityJSON contains the JSON metadata for the
 // struct [WorkerPreviewsBaseConfigObservability]
 type workerPreviewsBaseConfigObservabilityJSON struct {
+	Agents            apijson.Field
 	Enabled           apijson.Field
 	HeadSamplingRate  apijson.Field
 	Issues            apijson.Field
@@ -787,6 +822,35 @@ func (r *WorkerPreviewsBaseConfigObservability) UnmarshalJSON(data []byte) (err 
 }
 
 func (r workerPreviewsBaseConfigObservabilityJSON) RawJSON() string {
+	return r.raw
+}
+
+// Agents observability settings for the Worker.
+type WorkerPreviewsBaseConfigObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate float64 `json:"head_sampling_rate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool                                            `json:"persist"`
+	JSON    workerPreviewsBaseConfigObservabilityAgentsJSON `json:"-"`
+}
+
+// workerPreviewsBaseConfigObservabilityAgentsJSON contains the JSON metadata for
+// the struct [WorkerPreviewsBaseConfigObservabilityAgents]
+type workerPreviewsBaseConfigObservabilityAgentsJSON struct {
+	Enabled          apijson.Field
+	HeadSamplingRate apijson.Field
+	Persist          apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *WorkerPreviewsBaseConfigObservabilityAgents) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r workerPreviewsBaseConfigObservabilityAgentsJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -1220,6 +1284,8 @@ func (r WorkerParam) MarshalJSON() (data []byte, err error) {
 
 // Observability settings for the Worker.
 type WorkerObservabilityParam struct {
+	// Agents observability settings for the Worker.
+	Agents param.Field[WorkerObservabilityAgentsParam] `json:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled param.Field[bool] `json:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -1235,6 +1301,20 @@ type WorkerObservabilityParam struct {
 }
 
 func (r WorkerObservabilityParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Agents observability settings for the Worker.
+type WorkerObservabilityAgentsParam struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled param.Field[bool] `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate param.Field[float64] `json:"head_sampling_rate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist param.Field[bool] `json:"persist"`
+}
+
+func (r WorkerObservabilityAgentsParam) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
@@ -1466,6 +1546,8 @@ func (r WorkerPreviewsBaseConfigLimitsParam) MarshalJSON() (data []byte, err err
 
 // Observability settings used when creating new Previews.
 type WorkerPreviewsBaseConfigObservabilityParam struct {
+	// Agents observability settings for the Worker.
+	Agents param.Field[WorkerPreviewsBaseConfigObservabilityAgentsParam] `json:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled param.Field[bool] `json:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -1481,6 +1563,20 @@ type WorkerPreviewsBaseConfigObservabilityParam struct {
 }
 
 func (r WorkerPreviewsBaseConfigObservabilityParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Agents observability settings for the Worker.
+type WorkerPreviewsBaseConfigObservabilityAgentsParam struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled param.Field[bool] `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate param.Field[float64] `json:"head_sampling_rate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist param.Field[bool] `json:"persist"`
+}
+
+func (r WorkerPreviewsBaseConfigObservabilityAgentsParam) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 

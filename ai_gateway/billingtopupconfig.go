@@ -74,7 +74,10 @@ func (r *BillingTopupConfigService) Delete(ctx context.Context, body BillingTopu
 	return res, nil
 }
 
-// Retrieve the current auto top-up threshold, amount, and any error state.
+// Deprecated: use `auto_topup` from GET /topup/eligibility. Retrieve the current
+// auto top-up threshold, amount, and any error state.
+//
+// Deprecated: deprecated
 func (r *BillingTopupConfigService) Get(ctx context.Context, query BillingTopupConfigGetParams, opts ...option.RequestOption) (res *BillingTopupConfigGetResponse, err error) {
 	var env BillingTopupConfigGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -92,13 +95,18 @@ func (r *BillingTopupConfigService) Get(ctx context.Context, query BillingTopupC
 }
 
 type BillingTopupConfigNewResponse struct {
-	Amount        float64                             `json:"amount" api:"required"`
-	Threshold     float64                             `json:"threshold" api:"required"`
-	ClientSecret  string                              `json:"client_secret"`
-	SetupIntentID string                              `json:"setup_intent_id"`
-	Status        BillingTopupConfigNewResponseStatus `json:"status"`
-	JSON          billingTopupConfigNewResponseJSON   `json:"-"`
-	union         BillingTopupConfigNewResponseUnion
+	// Auto top-up amount in cents from the request.
+	Amount float64 `json:"amount" api:"required"`
+	// Balance threshold in cents from the request.
+	Threshold float64 `json:"threshold" api:"required"`
+	// Client secret used to complete card authentication.
+	ClientSecret string `json:"client_secret"`
+	// Card setup identifier to send back as `setup_intent_id` once authenticated.
+	SetupIntentID string `json:"setup_intent_id"`
+	// Auto top-up is saved.
+	Status BillingTopupConfigNewResponseStatus `json:"status"`
+	JSON   billingTopupConfigNewResponseJSON   `json:"-"`
+	union  BillingTopupConfigNewResponseUnion
 }
 
 // billingTopupConfigNewResponseJSON contains the JSON metadata for the struct
@@ -161,7 +169,9 @@ func init() {
 }
 
 type BillingTopupConfigNewResponseObject struct {
-	Amount    float64                                 `json:"amount" api:"required"`
+	// Auto top-up amount in cents from the request.
+	Amount float64 `json:"amount" api:"required"`
+	// Balance threshold in cents from the request.
 	Threshold float64                                 `json:"threshold" api:"required"`
 	JSON      billingTopupConfigNewResponseObjectJSON `json:"-"`
 }
@@ -185,6 +195,7 @@ func (r billingTopupConfigNewResponseObjectJSON) RawJSON() string {
 
 func (r BillingTopupConfigNewResponseObject) implementsBillingTopupConfigNewResponse() {}
 
+// Auto top-up is saved.
 type BillingTopupConfigNewResponseStatus string
 
 const (
@@ -203,12 +214,19 @@ func (r BillingTopupConfigNewResponseStatus) IsKnown() bool {
 type BillingTopupConfigDeleteResponse = interface{}
 
 type BillingTopupConfigGetResponse struct {
-	Amount         float64                           `json:"amount" api:"required,nullable"`
-	Threshold      float64                           `json:"threshold" api:"required,nullable"`
-	DisabledReason string                            `json:"disabledReason" api:"nullable"`
-	Error          string                            `json:"error" api:"nullable"`
-	LastFailedAt   float64                           `json:"lastFailedAt" api:"nullable"`
-	JSON           billingTopupConfigGetResponseJSON `json:"-"`
+	// Amount in cents that each auto top-up adds. 0 when auto top-up is off.
+	Amount float64 `json:"amount" api:"required,nullable"`
+	// Balance threshold in cents that triggers an auto top-up. 0 when auto top-up is
+	// off.
+	Threshold float64 `json:"threshold" api:"required,nullable"`
+	// Why auto top-up was stopped. Present only once it stopped.
+	DisabledReason string `json:"disabledReason" api:"nullable"`
+	// Message from the failure that stopped auto top-up. Present only once it stopped.
+	Error string `json:"error" api:"nullable"`
+	// When auto top-up was stopped, as a Unix timestamp in milliseconds. Present only
+	// once it stopped.
+	LastFailedAt float64                           `json:"lastFailedAt" api:"nullable"`
+	JSON         billingTopupConfigGetResponseJSON `json:"-"`
 }
 
 // billingTopupConfigGetResponseJSON contains the JSON metadata for the struct
@@ -247,6 +265,9 @@ type BillingTopupConfigNewParamsBody struct {
 	Threshold param.Field[int64] `json:"threshold" api:"required"`
 	// Version of the off-session auto-top-up consent accepted by the user.
 	ConsentVersion param.Field[string] `json:"consent_version"`
+	// Set to 2 to pin auto top-up to this card instead of the default. Read when card
+	// setup starts; completion follows the setup.
+	ContractVersion param.Field[BillingTopupConfigNewParamsBodyContractVersion] `json:"contract_version"`
 	// Card to authenticate for future automatic top-ups.
 	PaymentMethodID param.Field[string] `json:"payment_method_id"`
 	// Client-generated UUID that makes payment-method setup safe to retry.
@@ -280,6 +301,22 @@ func (r BillingTopupConfigNewParamsBodyObject) MarshalJSON() (data []byte, err e
 }
 
 func (r BillingTopupConfigNewParamsBodyObject) implementsBillingTopupConfigNewParamsBodyUnion() {}
+
+// Set to 2 to pin auto top-up to this card instead of the default. Read when card
+// setup starts; completion follows the setup.
+type BillingTopupConfigNewParamsBodyContractVersion float64
+
+const (
+	BillingTopupConfigNewParamsBodyContractVersion2 BillingTopupConfigNewParamsBodyContractVersion = 2
+)
+
+func (r BillingTopupConfigNewParamsBodyContractVersion) IsKnown() bool {
+	switch r {
+	case BillingTopupConfigNewParamsBodyContractVersion2:
+		return true
+	}
+	return false
+}
 
 type BillingTopupConfigNewResponseEnvelope struct {
 	Errors     []BillingTopupConfigNewResponseEnvelopeErrors   `json:"errors" api:"required"`

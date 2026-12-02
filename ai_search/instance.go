@@ -315,10 +315,13 @@ type InstanceNewResponse struct {
 	RewriteModel string `json:"rewrite_model" api:"nullable"`
 	RewriteQuery bool   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold float64                         `json:"score_threshold"`
-	Source         string                          `json:"source" api:"nullable"`
-	SourceParams   InstanceNewResponseSourceParams `json:"source_params" api:"nullable"`
-	Status         string                          `json:"status"`
+	ScoreThreshold float64 `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       string                          `json:"source" api:"nullable"`
+	SourceParams InstanceNewResponseSourceParams `json:"source_params" api:"nullable"`
+	Status       string                          `json:"status"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -326,7 +329,8 @@ type InstanceNewResponse struct {
 	TokenID      string                          `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type InstanceNewResponseType `json:"type" api:"nullable"`
 	JSON instanceNewResponseJSON `json:"-"`
 }
@@ -511,10 +515,20 @@ func (r instanceNewResponseIndexMethodJSON) RawJSON() string {
 }
 
 type InstanceNewResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary bool `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer InstanceNewResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -525,6 +539,7 @@ type InstanceNewResponseIndexingOptions struct {
 // instanceNewResponseIndexingOptionsJSON contains the JSON metadata for the struct
 // [InstanceNewResponseIndexingOptions]
 type instanceNewResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -542,7 +557,9 @@ func (r instanceNewResponseIndexingOptionsJSON) RawJSON() string {
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type InstanceNewResponseIndexingOptionsKeywordTokenizer string
 
 const (
@@ -880,6 +897,11 @@ func (r InstanceNewResponseRetrievalOptionsKeywordMatchMode) IsKnown() bool {
 }
 
 type InstanceNewResponseSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 InstanceNewResponseSourceParamsD1 `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -899,6 +921,7 @@ type InstanceNewResponseSourceParams struct {
 // instanceNewResponseSourceParamsJSON contains the JSON metadata for the struct
 // [InstanceNewResponseSourceParams]
 type instanceNewResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -914,6 +937,65 @@ func (r *InstanceNewResponseSourceParams) UnmarshalJSON(data []byte) (err error)
 
 func (r instanceNewResponseSourceParamsJSON) RawJSON() string {
 	return r.raw
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type InstanceNewResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template InstanceNewResponseSourceParamsD1Template `json:"template"`
+	JSON     instanceNewResponseSourceParamsD1JSON     `json:"-"`
+}
+
+// instanceNewResponseSourceParamsD1JSON contains the JSON metadata for the struct
+// [InstanceNewResponseSourceParamsD1]
+type instanceNewResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *InstanceNewResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r instanceNewResponseSourceParamsD1JSON) RawJSON() string {
+	return r.raw
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type InstanceNewResponseSourceParamsD1Template string
+
+const (
+	InstanceNewResponseSourceParamsD1TemplateLabelled    InstanceNewResponseSourceParamsD1Template = "labelled"
+	InstanceNewResponseSourceParamsD1TemplateContentOnly InstanceNewResponseSourceParamsD1Template = "content_only"
+	InstanceNewResponseSourceParamsD1TemplateKeyValue    InstanceNewResponseSourceParamsD1Template = "key_value"
+	InstanceNewResponseSourceParamsD1TemplateJson        InstanceNewResponseSourceParamsD1Template = "json"
+)
+
+func (r InstanceNewResponseSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case InstanceNewResponseSourceParamsD1TemplateLabelled, InstanceNewResponseSourceParamsD1TemplateContentOnly, InstanceNewResponseSourceParamsD1TemplateKeyValue, InstanceNewResponseSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type InstanceNewResponseSourceParamsWebCrawler struct {
@@ -1007,6 +1089,11 @@ func (r InstanceNewResponseSourceParamsWebCrawlerDiscoverOptionsSource) IsKnown(
 }
 
 type InstanceNewResponseSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -1028,13 +1115,14 @@ type InstanceNewResponseSourceParamsWebCrawlerParseOptions struct {
 // instanceNewResponseSourceParamsWebCrawlerParseOptionsJSON contains the JSON
 // metadata for the struct [InstanceNewResponseSourceParamsWebCrawlerParseOptions]
 type instanceNewResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *InstanceNewResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -1043,6 +1131,27 @@ func (r *InstanceNewResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(da
 
 func (r instanceNewResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, InstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type InstanceNewResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -1118,17 +1227,19 @@ func (r InstanceNewResponseSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type InstanceNewResponseType string
 
 const (
 	InstanceNewResponseTypeR2         InstanceNewResponseType = "r2"
 	InstanceNewResponseTypeWebCrawler InstanceNewResponseType = "web-crawler"
+	InstanceNewResponseTypeD1         InstanceNewResponseType = "d1"
 )
 
 func (r InstanceNewResponseType) IsKnown() bool {
 	switch r {
-	case InstanceNewResponseTypeR2, InstanceNewResponseTypeWebCrawler:
+	case InstanceNewResponseTypeR2, InstanceNewResponseTypeWebCrawler, InstanceNewResponseTypeD1:
 		return true
 	}
 	return false
@@ -1182,10 +1293,13 @@ type InstanceUpdateResponse struct {
 	RewriteModel string `json:"rewrite_model" api:"nullable"`
 	RewriteQuery bool   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold float64                            `json:"score_threshold"`
-	Source         string                             `json:"source" api:"nullable"`
-	SourceParams   InstanceUpdateResponseSourceParams `json:"source_params" api:"nullable"`
-	Status         string                             `json:"status"`
+	ScoreThreshold float64 `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       string                             `json:"source" api:"nullable"`
+	SourceParams InstanceUpdateResponseSourceParams `json:"source_params" api:"nullable"`
+	Status       string                             `json:"status"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -1193,7 +1307,8 @@ type InstanceUpdateResponse struct {
 	TokenID      string                             `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type InstanceUpdateResponseType `json:"type" api:"nullable"`
 	JSON instanceUpdateResponseJSON `json:"-"`
 }
@@ -1378,10 +1493,20 @@ func (r instanceUpdateResponseIndexMethodJSON) RawJSON() string {
 }
 
 type InstanceUpdateResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary bool `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer InstanceUpdateResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -1392,6 +1517,7 @@ type InstanceUpdateResponseIndexingOptions struct {
 // instanceUpdateResponseIndexingOptionsJSON contains the JSON metadata for the
 // struct [InstanceUpdateResponseIndexingOptions]
 type instanceUpdateResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -1409,7 +1535,9 @@ func (r instanceUpdateResponseIndexingOptionsJSON) RawJSON() string {
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type InstanceUpdateResponseIndexingOptionsKeywordTokenizer string
 
 const (
@@ -1748,6 +1876,11 @@ func (r InstanceUpdateResponseRetrievalOptionsKeywordMatchMode) IsKnown() bool {
 }
 
 type InstanceUpdateResponseSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 InstanceUpdateResponseSourceParamsD1 `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -1767,6 +1900,7 @@ type InstanceUpdateResponseSourceParams struct {
 // instanceUpdateResponseSourceParamsJSON contains the JSON metadata for the struct
 // [InstanceUpdateResponseSourceParams]
 type instanceUpdateResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -1782,6 +1916,65 @@ func (r *InstanceUpdateResponseSourceParams) UnmarshalJSON(data []byte) (err err
 
 func (r instanceUpdateResponseSourceParamsJSON) RawJSON() string {
 	return r.raw
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type InstanceUpdateResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template InstanceUpdateResponseSourceParamsD1Template `json:"template"`
+	JSON     instanceUpdateResponseSourceParamsD1JSON     `json:"-"`
+}
+
+// instanceUpdateResponseSourceParamsD1JSON contains the JSON metadata for the
+// struct [InstanceUpdateResponseSourceParamsD1]
+type instanceUpdateResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *InstanceUpdateResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r instanceUpdateResponseSourceParamsD1JSON) RawJSON() string {
+	return r.raw
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type InstanceUpdateResponseSourceParamsD1Template string
+
+const (
+	InstanceUpdateResponseSourceParamsD1TemplateLabelled    InstanceUpdateResponseSourceParamsD1Template = "labelled"
+	InstanceUpdateResponseSourceParamsD1TemplateContentOnly InstanceUpdateResponseSourceParamsD1Template = "content_only"
+	InstanceUpdateResponseSourceParamsD1TemplateKeyValue    InstanceUpdateResponseSourceParamsD1Template = "key_value"
+	InstanceUpdateResponseSourceParamsD1TemplateJson        InstanceUpdateResponseSourceParamsD1Template = "json"
+)
+
+func (r InstanceUpdateResponseSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case InstanceUpdateResponseSourceParamsD1TemplateLabelled, InstanceUpdateResponseSourceParamsD1TemplateContentOnly, InstanceUpdateResponseSourceParamsD1TemplateKeyValue, InstanceUpdateResponseSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type InstanceUpdateResponseSourceParamsWebCrawler struct {
@@ -1875,6 +2068,11 @@ func (r InstanceUpdateResponseSourceParamsWebCrawlerDiscoverOptionsSource) IsKno
 }
 
 type InstanceUpdateResponseSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -1897,13 +2095,14 @@ type InstanceUpdateResponseSourceParamsWebCrawlerParseOptions struct {
 // metadata for the struct
 // [InstanceUpdateResponseSourceParamsWebCrawlerParseOptions]
 type instanceUpdateResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *InstanceUpdateResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -1912,6 +2111,27 @@ func (r *InstanceUpdateResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON
 
 func (r instanceUpdateResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type InstanceUpdateResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -1987,69 +2207,82 @@ func (r InstanceUpdateResponseSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type InstanceUpdateResponseType string
 
 const (
 	InstanceUpdateResponseTypeR2         InstanceUpdateResponseType = "r2"
 	InstanceUpdateResponseTypeWebCrawler InstanceUpdateResponseType = "web-crawler"
+	InstanceUpdateResponseTypeD1         InstanceUpdateResponseType = "d1"
 )
 
 func (r InstanceUpdateResponseType) IsKnown() bool {
 	switch r {
-	case InstanceUpdateResponseTypeR2, InstanceUpdateResponseTypeWebCrawler:
+	case InstanceUpdateResponseTypeR2, InstanceUpdateResponseTypeWebCrawler, InstanceUpdateResponseTypeD1:
 		return true
 	}
 	return false
 }
 
 type InstanceListResponse struct {
-	ID                             string                                   `json:"id" api:"required"`
-	AIGatewayID                    string                                   `json:"ai_gateway_id" api:"required,nullable"`
-	AISearchModel                  string                                   `json:"ai_search_model" api:"required,nullable"`
-	Cache                          bool                                     `json:"cache" api:"required"`
-	CacheThreshold                 InstanceListResponseCacheThreshold       `json:"cache_threshold" api:"required,nullable"`
-	CacheTTL                       InstanceListResponseCacheTTL             `json:"cache_ttl" api:"required"`
-	Chunk                          bool                                     `json:"chunk" api:"required"`
-	ChunkOverlap                   float64                                  `json:"chunk_overlap" api:"required,nullable"`
-	ChunkSize                      float64                                  `json:"chunk_size" api:"required,nullable"`
-	CreatedAt                      time.Time                                `json:"created_at" api:"required" format:"date-time"`
-	CreatedBy                      string                                   `json:"created_by" api:"required,nullable"`
-	CustomMetadata                 []InstanceListResponseCustomMetadata     `json:"custom_metadata" api:"required,nullable"`
-	EmbeddingModel                 string                                   `json:"embedding_model" api:"required,nullable"`
-	Enable                         bool                                     `json:"enable" api:"required"`
-	EngineVersion                  float64                                  `json:"engine_version" api:"required"`
-	FusionMethod                   InstanceListResponseFusionMethod         `json:"fusion_method" api:"required"`
-	HybridSearchEnabled            bool                                     `json:"hybrid_search_enabled" api:"required"`
-	IndexMethod                    InstanceListResponseIndexMethod          `json:"index_method" api:"required"`
-	IndexingOptions                InstanceListResponseIndexingOptions      `json:"indexing_options" api:"required,nullable"`
-	LastActivity                   time.Time                                `json:"last_activity" api:"required,nullable" format:"date-time"`
-	MaxNumResults                  float64                                  `json:"max_num_results" api:"required,nullable"`
-	Metadata                       InstanceListResponseMetadata             `json:"metadata" api:"required,nullable"`
-	ModifiedAt                     time.Time                                `json:"modified_at" api:"required" format:"date-time"`
-	ModifiedBy                     string                                   `json:"modified_by" api:"required,nullable"`
-	Namespace                      string                                   `json:"namespace" api:"required"`
-	Paused                         bool                                     `json:"paused" api:"required"`
-	PublicEndpointID               string                                   `json:"public_endpoint_id" api:"required,nullable"`
-	PublicEndpointParams           InstanceListResponsePublicEndpointParams `json:"public_endpoint_params" api:"required,nullable"`
-	Reranking                      bool                                     `json:"reranking" api:"required"`
-	RerankingModel                 string                                   `json:"reranking_model" api:"required,nullable"`
-	RetrievalOptions               InstanceListResponseRetrievalOptions     `json:"retrieval_options" api:"required,nullable"`
-	RewriteModel                   string                                   `json:"rewrite_model" api:"required,nullable"`
-	RewriteQuery                   bool                                     `json:"rewrite_query" api:"required"`
-	ScoreThreshold                 float64                                  `json:"score_threshold" api:"required,nullable"`
-	Source                         string                                   `json:"source" api:"required,nullable"`
-	SourceParams                   InstanceListResponseSourceParams         `json:"source_params" api:"required,nullable"`
-	Status                         string                                   `json:"status" api:"required"`
-	Summarization                  bool                                     `json:"summarization" api:"required"`
-	SummarizationModel             string                                   `json:"summarization_model" api:"required,nullable"`
-	SyncInterval                   InstanceListResponseSyncInterval         `json:"sync_interval" api:"required"`
-	SystemPromptAISearch           string                                   `json:"system_prompt_ai_search" api:"required,nullable"`
-	SystemPromptIndexSummarization string                                   `json:"system_prompt_index_summarization" api:"required,nullable"`
-	SystemPromptRewriteQuery       string                                   `json:"system_prompt_rewrite_query" api:"required,nullable"`
-	TokenID                        string                                   `json:"token_id" api:"required,nullable"`
-	Type                           InstanceListResponseType                 `json:"type" api:"required,nullable"`
-	JSON                           instanceListResponseJSON                 `json:"-"`
+	ID                   string                                   `json:"id" api:"required"`
+	AIGatewayID          string                                   `json:"ai_gateway_id" api:"required,nullable"`
+	AISearchModel        string                                   `json:"ai_search_model" api:"required,nullable"`
+	Cache                bool                                     `json:"cache" api:"required"`
+	CacheThreshold       InstanceListResponseCacheThreshold       `json:"cache_threshold" api:"required,nullable"`
+	CacheTTL             InstanceListResponseCacheTTL             `json:"cache_ttl" api:"required"`
+	Chunk                bool                                     `json:"chunk" api:"required"`
+	ChunkOverlap         float64                                  `json:"chunk_overlap" api:"required,nullable"`
+	ChunkSize            float64                                  `json:"chunk_size" api:"required,nullable"`
+	CreatedAt            time.Time                                `json:"created_at" api:"required" format:"date-time"`
+	CreatedBy            string                                   `json:"created_by" api:"required,nullable"`
+	CustomMetadata       []InstanceListResponseCustomMetadata     `json:"custom_metadata" api:"required,nullable"`
+	EmbeddingModel       string                                   `json:"embedding_model" api:"required,nullable"`
+	Enable               bool                                     `json:"enable" api:"required"`
+	EngineVersion        float64                                  `json:"engine_version" api:"required"`
+	FusionMethod         InstanceListResponseFusionMethod         `json:"fusion_method" api:"required"`
+	HybridSearchEnabled  bool                                     `json:"hybrid_search_enabled" api:"required"`
+	IndexMethod          InstanceListResponseIndexMethod          `json:"index_method" api:"required"`
+	IndexingOptions      InstanceListResponseIndexingOptions      `json:"indexing_options" api:"required,nullable"`
+	LastActivity         time.Time                                `json:"last_activity" api:"required,nullable" format:"date-time"`
+	MaxNumResults        float64                                  `json:"max_num_results" api:"required,nullable"`
+	Metadata             InstanceListResponseMetadata             `json:"metadata" api:"required,nullable"`
+	ModifiedAt           time.Time                                `json:"modified_at" api:"required" format:"date-time"`
+	ModifiedBy           string                                   `json:"modified_by" api:"required,nullable"`
+	Namespace            string                                   `json:"namespace" api:"required"`
+	Paused               bool                                     `json:"paused" api:"required"`
+	PublicEndpointID     string                                   `json:"public_endpoint_id" api:"required,nullable"`
+	PublicEndpointParams InstanceListResponsePublicEndpointParams `json:"public_endpoint_params" api:"required,nullable"`
+	Reranking            bool                                     `json:"reranking" api:"required"`
+	RerankingModel       string                                   `json:"reranking_model" api:"required,nullable"`
+	RetrievalOptions     InstanceListResponseRetrievalOptions     `json:"retrieval_options" api:"required,nullable"`
+	RewriteModel         string                                   `json:"rewrite_model" api:"required,nullable"`
+	RewriteQuery         bool                                     `json:"rewrite_query" api:"required"`
+	ScoreThreshold       float64                                  `json:"score_threshold" api:"required,nullable"`
+	Source               string                                   `json:"source" api:"required,nullable"`
+	SourceParams         InstanceListResponseSourceParams         `json:"source_params" api:"required,nullable"`
+	Status               string                                   `json:"status" api:"required"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes
+	// existing files on the next sync. Use indexing_options.file_summary instead.
+	//
+	// Deprecated: deprecated
+	Summarization bool `json:"summarization" api:"required"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes
+	// existing files on the next sync. Use indexing_options.file_summary instead.
+	//
+	// Deprecated: deprecated
+	SummarizationModel   string                           `json:"summarization_model" api:"required,nullable"`
+	SyncInterval         InstanceListResponseSyncInterval `json:"sync_interval" api:"required"`
+	SystemPromptAISearch string                           `json:"system_prompt_ai_search" api:"required,nullable"`
+	// Deprecated and has no effect. Use indexing_options.file_summary instead.
+	//
+	// Deprecated: deprecated
+	SystemPromptIndexSummarization string                   `json:"system_prompt_index_summarization" api:"required,nullable"`
+	SystemPromptRewriteQuery       string                   `json:"system_prompt_rewrite_query" api:"required,nullable"`
+	TokenID                        string                   `json:"token_id" api:"required,nullable"`
+	Type                           InstanceListResponseType `json:"type" api:"required,nullable"`
+	JSON                           instanceListResponseJSON `json:"-"`
 }
 
 // instanceListResponseJSON contains the JSON metadata for the struct
@@ -2232,6 +2465,14 @@ func (r instanceListResponseIndexMethodJSON) RawJSON() string {
 }
 
 type InstanceListResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary      bool                                                `json:"file_summary"`
 	KeywordTokenizer InstanceListResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	UseOCR           bool                                                `json:"use_ocr"`
 	ExtraFields      map[string]interface{}                              `json:"-" api:"extrafields"`
@@ -2241,6 +2482,7 @@ type InstanceListResponseIndexingOptions struct {
 // instanceListResponseIndexingOptionsJSON contains the JSON metadata for the
 // struct [InstanceListResponseIndexingOptions]
 type instanceListResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -2581,6 +2823,8 @@ func (r InstanceListResponseRetrievalOptionsKeywordMatchMode) IsKnown() bool {
 }
 
 type InstanceListResponseSourceParams struct {
+	// D1 source configuration of a d1 instance.
+	D1             InstanceListResponseSourceParamsD1         `json:"d1"`
 	ExcludeItems   []string                                   `json:"exclude_items"`
 	IncludeItems   []string                                   `json:"include_items"`
 	Prefix         string                                     `json:"prefix"`
@@ -2593,6 +2837,7 @@ type InstanceListResponseSourceParams struct {
 // instanceListResponseSourceParamsJSON contains the JSON metadata for the struct
 // [InstanceListResponseSourceParams]
 type instanceListResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -2607,6 +2852,42 @@ func (r *InstanceListResponseSourceParams) UnmarshalJSON(data []byte) (err error
 }
 
 func (r instanceListResponseSourceParamsJSON) RawJSON() string {
+	return r.raw
+}
+
+// D1 source configuration of a d1 instance.
+type InstanceListResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template    string                                 `json:"template"`
+	ExtraFields map[string]interface{}                 `json:"-" api:"extrafields"`
+	JSON        instanceListResponseSourceParamsD1JSON `json:"-"`
+}
+
+// instanceListResponseSourceParamsD1JSON contains the JSON metadata for the struct
+// [InstanceListResponseSourceParamsD1]
+type instanceListResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *InstanceListResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r instanceListResponseSourceParamsD1JSON) RawJSON() string {
 	return r.raw
 }
 
@@ -2689,25 +2970,27 @@ func (r InstanceListResponseSourceParamsWebCrawlerDiscoverOptionsSource) IsKnown
 }
 
 type InstanceListResponseSourceParamsWebCrawlerParseOptions struct {
-	ContentSelector     []InstanceListResponseSourceParamsWebCrawlerParseOptionsContentSelector `json:"content_selector"`
-	IncludeHeaders      map[string]string                                                       `json:"include_headers"`
-	IncludeImages       bool                                                                    `json:"include_images"`
-	SpecificSitemaps    []string                                                                `json:"specific_sitemaps" format:"uri"`
-	UseBrowserRendering bool                                                                    `json:"use_browser_rendering"`
-	ExtraFields         map[string]interface{}                                                  `json:"-" api:"extrafields"`
-	JSON                instanceListResponseSourceParamsWebCrawlerParseOptionsJSON              `json:"-"`
+	BrowserRenderingWaitUntil InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
+	ContentSelector           []InstanceListResponseSourceParamsWebCrawlerParseOptionsContentSelector         `json:"content_selector"`
+	IncludeHeaders            map[string]string                                                               `json:"include_headers"`
+	IncludeImages             bool                                                                            `json:"include_images"`
+	SpecificSitemaps          []string                                                                        `json:"specific_sitemaps" format:"uri"`
+	UseBrowserRendering       bool                                                                            `json:"use_browser_rendering"`
+	ExtraFields               map[string]interface{}                                                          `json:"-" api:"extrafields"`
+	JSON                      instanceListResponseSourceParamsWebCrawlerParseOptionsJSON                      `json:"-"`
 }
 
 // instanceListResponseSourceParamsWebCrawlerParseOptionsJSON contains the JSON
 // metadata for the struct [InstanceListResponseSourceParamsWebCrawlerParseOptions]
 type instanceListResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *InstanceListResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -2716,6 +2999,23 @@ func (r *InstanceListResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(d
 
 func (r instanceListResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+type InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, InstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type InstanceListResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -2784,11 +3084,12 @@ type InstanceListResponseType string
 const (
 	InstanceListResponseTypeR2         InstanceListResponseType = "r2"
 	InstanceListResponseTypeWebCrawler InstanceListResponseType = "web-crawler"
+	InstanceListResponseTypeD1         InstanceListResponseType = "d1"
 )
 
 func (r InstanceListResponseType) IsKnown() bool {
 	switch r {
-	case InstanceListResponseTypeR2, InstanceListResponseTypeWebCrawler:
+	case InstanceListResponseTypeR2, InstanceListResponseTypeWebCrawler, InstanceListResponseTypeD1:
 		return true
 	}
 	return false
@@ -2842,10 +3143,13 @@ type InstanceDeleteResponse struct {
 	RewriteModel string `json:"rewrite_model" api:"nullable"`
 	RewriteQuery bool   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold float64                            `json:"score_threshold"`
-	Source         string                             `json:"source" api:"nullable"`
-	SourceParams   InstanceDeleteResponseSourceParams `json:"source_params" api:"nullable"`
-	Status         string                             `json:"status"`
+	ScoreThreshold float64 `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       string                             `json:"source" api:"nullable"`
+	SourceParams InstanceDeleteResponseSourceParams `json:"source_params" api:"nullable"`
+	Status       string                             `json:"status"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -2853,7 +3157,8 @@ type InstanceDeleteResponse struct {
 	TokenID      string                             `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type InstanceDeleteResponseType `json:"type" api:"nullable"`
 	JSON instanceDeleteResponseJSON `json:"-"`
 }
@@ -3038,10 +3343,20 @@ func (r instanceDeleteResponseIndexMethodJSON) RawJSON() string {
 }
 
 type InstanceDeleteResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary bool `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer InstanceDeleteResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -3052,6 +3367,7 @@ type InstanceDeleteResponseIndexingOptions struct {
 // instanceDeleteResponseIndexingOptionsJSON contains the JSON metadata for the
 // struct [InstanceDeleteResponseIndexingOptions]
 type instanceDeleteResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -3069,7 +3385,9 @@ func (r instanceDeleteResponseIndexingOptionsJSON) RawJSON() string {
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type InstanceDeleteResponseIndexingOptionsKeywordTokenizer string
 
 const (
@@ -3408,6 +3726,11 @@ func (r InstanceDeleteResponseRetrievalOptionsKeywordMatchMode) IsKnown() bool {
 }
 
 type InstanceDeleteResponseSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 InstanceDeleteResponseSourceParamsD1 `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -3427,6 +3750,7 @@ type InstanceDeleteResponseSourceParams struct {
 // instanceDeleteResponseSourceParamsJSON contains the JSON metadata for the struct
 // [InstanceDeleteResponseSourceParams]
 type instanceDeleteResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -3442,6 +3766,65 @@ func (r *InstanceDeleteResponseSourceParams) UnmarshalJSON(data []byte) (err err
 
 func (r instanceDeleteResponseSourceParamsJSON) RawJSON() string {
 	return r.raw
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type InstanceDeleteResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template InstanceDeleteResponseSourceParamsD1Template `json:"template"`
+	JSON     instanceDeleteResponseSourceParamsD1JSON     `json:"-"`
+}
+
+// instanceDeleteResponseSourceParamsD1JSON contains the JSON metadata for the
+// struct [InstanceDeleteResponseSourceParamsD1]
+type instanceDeleteResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *InstanceDeleteResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r instanceDeleteResponseSourceParamsD1JSON) RawJSON() string {
+	return r.raw
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type InstanceDeleteResponseSourceParamsD1Template string
+
+const (
+	InstanceDeleteResponseSourceParamsD1TemplateLabelled    InstanceDeleteResponseSourceParamsD1Template = "labelled"
+	InstanceDeleteResponseSourceParamsD1TemplateContentOnly InstanceDeleteResponseSourceParamsD1Template = "content_only"
+	InstanceDeleteResponseSourceParamsD1TemplateKeyValue    InstanceDeleteResponseSourceParamsD1Template = "key_value"
+	InstanceDeleteResponseSourceParamsD1TemplateJson        InstanceDeleteResponseSourceParamsD1Template = "json"
+)
+
+func (r InstanceDeleteResponseSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case InstanceDeleteResponseSourceParamsD1TemplateLabelled, InstanceDeleteResponseSourceParamsD1TemplateContentOnly, InstanceDeleteResponseSourceParamsD1TemplateKeyValue, InstanceDeleteResponseSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type InstanceDeleteResponseSourceParamsWebCrawler struct {
@@ -3535,6 +3918,11 @@ func (r InstanceDeleteResponseSourceParamsWebCrawlerDiscoverOptionsSource) IsKno
 }
 
 type InstanceDeleteResponseSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -3557,13 +3945,14 @@ type InstanceDeleteResponseSourceParamsWebCrawlerParseOptions struct {
 // metadata for the struct
 // [InstanceDeleteResponseSourceParamsWebCrawlerParseOptions]
 type instanceDeleteResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *InstanceDeleteResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -3572,6 +3961,27 @@ func (r *InstanceDeleteResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON
 
 func (r instanceDeleteResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type InstanceDeleteResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -3647,17 +4057,19 @@ func (r InstanceDeleteResponseSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type InstanceDeleteResponseType string
 
 const (
 	InstanceDeleteResponseTypeR2         InstanceDeleteResponseType = "r2"
 	InstanceDeleteResponseTypeWebCrawler InstanceDeleteResponseType = "web-crawler"
+	InstanceDeleteResponseTypeD1         InstanceDeleteResponseType = "d1"
 )
 
 func (r InstanceDeleteResponseType) IsKnown() bool {
 	switch r {
-	case InstanceDeleteResponseTypeR2, InstanceDeleteResponseTypeWebCrawler:
+	case InstanceDeleteResponseTypeR2, InstanceDeleteResponseTypeWebCrawler, InstanceDeleteResponseTypeD1:
 		return true
 	}
 	return false
@@ -4106,10 +4518,13 @@ type InstanceReadResponse struct {
 	RewriteModel string `json:"rewrite_model" api:"nullable"`
 	RewriteQuery bool   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold float64                          `json:"score_threshold"`
-	Source         string                           `json:"source" api:"nullable"`
-	SourceParams   InstanceReadResponseSourceParams `json:"source_params" api:"nullable"`
-	Status         string                           `json:"status"`
+	ScoreThreshold float64 `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       string                           `json:"source" api:"nullable"`
+	SourceParams InstanceReadResponseSourceParams `json:"source_params" api:"nullable"`
+	Status       string                           `json:"status"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -4117,7 +4532,8 @@ type InstanceReadResponse struct {
 	TokenID      string                           `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type InstanceReadResponseType `json:"type" api:"nullable"`
 	JSON instanceReadResponseJSON `json:"-"`
 }
@@ -4302,10 +4718,20 @@ func (r instanceReadResponseIndexMethodJSON) RawJSON() string {
 }
 
 type InstanceReadResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary bool `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer InstanceReadResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -4316,6 +4742,7 @@ type InstanceReadResponseIndexingOptions struct {
 // instanceReadResponseIndexingOptionsJSON contains the JSON metadata for the
 // struct [InstanceReadResponseIndexingOptions]
 type instanceReadResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -4333,7 +4760,9 @@ func (r instanceReadResponseIndexingOptionsJSON) RawJSON() string {
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type InstanceReadResponseIndexingOptionsKeywordTokenizer string
 
 const (
@@ -4671,6 +5100,11 @@ func (r InstanceReadResponseRetrievalOptionsKeywordMatchMode) IsKnown() bool {
 }
 
 type InstanceReadResponseSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 InstanceReadResponseSourceParamsD1 `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -4690,6 +5124,7 @@ type InstanceReadResponseSourceParams struct {
 // instanceReadResponseSourceParamsJSON contains the JSON metadata for the struct
 // [InstanceReadResponseSourceParams]
 type instanceReadResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -4705,6 +5140,65 @@ func (r *InstanceReadResponseSourceParams) UnmarshalJSON(data []byte) (err error
 
 func (r instanceReadResponseSourceParamsJSON) RawJSON() string {
 	return r.raw
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type InstanceReadResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template InstanceReadResponseSourceParamsD1Template `json:"template"`
+	JSON     instanceReadResponseSourceParamsD1JSON     `json:"-"`
+}
+
+// instanceReadResponseSourceParamsD1JSON contains the JSON metadata for the struct
+// [InstanceReadResponseSourceParamsD1]
+type instanceReadResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *InstanceReadResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r instanceReadResponseSourceParamsD1JSON) RawJSON() string {
+	return r.raw
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type InstanceReadResponseSourceParamsD1Template string
+
+const (
+	InstanceReadResponseSourceParamsD1TemplateLabelled    InstanceReadResponseSourceParamsD1Template = "labelled"
+	InstanceReadResponseSourceParamsD1TemplateContentOnly InstanceReadResponseSourceParamsD1Template = "content_only"
+	InstanceReadResponseSourceParamsD1TemplateKeyValue    InstanceReadResponseSourceParamsD1Template = "key_value"
+	InstanceReadResponseSourceParamsD1TemplateJson        InstanceReadResponseSourceParamsD1Template = "json"
+)
+
+func (r InstanceReadResponseSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case InstanceReadResponseSourceParamsD1TemplateLabelled, InstanceReadResponseSourceParamsD1TemplateContentOnly, InstanceReadResponseSourceParamsD1TemplateKeyValue, InstanceReadResponseSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type InstanceReadResponseSourceParamsWebCrawler struct {
@@ -4798,6 +5292,11 @@ func (r InstanceReadResponseSourceParamsWebCrawlerDiscoverOptionsSource) IsKnown
 }
 
 type InstanceReadResponseSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -4819,13 +5318,14 @@ type InstanceReadResponseSourceParamsWebCrawlerParseOptions struct {
 // instanceReadResponseSourceParamsWebCrawlerParseOptionsJSON contains the JSON
 // metadata for the struct [InstanceReadResponseSourceParamsWebCrawlerParseOptions]
 type instanceReadResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *InstanceReadResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -4834,6 +5334,27 @@ func (r *InstanceReadResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(d
 
 func (r instanceReadResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, InstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type InstanceReadResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -4909,17 +5430,19 @@ func (r InstanceReadResponseSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type InstanceReadResponseType string
 
 const (
 	InstanceReadResponseTypeR2         InstanceReadResponseType = "r2"
 	InstanceReadResponseTypeWebCrawler InstanceReadResponseType = "web-crawler"
+	InstanceReadResponseTypeD1         InstanceReadResponseType = "d1"
 )
 
 func (r InstanceReadResponseType) IsKnown() bool {
 	switch r {
-	case InstanceReadResponseTypeR2, InstanceReadResponseTypeWebCrawler:
+	case InstanceReadResponseTypeR2, InstanceReadResponseTypeWebCrawler, InstanceReadResponseTypeD1:
 		return true
 	}
 	return false
@@ -5259,9 +5782,12 @@ type InstanceNewParams struct {
 	RewriteModel param.Field[string] `json:"rewrite_model"`
 	RewriteQuery param.Field[bool]   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold param.Field[float64]                       `json:"score_threshold"`
-	Source         param.Field[string]                        `json:"source"`
-	SourceParams   param.Field[InstanceNewParamsSourceParams] `json:"source_params"`
+	ScoreThreshold param.Field[float64] `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       param.Field[string]                        `json:"source"`
+	SourceParams param.Field[InstanceNewParamsSourceParams] `json:"source_params"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -5269,7 +5795,8 @@ type InstanceNewParams struct {
 	TokenID      param.Field[string]                        `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type param.Field[InstanceNewParamsType] `json:"type"`
 }
 
@@ -5375,10 +5902,20 @@ func (r InstanceNewParamsIndexMethod) MarshalJSON() (data []byte, err error) {
 }
 
 type InstanceNewParamsIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary param.Field[bool] `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer param.Field[InstanceNewParamsIndexingOptionsKeywordTokenizer] `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -5392,7 +5929,9 @@ func (r InstanceNewParamsIndexingOptions) MarshalJSON() (data []byte, err error)
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type InstanceNewParamsIndexingOptionsKeywordTokenizer string
 
 const (
@@ -5597,6 +6136,11 @@ func (r InstanceNewParamsRetrievalOptionsKeywordMatchMode) IsKnown() bool {
 }
 
 type InstanceNewParamsSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 param.Field[InstanceNewParamsSourceParamsD1] `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -5614,6 +6158,51 @@ type InstanceNewParamsSourceParams struct {
 
 func (r InstanceNewParamsSourceParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type InstanceNewParamsSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query param.Field[string] `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template param.Field[InstanceNewParamsSourceParamsD1Template] `json:"template"`
+}
+
+func (r InstanceNewParamsSourceParamsD1) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type InstanceNewParamsSourceParamsD1Template string
+
+const (
+	InstanceNewParamsSourceParamsD1TemplateLabelled    InstanceNewParamsSourceParamsD1Template = "labelled"
+	InstanceNewParamsSourceParamsD1TemplateContentOnly InstanceNewParamsSourceParamsD1Template = "content_only"
+	InstanceNewParamsSourceParamsD1TemplateKeyValue    InstanceNewParamsSourceParamsD1Template = "key_value"
+	InstanceNewParamsSourceParamsD1TemplateJson        InstanceNewParamsSourceParamsD1Template = "json"
+)
+
+func (r InstanceNewParamsSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case InstanceNewParamsSourceParamsD1TemplateLabelled, InstanceNewParamsSourceParamsD1TemplateContentOnly, InstanceNewParamsSourceParamsD1TemplateKeyValue, InstanceNewParamsSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type InstanceNewParamsSourceParamsWebCrawler struct {
@@ -5673,6 +6262,11 @@ func (r InstanceNewParamsSourceParamsWebCrawlerDiscoverOptionsSource) IsKnown() 
 }
 
 type InstanceNewParamsSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil param.Field[InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil] `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -5692,6 +6286,27 @@ type InstanceNewParamsSourceParamsWebCrawlerParseOptions struct {
 
 func (r InstanceNewParamsSourceParamsWebCrawlerParseOptions) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, InstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type InstanceNewParamsSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -5752,17 +6367,19 @@ func (r InstanceNewParamsSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type InstanceNewParamsType string
 
 const (
 	InstanceNewParamsTypeR2         InstanceNewParamsType = "r2"
 	InstanceNewParamsTypeWebCrawler InstanceNewParamsType = "web-crawler"
+	InstanceNewParamsTypeD1         InstanceNewParamsType = "d1"
 )
 
 func (r InstanceNewParamsType) IsKnown() bool {
 	switch r {
-	case InstanceNewParamsTypeR2, InstanceNewParamsTypeWebCrawler:
+	case InstanceNewParamsTypeR2, InstanceNewParamsTypeWebCrawler, InstanceNewParamsTypeD1:
 		return true
 	}
 	return false
@@ -5825,19 +6442,27 @@ type InstanceUpdateParams struct {
 	RewriteModel param.Field[string] `json:"rewrite_model"`
 	RewriteQuery param.Field[bool]   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold     param.Field[float64]                          `json:"score_threshold"`
-	Source             param.Field[string]                           `json:"source"`
-	SourceParams       param.Field[InstanceUpdateParamsSourceParams] `json:"source_params"`
-	Summarization      param.Field[bool]                             `json:"summarization"`
-	SummarizationModel param.Field[string]                           `json:"summarization_model"`
+	ScoreThreshold param.Field[float64] `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       param.Field[string]                           `json:"source"`
+	SourceParams param.Field[InstanceUpdateParamsSourceParams] `json:"source_params"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes
+	// existing files on the next sync. Use indexing_options.file_summary instead.
+	Summarization param.Field[bool] `json:"summarization"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes
+	// existing files on the next sync. Use indexing_options.file_summary instead.
+	SummarizationModel param.Field[string] `json:"summarization_model"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
-	SyncInterval                   param.Field[InstanceUpdateParamsSyncInterval] `json:"sync_interval"`
-	SystemPromptAISearch           param.Field[string]                           `json:"system_prompt_ai_search"`
-	SystemPromptIndexSummarization param.Field[string]                           `json:"system_prompt_index_summarization"`
-	SystemPromptRewriteQuery       param.Field[string]                           `json:"system_prompt_rewrite_query"`
-	TokenID                        param.Field[string]                           `json:"token_id" format:"uuid"`
+	SyncInterval         param.Field[InstanceUpdateParamsSyncInterval] `json:"sync_interval"`
+	SystemPromptAISearch param.Field[string]                           `json:"system_prompt_ai_search"`
+	// Deprecated and has no effect. Use indexing_options.file_summary instead.
+	SystemPromptIndexSummarization param.Field[string] `json:"system_prompt_index_summarization"`
+	SystemPromptRewriteQuery       param.Field[string] `json:"system_prompt_rewrite_query"`
+	TokenID                        param.Field[string] `json:"token_id" format:"uuid"`
 }
 
 func (r InstanceUpdateParams) MarshalJSON() (data []byte, err error) {
@@ -5942,10 +6567,20 @@ func (r InstanceUpdateParamsIndexMethod) MarshalJSON() (data []byte, err error) 
 }
 
 type InstanceUpdateParamsIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary param.Field[bool] `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer param.Field[InstanceUpdateParamsIndexingOptionsKeywordTokenizer] `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -5959,7 +6594,9 @@ func (r InstanceUpdateParamsIndexingOptions) MarshalJSON() (data []byte, err err
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type InstanceUpdateParamsIndexingOptionsKeywordTokenizer string
 
 const (
@@ -6164,6 +6801,12 @@ func (r InstanceUpdateParamsRetrievalOptionsKeywordMatchMode) IsKnown() bool {
 }
 
 type InstanceUpdateParamsSourceParams struct {
+	// D1 source configuration of a d1 instance; ignored for other types. An omitted
+	// d1, query, or template keeps its stored value. For d1, include_items and
+	// exclude_items match each row's item key, `<id>.md`; a submitted source_params
+	// replaces both lists (an omitted list is cleared), so omit source_params to keep
+	// them.
+	D1 param.Field[InstanceUpdateParamsSourceParamsD1] `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -6181,6 +6824,54 @@ type InstanceUpdateParamsSourceParams struct {
 
 func (r InstanceUpdateParamsSourceParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// D1 source configuration of a d1 instance; ignored for other types. An omitted
+// d1, query, or template keeps its stored value. For d1, include_items and
+// exclude_items match each row's item key, `<id>.md`; a submitted source_params
+// replaces both lists (an omitted list is cleared), so omit source_params to keep
+// them.
+type InstanceUpdateParamsSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored. Omit to keep the stored query.
+	Query param.Field[string] `json:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object. Omit to keep
+	// the stored template.
+	Template param.Field[InstanceUpdateParamsSourceParamsD1Template] `json:"template"`
+}
+
+func (r InstanceUpdateParamsSourceParamsD1) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object. Omit to keep
+// the stored template.
+type InstanceUpdateParamsSourceParamsD1Template string
+
+const (
+	InstanceUpdateParamsSourceParamsD1TemplateLabelled    InstanceUpdateParamsSourceParamsD1Template = "labelled"
+	InstanceUpdateParamsSourceParamsD1TemplateContentOnly InstanceUpdateParamsSourceParamsD1Template = "content_only"
+	InstanceUpdateParamsSourceParamsD1TemplateKeyValue    InstanceUpdateParamsSourceParamsD1Template = "key_value"
+	InstanceUpdateParamsSourceParamsD1TemplateJson        InstanceUpdateParamsSourceParamsD1Template = "json"
+)
+
+func (r InstanceUpdateParamsSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case InstanceUpdateParamsSourceParamsD1TemplateLabelled, InstanceUpdateParamsSourceParamsD1TemplateContentOnly, InstanceUpdateParamsSourceParamsD1TemplateKeyValue, InstanceUpdateParamsSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type InstanceUpdateParamsSourceParamsWebCrawler struct {
@@ -6240,6 +6931,11 @@ func (r InstanceUpdateParamsSourceParamsWebCrawlerDiscoverOptionsSource) IsKnown
 }
 
 type InstanceUpdateParamsSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil param.Field[InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil] `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -6259,6 +6955,27 @@ type InstanceUpdateParamsSourceParamsWebCrawlerParseOptions struct {
 
 func (r InstanceUpdateParamsSourceParamsWebCrawlerParseOptions) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type InstanceUpdateParamsSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -6603,7 +7320,9 @@ func (r InstanceChatCompletionsParamsAISearchOptionsQueryRewrite) MarshalJSON() 
 }
 
 type InstanceChatCompletionsParamsAISearchOptionsReranking struct {
-	Enabled        param.Field[bool]    `json:"enabled"`
+	Enabled param.Field[bool] `json:"enabled"`
+	// Minimum reranker relevance score a chunk must reach to be returned. When
+	// omitted, falls back to the instance-level score_threshold, then to 0.4.
 	MatchThreshold param.Field[float64] `json:"match_threshold"`
 	Model          param.Field[string]  `json:"model"`
 }
@@ -6834,7 +7553,9 @@ func (r InstanceSearchParamsAISearchOptionsQueryRewrite) MarshalJSON() (data []b
 }
 
 type InstanceSearchParamsAISearchOptionsReranking struct {
-	Enabled        param.Field[bool]    `json:"enabled"`
+	Enabled param.Field[bool] `json:"enabled"`
+	// Minimum reranker relevance score a chunk must reach to be returned. When
+	// omitted, falls back to the instance-level score_threshold, then to 0.4.
 	MatchThreshold param.Field[float64] `json:"match_threshold"`
 	Model          param.Field[string]  `json:"model"`
 }

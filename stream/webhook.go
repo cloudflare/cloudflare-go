@@ -146,9 +146,7 @@ type WebhookUpdateParams struct {
 	// The account identifier tag.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
 	// The URL where webhooks will be sent.
-	BodyNotificationURL1 param.Field[string] `json:"notification_url" format:"uri"`
-	// The URL where webhooks will be sent.
-	BodyNotificationURL2 param.Field[string] `json:"notificationUrl" format:"uri"`
+	NotificationURL param.Field[string] `json:"notificationUrl" format:"uri"`
 }
 
 func (r WebhookUpdateParams) MarshalJSON() (data []byte, err error) {

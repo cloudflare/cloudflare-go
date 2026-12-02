@@ -2574,7 +2574,8 @@ type IdentityProviderAccessSAMLConfig struct {
 	// Add a list of attribute names that will be returned in the response header from
 	// the Access callback.
 	HeaderAttributes []IdentityProviderAccessSAMLConfigHeaderAttribute `json:"header_attributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response.
+	// Mutually exclusive with `metadata_url`.
 	IdPPublicCERTs []string `json:"idp_public_certs"`
 	// IdP Entity ID or Issuer URL
 	IssuerURL string `json:"issuer_url"`
@@ -2583,6 +2584,10 @@ type IdentityProviderAccessSAMLConfig struct {
 	// server-side and a short nonce is passed to the IdP instead. Set this if your IdP
 	// enforces a URL length limit.
 	MaxSSOURLLength int64 `json:"max_sso_url_length"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the
+	// signing certificates used to verify SAML authentication responses. Mutually
+	// exclusive with `idp_public_certs`.
+	MetadataURL string `json:"metadata_url" format:"uri"`
 	// Sign the SAML authentication request with Access credentials. To verify the
 	// signature, use the public key from the Access certs endpoints.
 	SignRequest bool `json:"sign_request"`
@@ -2602,6 +2607,7 @@ type identityProviderAccessSAMLConfigJSON struct {
 	IdPPublicCERTs     apijson.Field
 	IssuerURL          apijson.Field
 	MaxSSOURLLength    apijson.Field
+	MetadataURL        apijson.Field
 	SignRequest        apijson.Field
 	SSOTargetURL       apijson.Field
 	raw                string
@@ -4266,7 +4272,8 @@ type IdentityProviderAccessSAMLConfigParam struct {
 	// Add a list of attribute names that will be returned in the response header from
 	// the Access callback.
 	HeaderAttributes param.Field[[]IdentityProviderAccessSAMLConfigHeaderAttributeParam] `json:"header_attributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response.
+	// Mutually exclusive with `metadata_url`.
 	IdPPublicCERTs param.Field[[]string] `json:"idp_public_certs"`
 	// IdP Entity ID or Issuer URL
 	IssuerURL param.Field[string] `json:"issuer_url"`
@@ -4275,6 +4282,10 @@ type IdentityProviderAccessSAMLConfigParam struct {
 	// server-side and a short nonce is passed to the IdP instead. Set this if your IdP
 	// enforces a URL length limit.
 	MaxSSOURLLength param.Field[int64] `json:"max_sso_url_length"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the
+	// signing certificates used to verify SAML authentication responses. Mutually
+	// exclusive with `idp_public_certs`.
+	MetadataURL param.Field[string] `json:"metadata_url" format:"uri"`
 	// Sign the SAML authentication request with Access credentials. To verify the
 	// signature, use the public key from the Access certs endpoints.
 	SignRequest param.Field[bool] `json:"sign_request"`
@@ -6796,7 +6807,8 @@ type IdentityProviderListResponseAccessSAMLConfig struct {
 	// Add a list of attribute names that will be returned in the response header from
 	// the Access callback.
 	HeaderAttributes []IdentityProviderListResponseAccessSAMLConfigHeaderAttribute `json:"header_attributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response.
+	// Mutually exclusive with `metadata_url`.
 	IdPPublicCERTs []string `json:"idp_public_certs"`
 	// IdP Entity ID or Issuer URL
 	IssuerURL string `json:"issuer_url"`
@@ -6805,6 +6817,10 @@ type IdentityProviderListResponseAccessSAMLConfig struct {
 	// server-side and a short nonce is passed to the IdP instead. Set this if your IdP
 	// enforces a URL length limit.
 	MaxSSOURLLength int64 `json:"max_sso_url_length"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the
+	// signing certificates used to verify SAML authentication responses. Mutually
+	// exclusive with `idp_public_certs`.
+	MetadataURL string `json:"metadata_url" format:"uri"`
 	// Sign the SAML authentication request with Access credentials. To verify the
 	// signature, use the public key from the Access certs endpoints.
 	SignRequest bool `json:"sign_request"`
@@ -6824,6 +6840,7 @@ type identityProviderListResponseAccessSAMLConfigJSON struct {
 	IdPPublicCERTs     apijson.Field
 	IssuerURL          apijson.Field
 	MaxSSOURLLength    apijson.Field
+	MetadataURL        apijson.Field
 	SignRequest        apijson.Field
 	SSOTargetURL       apijson.Field
 	raw                string

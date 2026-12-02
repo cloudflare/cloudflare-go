@@ -33,6 +33,7 @@ func TestHTTPAseHTTPProtocolGetWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		radar.HTTPAseHTTPProtocolGetParamsHTTPProtocolHTTP,
 		radar.HTTPAseHTTPProtocolGetParams{
+			AsCategory:    cloudflare.F([]radar.HTTPAseHTTPProtocolGetParamsAsCategory{radar.HTTPAseHTTPProtocolGetParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			BotClass:      cloudflare.F([]radar.HTTPAseHTTPProtocolGetParamsBotClass{radar.HTTPAseHTTPProtocolGetParamsBotClassLikelyAutomated}),
 			BrowserFamily: cloudflare.F([]radar.HTTPAseHTTPProtocolGetParamsBrowserFamily{radar.HTTPAseHTTPProtocolGetParamsBrowserFamilyChrome}),

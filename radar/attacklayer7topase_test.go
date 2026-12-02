@@ -30,6 +30,7 @@ func TestAttackLayer7TopAseOriginWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Radar.Attacks.Layer7.Top.Ases.Origin(context.TODO(), radar.AttackLayer7TopAseOriginParams{
+		AsCategory:        cloudflare.F([]radar.AttackLayer7TopAseOriginParamsAsCategory{radar.AttackLayer7TopAseOriginParamsAsCategoryAccessISP}),
 		Continent:         cloudflare.F([]string{"string"}),
 		DateEnd:           cloudflare.F([]time.Time{time.Now()}),
 		DateRange:         cloudflare.F([]string{"7d"}),

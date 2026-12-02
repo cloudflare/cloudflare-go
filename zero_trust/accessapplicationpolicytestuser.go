@@ -120,7 +120,8 @@ type AccessApplicationPolicyTestUserListParams struct {
 	// Identifier.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
 	// Page number of results.
-	Page    param.Field[int64] `query:"page"`
+	Page param.Field[int64] `query:"page"`
+	// Number of results per page.
 	PerPage param.Field[int64] `query:"per_page"`
 	// Filter users by their policy evaluation status.
 	Status param.Field[AccessApplicationPolicyTestUserListParamsStatus] `query:"status"`

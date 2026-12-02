@@ -64,7 +64,7 @@ func (r *MTLSCertificateService) New(ctx context.Context, params MTLSCertificate
 // (BYO-CA) for mTLS. To list certificates issued by the Cloudflare managed CA, use
 // the
 // [List Client Certificates endpoint](/api/resources/client_certificates/methods/list/).
-func (r *MTLSCertificateService) List(ctx context.Context, params MTLSCertificateListParams, opts ...option.RequestOption) (res *pagination.SinglePage[MTLSCertificate], err error) {
+func (r *MTLSCertificateService) List(ctx context.Context, params MTLSCertificateListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[MTLSCertificate], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
@@ -89,8 +89,8 @@ func (r *MTLSCertificateService) List(ctx context.Context, params MTLSCertificat
 // (BYO-CA) for mTLS. To list certificates issued by the Cloudflare managed CA, use
 // the
 // [List Client Certificates endpoint](/api/resources/client_certificates/methods/list/).
-func (r *MTLSCertificateService) ListAutoPaging(ctx context.Context, params MTLSCertificateListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[MTLSCertificate] {
-	return pagination.NewSinglePageAutoPager(r.List(ctx, params, opts...))
+func (r *MTLSCertificateService) ListAutoPaging(ctx context.Context, params MTLSCertificateListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[MTLSCertificate] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
 }
 
 // Deletes the mTLS certificate unless the certificate is in use by one or more
@@ -143,7 +143,11 @@ type MTLSCertificate struct {
 	ID string `json:"id"`
 	// Indicates whether the certificate is a CA or leaf certificate.
 	CA bool `json:"ca"`
-	// The uploaded root CA certificate.
+	// The uploaded root CA certificate. Responses return the certificates as
+	// Cloudflare stores them, re-encoded as PEM, not byte for byte as uploaded. Each
+	// certificate block ends with a newline, base64 lines are wrapped at 64
+	// characters, text between blocks is dropped, and a chain may be reordered.
+	// Compare certificates by their decoded content rather than as strings.
 	Certificates string `json:"certificates"`
 	// When the certificate expires.
 	ExpiresOn time.Time `json:"expires_on" format:"date-time"`
@@ -208,7 +212,11 @@ type MTLSCertificateNewResponse struct {
 	ID string `json:"id"`
 	// Indicates whether the certificate is a CA or leaf certificate.
 	CA bool `json:"ca"`
-	// The uploaded root CA certificate.
+	// The uploaded root CA certificate. Responses return the certificates as
+	// Cloudflare stores them, re-encoded as PEM, not byte for byte as uploaded. Each
+	// certificate block ends with a newline, base64 lines are wrapped at 64
+	// characters, text between blocks is dropped, and a chain may be reordered.
+	// Compare certificates by their decoded content rather than as strings.
 	Certificates string `json:"certificates"`
 	// When the certificate expires.
 	ExpiresOn time.Time `json:"expires_on" format:"date-time"`
@@ -277,7 +285,11 @@ type MTLSCertificateNewParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
 	// Indicates whether the certificate is a CA or leaf certificate.
 	CA param.Field[bool] `json:"ca" api:"required"`
-	// The uploaded root CA certificate.
+	// The uploaded root CA certificate. Responses return the certificates as
+	// Cloudflare stores them, re-encoded as PEM, not byte for byte as uploaded. Each
+	// certificate block ends with a newline, base64 lines are wrapped at 64
+	// characters, text between blocks is dropped, and a chain may be reordered.
+	// Compare certificates by their decoded content rather than as strings.
 	Certificates param.Field[string] `json:"certificates" api:"required"`
 	// Optional unique name for the certificate. Only used for human readability.
 	Name param.Field[string] `json:"name"`
@@ -432,6 +444,17 @@ func (r MTLSCertificateNewResponseEnvelopeSuccess) IsKnown() bool {
 type MTLSCertificateListParams struct {
 	// Identifier.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Alias for per_page. Defaults to 50 when neither per_page nor limit is provided.
+	// Takes precedence over per_page. Values above 1000 are capped at 1000.
+	Limit param.Field[int64] `query:"limit"`
+	// Number of results to skip. Defaults to 0. Takes precedence over page, including
+	// when offset is 0.
+	Offset param.Field[int64] `query:"offset"`
+	// Page number, starting at 1. Defaults to 1. Ignored when offset is provided.
+	Page param.Field[int64] `query:"page"`
+	// Number of results per page. Defaults to 50 when neither per_page nor limit is
+	// provided. Ignored when limit is provided. Values above 1000 are capped at 1000.
+	PerPage param.Field[int64] `query:"per_page"`
 	// Filters results by certificate type. Multiple types can be comma-separated.
 	Type param.Field[[]MTLSCertificateListParamsType] `query:"type"`
 }

@@ -1525,32 +1525,41 @@ type SinkDeleteResponse = interface{}
 
 type SinkGetResponse struct {
 	// Indicates a unique identifier for this sink.
-	ID         string    `json:"id" api:"required"`
-	CreatedAt  time.Time `json:"created_at" api:"required" format:"date-time"`
+	ID        string    `json:"id" api:"required"`
+	CreatedAt time.Time `json:"created_at" api:"required" format:"date-time"`
+	// Indicates the latest version of this sink.
+	Latest     int64     `json:"latest" api:"required"`
 	ModifiedAt time.Time `json:"modified_at" api:"required" format:"date-time"`
 	// Defines the name of the Sink.
 	Name string `json:"name" api:"required"`
 	// Specifies the type of sink.
 	Type SinkGetResponseType `json:"type" api:"required"`
+	// Indicates the version of this sink.
+	Version int64 `json:"version" api:"required"`
 	// Defines the configuration of the R2 Sink.
 	Config SinkGetResponseConfig `json:"config"`
 	// Defines the output data format of a sink.
 	Format SinkGetResponseFormat `json:"format"`
 	// Defines the schema of the events in the data stream.
 	Schema SinkGetResponseSchema `json:"schema"`
-	JSON   sinkGetResponseJSON   `json:"-"`
+	// Lists the pipelines that use this sink. Omitted when no pipeline uses it.
+	UsedBy []SinkGetResponseUsedBy `json:"used_by"`
+	JSON   sinkGetResponseJSON     `json:"-"`
 }
 
 // sinkGetResponseJSON contains the JSON metadata for the struct [SinkGetResponse]
 type sinkGetResponseJSON struct {
 	ID          apijson.Field
 	CreatedAt   apijson.Field
+	Latest      apijson.Field
 	ModifiedAt  apijson.Field
 	Name        apijson.Field
 	Type        apijson.Field
+	Version     apijson.Field
 	Config      apijson.Field
 	Format      apijson.Field
 	Schema      apijson.Field
+	UsedBy      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -2199,6 +2208,49 @@ func (r *SinkGetResponseSchema) UnmarshalJSON(data []byte) (err error) {
 
 func (r sinkGetResponseSchemaJSON) RawJSON() string {
 	return r.raw
+}
+
+type SinkGetResponseUsedBy struct {
+	// Indicates the unique identifier of the pipeline.
+	ID string `json:"id" api:"required"`
+	// Indicates the API URL of the pipeline.
+	Href string `json:"href" api:"required" format:"uri"`
+	// Indicates the type of resource using this sink.
+	Type SinkGetResponseUsedByType `json:"type" api:"required"`
+	JSON sinkGetResponseUsedByJSON `json:"-"`
+}
+
+// sinkGetResponseUsedByJSON contains the JSON metadata for the struct
+// [SinkGetResponseUsedBy]
+type sinkGetResponseUsedByJSON struct {
+	ID          apijson.Field
+	Href        apijson.Field
+	Type        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SinkGetResponseUsedBy) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r sinkGetResponseUsedByJSON) RawJSON() string {
+	return r.raw
+}
+
+// Indicates the type of resource using this sink.
+type SinkGetResponseUsedByType string
+
+const (
+	SinkGetResponseUsedByTypePipeline SinkGetResponseUsedByType = "pipeline"
+)
+
+func (r SinkGetResponseUsedByType) IsKnown() bool {
+	switch r {
+	case SinkGetResponseUsedByTypePipeline:
+		return true
+	}
+	return false
 }
 
 type SinkNewParams struct {

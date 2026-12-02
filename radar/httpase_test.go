@@ -30,6 +30,7 @@ func TestHTTPAseGetWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Radar.HTTP.Ases.Get(context.TODO(), radar.HTTPAseGetParams{
+		AsCategory:    cloudflare.F([]radar.HTTPAseGetParamsAsCategory{radar.HTTPAseGetParamsAsCategoryAccessISP}),
 		ASN:           cloudflare.F([]string{"string"}),
 		BotClass:      cloudflare.F([]radar.HTTPAseGetParamsBotClass{radar.HTTPAseGetParamsBotClassLikelyAutomated}),
 		BrowserFamily: cloudflare.F([]radar.HTTPAseGetParamsBrowserFamily{radar.HTTPAseGetParamsBrowserFamilyChrome}),

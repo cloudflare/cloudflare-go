@@ -1002,6 +1002,8 @@ func (r dispatchNamespaceScriptUpdateResponseNamedHandlerJSON) RawJSON() string 
 type DispatchNamespaceScriptUpdateResponseObservability struct {
 	// Whether observability is enabled for the Worker.
 	Enabled bool `json:"enabled" api:"required"`
+	// Agents observability settings for the Worker.
+	Agents DispatchNamespaceScriptUpdateResponseObservabilityAgents `json:"agents" api:"nullable"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%).
 	// Default is 1.
 	HeadSamplingRate float64 `json:"head_sampling_rate" api:"nullable"`
@@ -1020,6 +1022,7 @@ type DispatchNamespaceScriptUpdateResponseObservability struct {
 // metadata for the struct [DispatchNamespaceScriptUpdateResponseObservability]
 type dispatchNamespaceScriptUpdateResponseObservabilityJSON struct {
 	Enabled           apijson.Field
+	Agents            apijson.Field
 	HeadSamplingRate  apijson.Field
 	Issues            apijson.Field
 	Logs              apijson.Field
@@ -1034,6 +1037,37 @@ func (r *DispatchNamespaceScriptUpdateResponseObservability) UnmarshalJSON(data 
 }
 
 func (r dispatchNamespaceScriptUpdateResponseObservabilityJSON) RawJSON() string {
+	return r.raw
+}
+
+// Agents observability settings for the Worker.
+type DispatchNamespaceScriptUpdateResponseObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	// Defaults to the root head_sampling_rate.
+	HeadSamplingRate float64 `json:"head_sampling_rate" api:"nullable"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool                                                         `json:"persist"`
+	JSON    dispatchNamespaceScriptUpdateResponseObservabilityAgentsJSON `json:"-"`
+}
+
+// dispatchNamespaceScriptUpdateResponseObservabilityAgentsJSON contains the JSON
+// metadata for the struct
+// [DispatchNamespaceScriptUpdateResponseObservabilityAgents]
+type dispatchNamespaceScriptUpdateResponseObservabilityAgentsJSON struct {
+	Enabled          apijson.Field
+	HeadSamplingRate apijson.Field
+	Persist          apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceScriptUpdateResponseObservabilityAgents) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceScriptUpdateResponseObservabilityAgentsJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -4182,6 +4216,8 @@ func (r DispatchNamespaceScriptUpdateParamsMetadataMigrationsWorkersMultipleStep
 type DispatchNamespaceScriptUpdateParamsMetadataObservability struct {
 	// Whether observability is enabled for the Worker.
 	Enabled param.Field[bool] `json:"enabled" api:"required"`
+	// Agents observability settings for the Worker.
+	Agents param.Field[DispatchNamespaceScriptUpdateParamsMetadataObservabilityAgents] `json:"agents"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%).
 	// Default is 1.
 	HeadSamplingRate param.Field[float64] `json:"head_sampling_rate"`
@@ -4196,6 +4232,21 @@ type DispatchNamespaceScriptUpdateParamsMetadataObservability struct {
 }
 
 func (r DispatchNamespaceScriptUpdateParamsMetadataObservability) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Agents observability settings for the Worker.
+type DispatchNamespaceScriptUpdateParamsMetadataObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled param.Field[bool] `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	// Defaults to the root head_sampling_rate.
+	HeadSamplingRate param.Field[float64] `json:"head_sampling_rate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist param.Field[bool] `json:"persist"`
+}
+
+func (r DispatchNamespaceScriptUpdateParamsMetadataObservabilityAgents) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 

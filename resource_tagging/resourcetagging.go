@@ -159,6 +159,7 @@ func (r *ResourceTaggingListResponse) UnmarshalJSON(data []byte) (err error) {
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAlertingPolicy],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAlertingWebhook],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation],
+// [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplication],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectCloudflaredTunnel],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectCustomCertificate],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectCustomHostname],
@@ -212,6 +213,7 @@ func (r ResourceTaggingListResponse) AsUnion() ResourceTaggingListResponseUnion 
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAlertingPolicy],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAlertingWebhook],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation],
+// [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplication],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectCloudflaredTunnel],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectCustomCertificate],
 // [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectCustomHostname],
@@ -313,6 +315,11 @@ func init() {
 			TypeFilter:         gjson.JSON,
 			Type:               reflect.TypeOf(ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation{}),
 			DiscriminatorValue: "api_gateway_operation",
+		},
+		apijson.UnionVariant{
+			TypeFilter:         gjson.JSON,
+			Type:               reflect.TypeOf(ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplication{}),
+			DiscriminatorValue: "app_library_application",
 		},
 		apijson.UnionVariant{
 			TypeFilter:         gjson.JSON,
@@ -1283,6 +1290,72 @@ const (
 func (r ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAPIGatewayOperationType) IsKnown() bool {
 	switch r {
 	case ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAPIGatewayOperationTypeAPIGatewayOperation:
+		return true
+	}
+	return false
+}
+
+// Response for app_library_application resources
+type ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplication struct {
+	// Identifies the unique resource.
+	ID string `json:"id" api:"required"`
+	// ETag identifier for optimistic concurrency control. Formatted as "v1:<hash>"
+	// where the hash is the base64url-encoded SHA-256 (truncated to 128 bits) of the
+	// tags map canonicalized using RFC 8785 (JSON Canonicalization Scheme). Clients
+	// should treat ETags as opaque strings and pass them back via the If-Match header
+	// on write operations.
+	Etag string `json:"etag" api:"required"`
+	// Human-readable name of the resource.
+	Name string `json:"name" api:"required"`
+	// Contains key-value pairs of tags. Keys may contain at most 256 characters.
+	// Values may contain at most 1024 characters and may be empty for key-only tags.
+	Tags map[string]string                                                                       `json:"tags" api:"required"`
+	Type ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType `json:"type" api:"required"`
+	// Monotonic version of the resource's tags: the timestamp assigned when the tags
+	// were last written. Returned by read endpoints, by 2PC prepare (the version that
+	// will be assigned on commit, unless a concurrent write lands first, in which case
+	// a newer version is assigned), and by 2PC commit (the authoritative committed
+	// version). Omitted for untagged resources and delete commits: a deleted resource
+	// has no current version, and deletions are ordered by event order rather than by
+	// version.
+	TagsUpdatedAt time.Time                                                                               `json:"tags_updated_at" format:"date-time"`
+	JSON          resourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON `json:"-"`
+}
+
+// resourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON
+// contains the JSON metadata for the struct
+// [ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplication]
+type resourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON struct {
+	ID            apijson.Field
+	Etag          apijson.Field
+	Name          apijson.Field
+	Tags          apijson.Field
+	Type          apijson.Field
+	TagsUpdatedAt apijson.Field
+	raw           string
+	ExtraFields   map[string]apijson.Field
+}
+
+func (r *ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplication) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r resourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplication) implementsResourceTaggingListResponse() {
+}
+
+type ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType string
+
+const (
+	ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationTypeAppLibraryApplication ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType = "app_library_application"
+)
+
+func (r ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType) IsKnown() bool {
+	switch r {
+	case ResourceTaggingListResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationTypeAppLibraryApplication:
 		return true
 	}
 	return false
@@ -3613,6 +3686,7 @@ const (
 	ResourceTaggingListResponseTypeAlertingPolicy           ResourceTaggingListResponseType = "alerting_policy"
 	ResourceTaggingListResponseTypeAlertingWebhook          ResourceTaggingListResponseType = "alerting_webhook"
 	ResourceTaggingListResponseTypeAPIGatewayOperation      ResourceTaggingListResponseType = "api_gateway_operation"
+	ResourceTaggingListResponseTypeAppLibraryApplication    ResourceTaggingListResponseType = "app_library_application"
 	ResourceTaggingListResponseTypeCloudflaredTunnel        ResourceTaggingListResponseType = "cloudflared_tunnel"
 	ResourceTaggingListResponseTypeCustomCertificate        ResourceTaggingListResponseType = "custom_certificate"
 	ResourceTaggingListResponseTypeCustomHostname           ResourceTaggingListResponseType = "custom_hostname"
@@ -3651,7 +3725,7 @@ const (
 
 func (r ResourceTaggingListResponseType) IsKnown() bool {
 	switch r {
-	case ResourceTaggingListResponseTypeAccessApplication, ResourceTaggingListResponseTypeAccessApplicationPolicy, ResourceTaggingListResponseTypeAccessGroup, ResourceTaggingListResponseTypeAccessServiceToken, ResourceTaggingListResponseTypeAccount, ResourceTaggingListResponseTypeAccountRuleset, ResourceTaggingListResponseTypeAIGateway, ResourceTaggingListResponseTypeAISearchInstance, ResourceTaggingListResponseTypeAISearchNamespace, ResourceTaggingListResponseTypeAlertingPolicy, ResourceTaggingListResponseTypeAlertingWebhook, ResourceTaggingListResponseTypeAPIGatewayOperation, ResourceTaggingListResponseTypeCloudflaredTunnel, ResourceTaggingListResponseTypeCustomCertificate, ResourceTaggingListResponseTypeCustomHostname, ResourceTaggingListResponseTypeCWSDeployment, ResourceTaggingListResponseTypeCWSPolicy, ResourceTaggingListResponseTypeCWSPolicySet, ResourceTaggingListResponseTypeCWSWorkload, ResourceTaggingListResponseTypeD1Database, ResourceTaggingListResponseTypeDevice, ResourceTaggingListResponseTypeDNSRecord, ResourceTaggingListResponseTypeDurableObjectNamespace, ResourceTaggingListResponseTypeGatewayList, ResourceTaggingListResponseTypeGatewayRule, ResourceTaggingListResponseTypeHealthcheck, ResourceTaggingListResponseTypeImage, ResourceTaggingListResponseTypeInfrastructureTarget, ResourceTaggingListResponseTypeKVNamespace, ResourceTaggingListResponseTypeLoadBalancer, ResourceTaggingListResponseTypeLoadBalancerMonitor, ResourceTaggingListResponseTypeLoadBalancerPool, ResourceTaggingListResponseTypeManagedClientCertificate, ResourceTaggingListResponseTypeNamespaceWorker, ResourceTaggingListResponseTypePagesProject, ResourceTaggingListResponseTypeQueue, ResourceTaggingListResponseTypeR2Bucket, ResourceTaggingListResponseTypeResourceShare, ResourceTaggingListResponseTypeStreamLiveInput, ResourceTaggingListResponseTypeStreamVideo, ResourceTaggingListResponseTypeVectorizeIndex, ResourceTaggingListResponseTypeWorker, ResourceTaggingListResponseTypeWorkerRoute, ResourceTaggingListResponseTypeWorkerVersion, ResourceTaggingListResponseTypeZone, ResourceTaggingListResponseTypeZoneRuleset:
+	case ResourceTaggingListResponseTypeAccessApplication, ResourceTaggingListResponseTypeAccessApplicationPolicy, ResourceTaggingListResponseTypeAccessGroup, ResourceTaggingListResponseTypeAccessServiceToken, ResourceTaggingListResponseTypeAccount, ResourceTaggingListResponseTypeAccountRuleset, ResourceTaggingListResponseTypeAIGateway, ResourceTaggingListResponseTypeAISearchInstance, ResourceTaggingListResponseTypeAISearchNamespace, ResourceTaggingListResponseTypeAlertingPolicy, ResourceTaggingListResponseTypeAlertingWebhook, ResourceTaggingListResponseTypeAPIGatewayOperation, ResourceTaggingListResponseTypeAppLibraryApplication, ResourceTaggingListResponseTypeCloudflaredTunnel, ResourceTaggingListResponseTypeCustomCertificate, ResourceTaggingListResponseTypeCustomHostname, ResourceTaggingListResponseTypeCWSDeployment, ResourceTaggingListResponseTypeCWSPolicy, ResourceTaggingListResponseTypeCWSPolicySet, ResourceTaggingListResponseTypeCWSWorkload, ResourceTaggingListResponseTypeD1Database, ResourceTaggingListResponseTypeDevice, ResourceTaggingListResponseTypeDNSRecord, ResourceTaggingListResponseTypeDurableObjectNamespace, ResourceTaggingListResponseTypeGatewayList, ResourceTaggingListResponseTypeGatewayRule, ResourceTaggingListResponseTypeHealthcheck, ResourceTaggingListResponseTypeImage, ResourceTaggingListResponseTypeInfrastructureTarget, ResourceTaggingListResponseTypeKVNamespace, ResourceTaggingListResponseTypeLoadBalancer, ResourceTaggingListResponseTypeLoadBalancerMonitor, ResourceTaggingListResponseTypeLoadBalancerPool, ResourceTaggingListResponseTypeManagedClientCertificate, ResourceTaggingListResponseTypeNamespaceWorker, ResourceTaggingListResponseTypePagesProject, ResourceTaggingListResponseTypeQueue, ResourceTaggingListResponseTypeR2Bucket, ResourceTaggingListResponseTypeResourceShare, ResourceTaggingListResponseTypeStreamLiveInput, ResourceTaggingListResponseTypeStreamVideo, ResourceTaggingListResponseTypeVectorizeIndex, ResourceTaggingListResponseTypeWorker, ResourceTaggingListResponseTypeWorkerRoute, ResourceTaggingListResponseTypeWorkerVersion, ResourceTaggingListResponseTypeZone, ResourceTaggingListResponseTypeZoneRuleset:
 		return true
 	}
 	return false
@@ -3725,6 +3799,7 @@ const (
 	ResourceTaggingListParamsTypeAlertingPolicy           ResourceTaggingListParamsType = "alerting_policy"
 	ResourceTaggingListParamsTypeAlertingWebhook          ResourceTaggingListParamsType = "alerting_webhook"
 	ResourceTaggingListParamsTypeAPIGatewayOperation      ResourceTaggingListParamsType = "api_gateway_operation"
+	ResourceTaggingListParamsTypeAppLibraryApplication    ResourceTaggingListParamsType = "app_library_application"
 	ResourceTaggingListParamsTypeCloudflaredTunnel        ResourceTaggingListParamsType = "cloudflared_tunnel"
 	ResourceTaggingListParamsTypeCustomCertificate        ResourceTaggingListParamsType = "custom_certificate"
 	ResourceTaggingListParamsTypeCustomHostname           ResourceTaggingListParamsType = "custom_hostname"
@@ -3763,7 +3838,7 @@ const (
 
 func (r ResourceTaggingListParamsType) IsKnown() bool {
 	switch r {
-	case ResourceTaggingListParamsTypeAccessApplication, ResourceTaggingListParamsTypeAccessApplicationPolicy, ResourceTaggingListParamsTypeAccessGroup, ResourceTaggingListParamsTypeAccessServiceToken, ResourceTaggingListParamsTypeAccount, ResourceTaggingListParamsTypeAccountRuleset, ResourceTaggingListParamsTypeAIGateway, ResourceTaggingListParamsTypeAISearchInstance, ResourceTaggingListParamsTypeAISearchNamespace, ResourceTaggingListParamsTypeAlertingPolicy, ResourceTaggingListParamsTypeAlertingWebhook, ResourceTaggingListParamsTypeAPIGatewayOperation, ResourceTaggingListParamsTypeCloudflaredTunnel, ResourceTaggingListParamsTypeCustomCertificate, ResourceTaggingListParamsTypeCustomHostname, ResourceTaggingListParamsTypeCWSDeployment, ResourceTaggingListParamsTypeCWSPolicy, ResourceTaggingListParamsTypeCWSPolicySet, ResourceTaggingListParamsTypeCWSWorkload, ResourceTaggingListParamsTypeD1Database, ResourceTaggingListParamsTypeDevice, ResourceTaggingListParamsTypeDNSRecord, ResourceTaggingListParamsTypeDurableObjectNamespace, ResourceTaggingListParamsTypeGatewayList, ResourceTaggingListParamsTypeGatewayRule, ResourceTaggingListParamsTypeHealthcheck, ResourceTaggingListParamsTypeImage, ResourceTaggingListParamsTypeInfrastructureTarget, ResourceTaggingListParamsTypeKVNamespace, ResourceTaggingListParamsTypeLoadBalancer, ResourceTaggingListParamsTypeLoadBalancerMonitor, ResourceTaggingListParamsTypeLoadBalancerPool, ResourceTaggingListParamsTypeManagedClientCertificate, ResourceTaggingListParamsTypeNamespaceWorker, ResourceTaggingListParamsTypePagesProject, ResourceTaggingListParamsTypeQueue, ResourceTaggingListParamsTypeR2Bucket, ResourceTaggingListParamsTypeResourceShare, ResourceTaggingListParamsTypeStreamLiveInput, ResourceTaggingListParamsTypeStreamVideo, ResourceTaggingListParamsTypeVectorizeIndex, ResourceTaggingListParamsTypeWorker, ResourceTaggingListParamsTypeWorkerRoute, ResourceTaggingListParamsTypeWorkerVersion, ResourceTaggingListParamsTypeZone, ResourceTaggingListParamsTypeZoneRuleset:
+	case ResourceTaggingListParamsTypeAccessApplication, ResourceTaggingListParamsTypeAccessApplicationPolicy, ResourceTaggingListParamsTypeAccessGroup, ResourceTaggingListParamsTypeAccessServiceToken, ResourceTaggingListParamsTypeAccount, ResourceTaggingListParamsTypeAccountRuleset, ResourceTaggingListParamsTypeAIGateway, ResourceTaggingListParamsTypeAISearchInstance, ResourceTaggingListParamsTypeAISearchNamespace, ResourceTaggingListParamsTypeAlertingPolicy, ResourceTaggingListParamsTypeAlertingWebhook, ResourceTaggingListParamsTypeAPIGatewayOperation, ResourceTaggingListParamsTypeAppLibraryApplication, ResourceTaggingListParamsTypeCloudflaredTunnel, ResourceTaggingListParamsTypeCustomCertificate, ResourceTaggingListParamsTypeCustomHostname, ResourceTaggingListParamsTypeCWSDeployment, ResourceTaggingListParamsTypeCWSPolicy, ResourceTaggingListParamsTypeCWSPolicySet, ResourceTaggingListParamsTypeCWSWorkload, ResourceTaggingListParamsTypeD1Database, ResourceTaggingListParamsTypeDevice, ResourceTaggingListParamsTypeDNSRecord, ResourceTaggingListParamsTypeDurableObjectNamespace, ResourceTaggingListParamsTypeGatewayList, ResourceTaggingListParamsTypeGatewayRule, ResourceTaggingListParamsTypeHealthcheck, ResourceTaggingListParamsTypeImage, ResourceTaggingListParamsTypeInfrastructureTarget, ResourceTaggingListParamsTypeKVNamespace, ResourceTaggingListParamsTypeLoadBalancer, ResourceTaggingListParamsTypeLoadBalancerMonitor, ResourceTaggingListParamsTypeLoadBalancerPool, ResourceTaggingListParamsTypeManagedClientCertificate, ResourceTaggingListParamsTypeNamespaceWorker, ResourceTaggingListParamsTypePagesProject, ResourceTaggingListParamsTypeQueue, ResourceTaggingListParamsTypeR2Bucket, ResourceTaggingListParamsTypeResourceShare, ResourceTaggingListParamsTypeStreamLiveInput, ResourceTaggingListParamsTypeStreamVideo, ResourceTaggingListParamsTypeVectorizeIndex, ResourceTaggingListParamsTypeWorker, ResourceTaggingListParamsTypeWorkerRoute, ResourceTaggingListParamsTypeWorkerVersion, ResourceTaggingListParamsTypeZone, ResourceTaggingListParamsTypeZoneRuleset:
 		return true
 	}
 	return false

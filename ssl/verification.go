@@ -36,10 +36,24 @@ func NewVerificationService(opts ...option.RequestOption) (r *VerificationServic
 	return
 }
 
-// Edit SSL validation method for a certificate pack. A PATCH request will request
-// an immediate validation check on any certificate, and return the updated status.
-// If a validation method is provided, the validation will be immediately attempted
-// using that method.
+// Update the configured SSL validation method for a Universal SSL certificate
+// pack, or request another validation attempt for a pack in pending_validation.
+// This endpoint does not change the validation method for advanced certificates.
+// For an active certificate pack, a method-only update saves the method without
+// rerunning validation or replacing the active certificate. For a pack pending
+// validation, changing the method initializes validation using the requested
+// method. Cloudflare may select a different method during automatic renewal. Omit
+// validation_method, send an empty JSON object, or omit the request body to use
+// the current or default method. For a pack in pending_validation, keeping the
+// current method requests another validation attempt. Cloudflare may queue this
+// attempt rather than complete validation before returning. For an active pack, an
+// empty JSON object or a request without a body does not rerun DCV. The response
+// returns the current status and does not guarantee that validation has completed.
+// Available methods depend on the DNS setup and certificate authority. For Google
+// Trust Services, Let's Encrypt, and SSL.com, full DNS setups support txt only,
+// while partial DNS setups support txt or http. HTTP validation does not support
+// wildcard certificates. This endpoint allows four PATCH requests per zone per 60
+// seconds.
 func (r *VerificationService) Edit(ctx context.Context, certificatePackID string, params VerificationEditParams, opts ...option.RequestOption) (res *VerificationEditResponse, err error) {
 	var env VerificationEditResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -239,7 +253,7 @@ func (r VerificationVerificationType) IsKnown() bool {
 type VerificationEditResponse struct {
 	// Result status.
 	Status string `json:"status"`
-	// Desired validation method.
+	// SSL validation method.
 	ValidationMethod VerificationEditResponseValidationMethod `json:"validation_method"`
 	JSON             verificationEditResponseJSON             `json:"-"`
 }
@@ -261,7 +275,7 @@ func (r verificationEditResponseJSON) RawJSON() string {
 	return r.raw
 }
 
-// Desired validation method.
+// SSL validation method.
 type VerificationEditResponseValidationMethod string
 
 const (
@@ -282,15 +296,15 @@ func (r VerificationEditResponseValidationMethod) IsKnown() bool {
 type VerificationEditParams struct {
 	// Identifier.
 	ZoneID param.Field[string] `path:"zone_id" api:"required"`
-	// Desired validation method.
-	ValidationMethod param.Field[VerificationEditParamsValidationMethod] `json:"validation_method" api:"required"`
+	// SSL validation method.
+	ValidationMethod param.Field[VerificationEditParamsValidationMethod] `json:"validation_method"`
 }
 
 func (r VerificationEditParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
-// Desired validation method.
+// SSL validation method.
 type VerificationEditParamsValidationMethod string
 
 const (

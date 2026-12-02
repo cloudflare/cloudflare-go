@@ -7,11 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"reflect"
 	"slices"
 	"time"
 
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
+	"github.com/cloudflare/cloudflare-go/v7/internal/apiquery"
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
@@ -60,16 +62,16 @@ func (r *SettingTLSService) Update(ctx context.Context, settingID SettingTLSUpda
 }
 
 // List the requested TLS setting for the hostnames under this zone.
-func (r *SettingTLSService) List(ctx context.Context, settingID SettingTLSListParamsSettingID, query SettingTLSListParams, opts ...option.RequestOption) (res *pagination.SinglePage[SettingTLSListResponse], err error) {
+func (r *SettingTLSService) List(ctx context.Context, settingID SettingTLSListParamsSettingID, params SettingTLSListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[SettingTLSListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
-	if query.ZoneID.Value == "" {
+	if params.ZoneID.Value == "" {
 		err = errors.New("missing required zone_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("zones/%s/hostnames/settings/%v", query.ZoneID, settingID)
-	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("zones/%s/hostnames/settings/%v", params.ZoneID, settingID)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -82,8 +84,8 @@ func (r *SettingTLSService) List(ctx context.Context, settingID SettingTLSListPa
 }
 
 // List the requested TLS setting for the hostnames under this zone.
-func (r *SettingTLSService) ListAutoPaging(ctx context.Context, settingID SettingTLSListParamsSettingID, query SettingTLSListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[SettingTLSListResponse] {
-	return pagination.NewSinglePageAutoPager(r.List(ctx, settingID, query, opts...))
+func (r *SettingTLSService) ListAutoPaging(ctx context.Context, settingID SettingTLSListParamsSettingID, params SettingTLSListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[SettingTLSListResponse] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, settingID, params, opts...))
 }
 
 // Delete the tls setting value for the hostname.
@@ -513,6 +515,25 @@ func (r SettingTLSUpdateResponseEnvelopeSuccess) IsKnown() bool {
 type SettingTLSListParams struct {
 	// Identifier.
 	ZoneID param.Field[string] `path:"zone_id" api:"required"`
+	// Alias for per_page. Defaults to 50 when neither per_page nor limit is provided.
+	// Takes precedence over per_page. Values above 1000 are capped at 1000.
+	Limit param.Field[int64] `query:"limit"`
+	// Number of results to skip. Defaults to 0. Takes precedence over page, including
+	// when offset is 0.
+	Offset param.Field[int64] `query:"offset"`
+	// Page number, starting at 1. Defaults to 1. Ignored when offset is provided.
+	Page param.Field[int64] `query:"page"`
+	// Number of results per page. Defaults to 50 when neither per_page nor limit is
+	// provided. Ignored when limit is provided. Values above 1000 are capped at 1000.
+	PerPage param.Field[int64] `query:"per_page"`
+}
+
+// URLQuery serializes [SettingTLSListParams]'s query parameters as `url.Values`.
+func (r SettingTLSListParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }
 
 // The TLS Setting name. The value type depends on the setting:

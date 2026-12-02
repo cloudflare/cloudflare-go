@@ -171,7 +171,8 @@ func (r *AccountService) Get(ctx context.Context, query AccountGetParams, opts .
 type Account struct {
 	// Identifier
 	ID string `json:"id" api:"required"`
-	// Account name
+	// Account name. When creating or updating an account, the name is limited to 65
+	// UTF-8 bytes.
 	Name string      `json:"name" api:"required"`
 	Type AccountType `json:"type" api:"required"`
 	// Timestamp for the creation of the account
@@ -332,6 +333,70 @@ func (r *AccountSettings) UnmarshalJSON(data []byte) (err error) {
 
 func (r accountSettingsJSON) RawJSON() string {
 	return r.raw
+}
+
+type AccountParam struct {
+	// Identifier
+	ID param.Field[string] `json:"id" api:"required"`
+	// Account name. When creating or updating an account, the name is limited to 65
+	// UTF-8 bytes.
+	Name param.Field[string] `json:"name" api:"required"`
+	// Parent container details
+	ManagedBy param.Field[AccountManagedByParam] `json:"managed_by"`
+	// Account settings
+	Settings param.Field[AccountSettingsParam] `json:"settings"`
+}
+
+func (r AccountParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Legacy account flags.
+type AccountLegacyFlagsParam struct {
+	// Enterprise zone quota for standard and enterprise accounts. Accounts without a
+	// quota have a maximum of 0.
+	EnterpriseZoneQuota param.Field[AccountLegacyFlagsEnterpriseZoneQuotaParam] `json:"enterprise_zone_quota"`
+}
+
+func (r AccountLegacyFlagsParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Enterprise zone quota for standard and enterprise accounts. Accounts without a
+// quota have a maximum of 0.
+type AccountLegacyFlagsEnterpriseZoneQuotaParam struct {
+	// Number of additional Enterprise zones available. Returns 0 if the quota is not
+	// allocated or is exhausted.
+	Available param.Field[int64] `json:"available"`
+	// Current number of Enterprise zones.
+	Current param.Field[int64] `json:"current"`
+	// Maximum number of Enterprise zones allowed.
+	Maximum param.Field[int64] `json:"maximum"`
+}
+
+func (r AccountLegacyFlagsEnterpriseZoneQuotaParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Parent container details
+type AccountManagedByParam struct {
+}
+
+func (r AccountManagedByParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Account settings
+type AccountSettingsParam struct {
+	// Sets an abuse contact email to notify for abuse reports.
+	AbuseContactEmail param.Field[string] `json:"abuse_contact_email"`
+	// Indicates whether membership in this account requires that Two-Factor
+	// Authentication is enabled
+	EnforceTwofactor param.Field[bool] `json:"enforce_twofactor"`
+}
+
+func (r AccountSettingsParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
 }
 
 type AccountDeleteResponse struct {
@@ -563,39 +628,11 @@ func (r AccountNewResponseEnvelopeSuccess) IsKnown() bool {
 type AccountUpdateParams struct {
 	// Account identifier tag.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
-	// Identifier
-	ID param.Field[string] `json:"id" api:"required"`
-	// Account name, limited to 65 UTF-8 bytes.
-	Name param.Field[string] `json:"name" api:"required"`
-	// Parent container details
-	ManagedBy param.Field[AccountUpdateParamsManagedBy] `json:"managed_by"`
-	// Account settings
-	Settings param.Field[AccountUpdateParamsSettings] `json:"settings"`
+	Account   AccountParam        `json:"account" api:"required"`
 }
 
 func (r AccountUpdateParams) MarshalJSON() (data []byte, err error) {
-	return apijson.MarshalRoot(r)
-}
-
-// Parent container details
-type AccountUpdateParamsManagedBy struct {
-}
-
-func (r AccountUpdateParamsManagedBy) MarshalJSON() (data []byte, err error) {
-	return apijson.MarshalRoot(r)
-}
-
-// Account settings
-type AccountUpdateParamsSettings struct {
-	// Sets an abuse contact email to notify for abuse reports.
-	AbuseContactEmail param.Field[string] `json:"abuse_contact_email"`
-	// Indicates whether membership in this account requires that Two-Factor
-	// Authentication is enabled
-	EnforceTwofactor param.Field[bool] `json:"enforce_twofactor"`
-}
-
-func (r AccountUpdateParamsSettings) MarshalJSON() (data []byte, err error) {
-	return apijson.MarshalRoot(r)
+	return apijson.MarshalRoot(r.Account)
 }
 
 type AccountUpdateResponseEnvelope struct {

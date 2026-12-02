@@ -76,11 +76,15 @@ type Config struct {
 	// absolute path starting with '/', with no nested paths and alphanumeric
 	// characters only (e.g. /metrics).
 	Endpoint string `json:"endpoint" api:"required"`
-	// Hides the original client IP address from Google when enabled.
-	HideOriginalIP bool `json:"hideOriginalIp" api:"required"`
 	// Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or
 	// G-XXXXXXXXXX).
 	MeasurementID string `json:"measurementId" api:"required"`
+	// Deprecated. This value is stored but has no effect on traffic. Optional in
+	// requests: if omitted, the previously stored value is kept. Responses always
+	// include it.
+	//
+	// Deprecated: deprecated
+	HideOriginalIP bool `json:"hideOriginalIp"`
 	// Set up the associated Google Tag on the zone automatically when enabled.
 	SetUpTag bool       `json:"setUpTag" api:"nullable"`
 	JSON     configJSON `json:"-"`
@@ -90,8 +94,8 @@ type Config struct {
 type configJSON struct {
 	Enabled        apijson.Field
 	Endpoint       apijson.Field
-	HideOriginalIP apijson.Field
 	MeasurementID  apijson.Field
+	HideOriginalIP apijson.Field
 	SetUpTag       apijson.Field
 	raw            string
 	ExtraFields    map[string]apijson.Field
@@ -113,11 +117,15 @@ type ConfigParam struct {
 	// absolute path starting with '/', with no nested paths and alphanumeric
 	// characters only (e.g. /metrics).
 	Endpoint param.Field[string] `json:"endpoint" api:"required"`
-	// Hides the original client IP address from Google when enabled.
-	HideOriginalIP param.Field[bool] `json:"hideOriginalIp" api:"required"`
 	// Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or
 	// G-XXXXXXXXXX).
 	MeasurementID param.Field[string] `json:"measurementId" api:"required"`
+	// Deprecated. This value is stored but has no effect on traffic. Optional in
+	// requests: if omitted, the previously stored value is kept. Responses always
+	// include it.
+	//
+	// Deprecated: deprecated
+	HideOriginalIP param.Field[bool] `json:"hideOriginalIp"`
 	// Set up the associated Google Tag on the zone automatically when enabled.
 	SetUpTag param.Field[bool] `json:"setUpTag"`
 }

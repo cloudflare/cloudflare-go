@@ -29,10 +29,11 @@ func TestRiskScoringBehaviourUpdate(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.ZeroTrust.RiskScoring.Behaviours.Update(context.TODO(), zero_trust.RiskScoringBehaviourUpdateParams{
-		AccountID: cloudflare.F("account_id"),
+		AccountID: cloudflare.F("0ee7ea44703746e777422a5a11d797b9"),
 		Behaviors: cloudflare.F(map[string]zero_trust.RiskScoringBehaviourUpdateParamsBehaviors{
 			"foo": {
 				Enabled:   cloudflare.F(true),
+				Points:    cloudflare.F(int64(50)),
 				RiskLevel: cloudflare.F(zero_trust.RiskScoringBehaviourUpdateParamsBehaviorsRiskLevelInfo),
 			},
 		}),
@@ -61,7 +62,7 @@ func TestRiskScoringBehaviourGet(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.ZeroTrust.RiskScoring.Behaviours.Get(context.TODO(), zero_trust.RiskScoringBehaviourGetParams{
-		AccountID: cloudflare.F("account_id"),
+		AccountID: cloudflare.F("0ee7ea44703746e777422a5a11d797b9"),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

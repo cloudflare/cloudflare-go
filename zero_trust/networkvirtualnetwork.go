@@ -56,7 +56,7 @@ func (r *NetworkVirtualNetworkService) New(ctx context.Context, params NetworkVi
 }
 
 // Lists and filters virtual networks in an account.
-func (r *NetworkVirtualNetworkService) List(ctx context.Context, params NetworkVirtualNetworkListParams, opts ...option.RequestOption) (res *pagination.SinglePage[VirtualNetwork], err error) {
+func (r *NetworkVirtualNetworkService) List(ctx context.Context, params NetworkVirtualNetworkListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[VirtualNetwork], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
@@ -78,8 +78,8 @@ func (r *NetworkVirtualNetworkService) List(ctx context.Context, params NetworkV
 }
 
 // Lists and filters virtual networks in an account.
-func (r *NetworkVirtualNetworkService) ListAutoPaging(ctx context.Context, params NetworkVirtualNetworkListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[VirtualNetwork] {
-	return pagination.NewSinglePageAutoPager(r.List(ctx, params, opts...))
+func (r *NetworkVirtualNetworkService) ListAutoPaging(ctx context.Context, params NetworkVirtualNetworkListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[VirtualNetwork] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
 }
 
 // Deletes an existing virtual network.
@@ -310,6 +310,10 @@ type NetworkVirtualNetworkListParams struct {
 	IsDeleted param.Field[bool] `query:"is_deleted"`
 	// A user-friendly name for the virtual network.
 	Name param.Field[string] `query:"name"`
+	// Page number of paginated results, starting at 1. Defaults to 1.
+	Page param.Field[int64] `query:"page"`
+	// Number of virtual networks per page, up to 1000. Defaults to 1000.
+	PerPage param.Field[int64] `query:"per_page"`
 }
 
 // URLQuery serializes [NetworkVirtualNetworkListParams]'s query parameters as

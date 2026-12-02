@@ -57,13 +57,7 @@ func NewRegistrationService(opts ...option.RequestOption) (r *RegistrationServic
 // ### Supported extensions
 //
 // This API supports programmatic registration for all extensions supported by the
-// dashboard experience, with the following exceptions:
-//
-// `giving`, `mom`, `inc`, `lol`, `sh`, `link`, `cc`, `new`
-//
-// Cloudflare Registrar supports 400+ extensions in the dashboard. Extensions
-// listed above can be registered at
-// `https://dash.cloudflare.com/{account_id}/domains/registrations`.
+// dashboard experience.
 //
 // ### Express mode
 //

@@ -226,7 +226,8 @@ type EmailRoutingRule struct {
 	Actions []Action `json:"actions"`
 	// Routing rule status.
 	Enabled EmailRoutingRuleEnabled `json:"enabled"`
-	// Matching patterns to forward to your actions.
+	// Matching patterns to forward to your actions. Creating or updating a rule
+	// requires exactly one matcher.
 	Matchers []Matcher `json:"matchers"`
 	// Routing rule name.
 	Name string `json:"name"`
@@ -304,7 +305,7 @@ func (r EmailRoutingRuleSource) IsKnown() bool {
 type Matcher struct {
 	// Type of matcher.
 	Type MatcherType `json:"type" api:"required"`
-	// Field for type matcher.
+	// Field for type matcher. Required for `literal` matchers, and must be `to`.
 	Field MatcherField `json:"field"`
 	// Value for matcher.
 	Value string      `json:"value"`
@@ -344,7 +345,7 @@ func (r MatcherType) IsKnown() bool {
 	return false
 }
 
-// Field for type matcher.
+// Field for type matcher. Required for `literal` matchers, and must be `to`.
 type MatcherField string
 
 const (
@@ -363,7 +364,7 @@ func (r MatcherField) IsKnown() bool {
 type MatcherParam struct {
 	// Type of matcher.
 	Type param.Field[MatcherType] `json:"type" api:"required"`
-	// Field for type matcher.
+	// Field for type matcher. Required for `literal` matchers, and must be `to`.
 	Field param.Field[MatcherField] `json:"field"`
 	// Value for matcher.
 	Value param.Field[string] `json:"value"`
@@ -378,7 +379,8 @@ type RuleNewParams struct {
 	ZoneID param.Field[string] `path:"zone_id" api:"required"`
 	// List actions patterns.
 	Actions param.Field[[]ActionParam] `json:"actions" api:"required"`
-	// Matching patterns to forward to your actions.
+	// Matching patterns to forward to your actions. Creating or updating a rule
+	// requires exactly one matcher.
 	Matchers param.Field[[]MatcherParam] `json:"matchers" api:"required"`
 	// Routing rule status.
 	Enabled param.Field[RuleNewParamsEnabled] `json:"enabled"`
@@ -577,7 +579,8 @@ type RuleUpdateParams struct {
 	ZoneID param.Field[string] `path:"zone_id" api:"required"`
 	// List actions patterns.
 	Actions param.Field[[]ActionParam] `json:"actions" api:"required"`
-	// Matching patterns to forward to your actions.
+	// Matching patterns to forward to your actions. Creating or updating a rule
+	// requires exactly one matcher.
 	Matchers param.Field[[]MatcherParam] `json:"matchers" api:"required"`
 	// Routing rule status.
 	Enabled param.Field[RuleUpdateParamsEnabled] `json:"enabled"`

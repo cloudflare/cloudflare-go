@@ -67,6 +67,7 @@ func TestNetFlowsSummaryV2WithOptionalParams(t *testing.T) {
 		context.TODO(),
 		radar.NetFlowsSummaryV2ParamsDimensionAdm1,
 		radar.NetFlowsSummaryV2Params{
+			AsCategory:    cloudflare.F([]radar.NetFlowsSummaryV2ParamsAsCategory{radar.NetFlowsSummaryV2ParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			Continent:     cloudflare.F([]string{"string"}),
 			DateEnd:       cloudflare.F([]time.Time{time.Now()}),
@@ -105,6 +106,7 @@ func TestNetFlowsTimeseriesWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Radar.NetFlows.Timeseries(context.TODO(), radar.NetFlowsTimeseriesParams{
 		AggInterval:   cloudflare.F(radar.NetFlowsTimeseriesParamsAggInterval1h),
+		AsCategory:    cloudflare.F([]radar.NetFlowsTimeseriesParamsAsCategory{radar.NetFlowsTimeseriesParamsAsCategoryAccessISP}),
 		ASN:           cloudflare.F([]string{"string"}),
 		Continent:     cloudflare.F([]string{"string"}),
 		DateEnd:       cloudflare.F([]time.Time{time.Now()}),
@@ -145,6 +147,7 @@ func TestNetFlowsTimeseriesGroupsWithOptionalParams(t *testing.T) {
 		radar.NetFlowsTimeseriesGroupsParamsDimensionAdm1,
 		radar.NetFlowsTimeseriesGroupsParams{
 			AggInterval:   cloudflare.F(radar.NetFlowsTimeseriesGroupsParamsAggInterval1h),
+			AsCategory:    cloudflare.F([]radar.NetFlowsTimeseriesGroupsParamsAsCategory{radar.NetFlowsTimeseriesGroupsParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			Continent:     cloudflare.F([]string{"string"}),
 			DateEnd:       cloudflare.F([]time.Time{time.Now()}),

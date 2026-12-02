@@ -188,6 +188,7 @@ func TestRecordingStartRecordingsWithOptionalParams(t *testing.T) {
 			}),
 			StorageConfig: cloudflare.F[realtime_kit.RecordingStartRecordingsParamsStorageConfigUnion](realtime_kit.RecordingStartRecordingsParamsStorageConfigObject{
 				AccessKey:  cloudflare.F("access_key"),
+				AccountID:  cloudflare.F("account_id"),
 				AuthMethod: cloudflare.F(realtime_kit.RecordingStartRecordingsParamsStorageConfigObjectAuthMethodKey),
 				Bucket:     cloudflare.F("bucket"),
 				Host:       cloudflare.F("host"),

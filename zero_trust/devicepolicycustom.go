@@ -175,6 +175,10 @@ type DevicePolicyCustomNewParams struct {
 	AllowUpdates param.Field[bool] `json:"allow_updates"`
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave param.Field[bool] `json:"allowed_to_leave"`
+	// Deprecated and unused. This field is ignored by the server.
+	AlwaysExclude param.Field[[]map[string]interface{}] `json:"always_exclude"`
+	// Deprecated and unused. This field is ignored by the server.
+	AlwaysInclude param.Field[[]map[string]interface{}] `json:"always_include"`
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect param.Field[float64] `json:"auto_connect"`
 	// Browser extension proxy settings. Required when profile_type is
@@ -198,13 +202,17 @@ type DevicePolicyCustomNewParams struct {
 	// device credentials (Microsoft Entra) instead of prompting for browser-based
 	// reauthentication.
 	EnableDeviceCredentialAuthentication param.Field[bool] `json:"enable_device_credential_authentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel
+	// interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt param.Field[bool] `json:"enable_netbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled param.Field[bool] `json:"enabled"`
 	// List of routes excluded in the WARP client's tunnel. Both 'exclude' and
 	// 'include' cannot be set in the same request.
 	Exclude param.Field[[]SplitTunnelExcludeUnionParam] `json:"exclude"`
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
-	ExcludeOfficeIPs param.Field[bool] `json:"exclude_office_ips"`
+	ExcludeOfficeIPs param.Field[bool]                                        `json:"exclude_office_ips"`
+	FallbackDomains  param.Field[[]DevicePolicyCustomNewParamsFallbackDomain] `json:"fallback_domains"`
 	// Global Acceleration settings for China. When configured, WARP clients connect to
 	// the Global Accelerator addresses instead of the default ones. Please contact
 	// your account representative to enable this feature on your account. See
@@ -215,11 +223,9 @@ type DevicePolicyCustomNewParams struct {
 	Include param.Field[[]SplitTunnelIncludeUnionParam] `json:"include"`
 	// The amount of time in minutes a user is allowed access to their LAN. A value of
 	// 0 will allow LAN access until the next WARP reconnection, such as a reboot or a
-	// laptop waking from sleep. Note that this field is omitted from the response if
-	// null or unset.
+	// laptop waking from sleep. Set to null to unset.
 	LANAllowMinutes param.Field[float64] `json:"lan_allow_minutes"`
-	// The size of the subnet for the local access network. Note that this field is
-	// omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LANAllowSubnetSize param.Field[float64] `json:"lan_allow_subnet_size"`
 	// The wirefilter expression to match devices. Available values: "identity.email",
 	// "identity.groups.id", "identity.groups.name", "identity.groups.email",
@@ -230,7 +236,7 @@ type DevicePolicyCustomNewParams struct {
 	// will be evaluated in ascending order of this field.
 	Precedence param.Field[float64] `json:"precedence"`
 	// The client type to which the device settings profile applies. This field is set
-	// when the profile is created and cannot be changed.
+	// when the profile is created, cannot be changed, and is ignored on updates.
 	ProfileType param.Field[DevicePolicyCustomNewParamsProfileType] `json:"profile_type"`
 	// Determines if the operating system will register WARP's local interface IP with
 	// your on-premises DNS server.
@@ -239,6 +245,8 @@ type DevicePolicyCustomNewParams struct {
 	// boundary. (Windows only).
 	SccmVpnBoundarySupport param.Field[bool]                                     `json:"sccm_vpn_boundary_support"`
 	ServiceModeV2          param.Field[DevicePolicyCustomNewParamsServiceModeV2] `json:"service_mode_v2"`
+	// Deprecated and unused. This field is ignored by the server.
+	SpeedTestSettings param.Field[map[string]interface{}] `json:"speed_test_settings"`
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportURL param.Field[string] `json:"support_url"`
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -296,6 +304,21 @@ func (r DevicePolicyCustomNewParamsDNSSearchSuffix) MarshalJSON() (data []byte, 
 	return apijson.MarshalRoot(r)
 }
 
+type DevicePolicyCustomNewParamsFallbackDomain struct {
+	// The domain suffix to match when resolving locally.
+	Suffix param.Field[string] `json:"suffix" api:"required"`
+	// A description of the fallback domain, displayed in the client UI. Null is
+	// treated as an empty description.
+	Description param.Field[string] `json:"description"`
+	// A list of IP addresses to handle domain resolution. Null is treated as an empty
+	// list.
+	DNSServer param.Field[[]string] `json:"dns_server"`
+}
+
+func (r DevicePolicyCustomNewParamsFallbackDomain) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
 // Global Acceleration settings for China. When configured, WARP clients connect to
 // the Global Accelerator addresses instead of the default ones. Please contact
 // your account representative to enable this feature on your account. See
@@ -324,7 +347,7 @@ func (r DevicePolicyCustomNewParamsGlobalAcceleration) MarshalJSON() (data []byt
 }
 
 // The client type to which the device settings profile applies. This field is set
-// when the profile is created and cannot be changed.
+// when the profile is created, cannot be changed, and is ignored on updates.
 type DevicePolicyCustomNewParamsProfileType string
 
 const (
@@ -451,6 +474,10 @@ type DevicePolicyCustomEditParams struct {
 	AllowUpdates param.Field[bool] `json:"allow_updates"`
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave param.Field[bool] `json:"allowed_to_leave"`
+	// Deprecated and unused. This field is ignored by the server.
+	AlwaysExclude param.Field[[]map[string]interface{}] `json:"always_exclude"`
+	// Deprecated and unused. This field is ignored by the server.
+	AlwaysInclude param.Field[[]map[string]interface{}] `json:"always_include"`
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect param.Field[float64] `json:"auto_connect"`
 	// Browser extension proxy settings. Required when profile_type is
@@ -461,7 +488,7 @@ type DevicePolicyCustomEditParams struct {
 	// Whether the policy is the account default. WARP group profiles cannot set this
 	// field.
 	Default param.Field[bool] `json:"default"`
-	// A description of the policy.
+	// A description of the profile. Set to null to unset.
 	Description param.Field[string] `json:"description"`
 	// If the `dns_server` field of a fallback domain is not present, the client will
 	// fall back to a best guess of the default/system DNS resolvers unless this policy
@@ -474,6 +501,9 @@ type DevicePolicyCustomEditParams struct {
 	// device credentials (Microsoft Entra) instead of prompting for browser-based
 	// reauthentication.
 	EnableDeviceCredentialAuthentication param.Field[bool] `json:"enable_device_credential_authentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel
+	// interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt param.Field[bool] `json:"enable_netbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled param.Field[bool] `json:"enabled"`
 	// List of routes excluded in the WARP client's tunnel. Both 'exclude' and
@@ -491,11 +521,9 @@ type DevicePolicyCustomEditParams struct {
 	Include param.Field[[]SplitTunnelIncludeUnionParam] `json:"include"`
 	// The amount of time in minutes a user is allowed access to their LAN. A value of
 	// 0 will allow LAN access until the next WARP reconnection, such as a reboot or a
-	// laptop waking from sleep. Note that this field is omitted from the response if
-	// null or unset.
+	// laptop waking from sleep. Set to null to unset.
 	LANAllowMinutes param.Field[float64] `json:"lan_allow_minutes"`
-	// The size of the subnet for the local access network. Note that this field is
-	// omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LANAllowSubnetSize param.Field[float64] `json:"lan_allow_subnet_size"`
 	// The wirefilter expression to match devices. Available values: "identity.email",
 	// "identity.groups.id", "identity.groups.name", "identity.groups.email",
@@ -507,6 +535,9 @@ type DevicePolicyCustomEditParams struct {
 	// The precedence of the policy. Lower values indicate higher precedence. Policies
 	// will be evaluated in ascending order of this field.
 	Precedence param.Field[float64] `json:"precedence"`
+	// The client type to which the device settings profile applies. This field is set
+	// when the profile is created, cannot be changed, and is ignored on updates.
+	ProfileType param.Field[DevicePolicyCustomEditParamsProfileType] `json:"profile_type"`
 	// Determines if the operating system will register WARP's local interface IP with
 	// your on-premises DNS server.
 	RegisterInterfaceIPWithDNS param.Field[bool] `json:"register_interface_ip_with_dns"`
@@ -514,6 +545,8 @@ type DevicePolicyCustomEditParams struct {
 	// boundary. (Windows only).
 	SccmVpnBoundarySupport param.Field[bool]                                      `json:"sccm_vpn_boundary_support"`
 	ServiceModeV2          param.Field[DevicePolicyCustomEditParamsServiceModeV2] `json:"service_mode_v2"`
+	// Deprecated and unused. This field is ignored by the server.
+	SpeedTestSettings param.Field[map[string]interface{}] `json:"speed_test_settings"`
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportURL param.Field[string] `json:"support_url"`
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -523,7 +556,9 @@ type DevicePolicyCustomEditParams struct {
 	// Determines whether uninstalling the WARP client requires an override code.
 	// (Windows only).
 	UninstallProtection param.Field[bool] `json:"uninstall_protection"`
-	// Virtual network access settings for the device.
+	// Virtual network access settings for the device. Both `allowed` and `default` are
+	// required when configuring `virtual_networks` for the first time; either may be
+	// omitted when updating an existing configuration.
 	VirtualNetworks param.Field[DevicePolicyCustomEditParamsVirtualNetworks] `json:"virtual_networks"`
 }
 
@@ -598,6 +633,23 @@ func (r DevicePolicyCustomEditParamsGlobalAcceleration) MarshalJSON() (data []by
 	return apijson.MarshalRoot(r)
 }
 
+// The client type to which the device settings profile applies. This field is set
+// when the profile is created, cannot be changed, and is ignored on updates.
+type DevicePolicyCustomEditParamsProfileType string
+
+const (
+	DevicePolicyCustomEditParamsProfileTypeWARP             DevicePolicyCustomEditParamsProfileType = "warp"
+	DevicePolicyCustomEditParamsProfileTypeBrowserExtension DevicePolicyCustomEditParamsProfileType = "browser_extension"
+)
+
+func (r DevicePolicyCustomEditParamsProfileType) IsKnown() bool {
+	switch r {
+	case DevicePolicyCustomEditParamsProfileTypeWARP, DevicePolicyCustomEditParamsProfileTypeBrowserExtension:
+		return true
+	}
+	return false
+}
+
 type DevicePolicyCustomEditParamsServiceModeV2 struct {
 	// The mode to run the WARP client under.
 	Mode param.Field[string] `json:"mode"`
@@ -609,13 +661,15 @@ func (r DevicePolicyCustomEditParamsServiceModeV2) MarshalJSON() (data []byte, e
 	return apijson.MarshalRoot(r)
 }
 
-// Virtual network access settings for the device.
+// Virtual network access settings for the device. Both `allowed` and `default` are
+// required when configuring `virtual_networks` for the first time; either may be
+// omitted when updating an existing configuration.
 type DevicePolicyCustomEditParamsVirtualNetworks struct {
 	// List of virtual network IDs the device is allowed to access. When
 	// virtual_networks is set, at least one entry is required.
-	Allowed param.Field[[]string] `json:"allowed" api:"required" format:"uuid"`
+	Allowed param.Field[[]string] `json:"allowed" format:"uuid"`
 	// The default virtual network ID. Must be included in the `allowed` list.
-	Default param.Field[string] `json:"default" api:"required" format:"uuid"`
+	Default param.Field[string] `json:"default" format:"uuid"`
 }
 
 func (r DevicePolicyCustomEditParamsVirtualNetworks) MarshalJSON() (data []byte, err error) {

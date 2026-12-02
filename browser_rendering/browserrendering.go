@@ -24,6 +24,7 @@ type BrowserRenderingService struct {
 	Markdown          *MarkdownService
 	AccessibilityTree *AccessibilityTreeService
 	Crawl             *CrawlService
+	Script            *ScriptService
 	Devtools          *DevtoolService
 }
 
@@ -43,6 +44,7 @@ func NewBrowserRenderingService(opts ...option.RequestOption) (r *BrowserRenderi
 	r.Markdown = NewMarkdownService(opts...)
 	r.AccessibilityTree = NewAccessibilityTreeService(opts...)
 	r.Crawl = NewCrawlService(opts...)
+	r.Script = NewScriptService(opts...)
 	r.Devtools = NewDevtoolService(opts...)
 	return
 }

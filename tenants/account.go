@@ -74,11 +74,13 @@ func (r *AccountService) ListAutoPaging(ctx context.Context, tenantID string, qu
 }
 
 type TenantAccount struct {
-	ID        string                `json:"id" api:"required"`
-	CreatedOn time.Time             `json:"created_on" api:"required" format:"date-time"`
-	Name      string                `json:"name" api:"required,nullable"`
-	Settings  TenantAccountSettings `json:"settings" api:"required"`
-	Type      TenantAccountType     `json:"type" api:"required"`
+	ID                           string                                    `json:"id" api:"required"`
+	CreatedOn                    time.Time                                 `json:"created_on" api:"required" format:"date-time"`
+	Name                         string                                    `json:"name" api:"required,nullable"`
+	Settings                     TenantAccountSettings                     `json:"settings" api:"required"`
+	Type                         TenantAccountType                         `json:"type" api:"required"`
+	EnterpriseProvisioningStatus TenantAccountEnterpriseProvisioningStatus `json:"enterprise_provisioning_status"`
+	ProvisioningMode             TenantAccountProvisioningMode             `json:"provisioning_mode"`
 	// Account tags, present only when `include_tags=true` is requested.
 	Tags map[string]string `json:"tags"`
 	JSON tenantAccountJSON `json:"-"`
@@ -86,14 +88,16 @@ type TenantAccount struct {
 
 // tenantAccountJSON contains the JSON metadata for the struct [TenantAccount]
 type tenantAccountJSON struct {
-	ID          apijson.Field
-	CreatedOn   apijson.Field
-	Name        apijson.Field
-	Settings    apijson.Field
-	Type        apijson.Field
-	Tags        apijson.Field
-	raw         string
-	ExtraFields map[string]apijson.Field
+	ID                           apijson.Field
+	CreatedOn                    apijson.Field
+	Name                         apijson.Field
+	Settings                     apijson.Field
+	Type                         apijson.Field
+	EnterpriseProvisioningStatus apijson.Field
+	ProvisioningMode             apijson.Field
+	Tags                         apijson.Field
+	raw                          string
+	ExtraFields                  map[string]apijson.Field
 }
 
 func (r *TenantAccount) UnmarshalJSON(data []byte) (err error) {
@@ -157,6 +161,37 @@ const (
 func (r TenantAccountType) IsKnown() bool {
 	switch r {
 	case TenantAccountTypeStandard, TenantAccountTypeEnterprise:
+		return true
+	}
+	return false
+}
+
+type TenantAccountEnterpriseProvisioningStatus string
+
+const (
+	TenantAccountEnterpriseProvisioningStatusPending   TenantAccountEnterpriseProvisioningStatus = "pending"
+	TenantAccountEnterpriseProvisioningStatusCompleted TenantAccountEnterpriseProvisioningStatus = "completed"
+	TenantAccountEnterpriseProvisioningStatusRejected  TenantAccountEnterpriseProvisioningStatus = "rejected"
+	TenantAccountEnterpriseProvisioningStatusCancelled TenantAccountEnterpriseProvisioningStatus = "cancelled"
+)
+
+func (r TenantAccountEnterpriseProvisioningStatus) IsKnown() bool {
+	switch r {
+	case TenantAccountEnterpriseProvisioningStatusPending, TenantAccountEnterpriseProvisioningStatusCompleted, TenantAccountEnterpriseProvisioningStatusRejected, TenantAccountEnterpriseProvisioningStatusCancelled:
+		return true
+	}
+	return false
+}
+
+type TenantAccountProvisioningMode string
+
+const (
+	TenantAccountProvisioningModeAssisted TenantAccountProvisioningMode = "assisted"
+)
+
+func (r TenantAccountProvisioningMode) IsKnown() bool {
+	switch r {
+	case TenantAccountProvisioningModeAssisted:
 		return true
 	}
 	return false

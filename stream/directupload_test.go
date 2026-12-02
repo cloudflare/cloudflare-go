@@ -34,6 +34,7 @@ func TestDirectUploadNewWithOptionalParams(t *testing.T) {
 		MaxDurationSeconds: cloudflare.F(int64(1)),
 		AllowedOrigins:     cloudflare.F([]stream.AllowedOriginsParam{"example.com"}),
 		Creator:            cloudflare.F("creator-id_abcde12345"),
+		EncodingMode:       cloudflare.F(stream.DirectUploadNewParamsEncodingModeDefault),
 		Expiry:             cloudflare.F(time.Now()),
 		Meta: cloudflare.F[any](map[string]interface{}{
 			"name": "video12345.mp4",

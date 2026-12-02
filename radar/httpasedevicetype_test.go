@@ -33,6 +33,7 @@ func TestHTTPAseDeviceTypeGetWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		radar.HTTPAseDeviceTypeGetParamsDeviceTypeDesktop,
 		radar.HTTPAseDeviceTypeGetParams{
+			AsCategory:    cloudflare.F([]radar.HTTPAseDeviceTypeGetParamsAsCategory{radar.HTTPAseDeviceTypeGetParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			BotClass:      cloudflare.F([]radar.HTTPAseDeviceTypeGetParamsBotClass{radar.HTTPAseDeviceTypeGetParamsBotClassLikelyAutomated}),
 			BrowserFamily: cloudflare.F([]radar.HTTPAseDeviceTypeGetParamsBrowserFamily{radar.HTTPAseDeviceTypeGetParamsBrowserFamilyChrome}),

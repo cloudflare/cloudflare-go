@@ -19,6 +19,7 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/ai_search"
 	"github.com/cloudflare/cloudflare-go/v7/ai_security"
 	"github.com/cloudflare/cloudflare-go/v7/alerting"
+	"github.com/cloudflare/cloudflare-go/v7/analytics_engine"
 	"github.com/cloudflare/cloudflare-go/v7/api_gateway"
 	"github.com/cloudflare/cloudflare-go/v7/argo"
 	"github.com/cloudflare/cloudflare-go/v7/audit_logs"
@@ -166,6 +167,7 @@ type Client struct {
 	SSL                     *ssl.SSLService
 	ACM                     *acm.ACMService
 	AnalyticsQuery          *AnalyticsQueryService
+	AnalyticsEngine         *analytics_engine.AnalyticsEngineService
 	Argo                    *argo.ArgoService
 	CertificateAuthorities  *certificate_authorities.CertificateAuthorityService
 	ClientCertificates      *client_certificates.ClientCertificateService
@@ -469,27 +471,30 @@ type Client struct {
 	IAM                         *iam.IAMService
 	CloudConnector              *cloud_connector.CloudConnectorService
 	BotnetFeed                  *botnet_feed.BotnetFeedService
-	SecurityTXT                 *security_txt.SecurityTXTService
-	Workflows                   *workflows.WorkflowService
-	ResourceSharing             *resource_sharing.ResourceSharingService
-	ResourceTagging             *resource_tagging.ResourceTaggingService
-	LeakedCredentialChecks      *leaked_credential_checks.LeakedCredentialCheckService
-	ContentScanning             *content_scanning.ContentScanningService
-	AISecurity                  *ai_security.AISecurityService
-	CsamScanner                 *csam_scanner.CsamScannerService
-	AbuseReports                *abuse_reports.AbuseReportService
-	AI                          *ai.AIService
-	AIAudit                     *ai_audit.AIAuditService
-	AISearch                    *ai_search.AISearchService
-	SecurityCenter              *security_center.SecurityCenterService
-	BrowserRendering            *browser_rendering.BrowserRenderingService
-	CustomPages                 *custom_pages.CustomPageService
-	SecretsStore                *secrets_store.SecretsStoreService
-	Pipelines                   *pipelines.PipelineService
-	K2                          *k2.K2Service
-	SchemaValidation            *schema_validation.SchemaValidationService
-	TokenValidation             *token_validation.TokenValidationService
-	FieldExtractors             *field_extractors.FieldExtractorService
+	// Security.txt configuration for a zone, including vulnerability reporting
+	// contacts, disclosure policies, and other information published at
+	// `/.well-known/security.txt` when enabled.
+	SecurityTXT            *security_txt.SecurityTXTService
+	Workflows              *workflows.WorkflowService
+	ResourceSharing        *resource_sharing.ResourceSharingService
+	ResourceTagging        *resource_tagging.ResourceTaggingService
+	LeakedCredentialChecks *leaked_credential_checks.LeakedCredentialCheckService
+	ContentScanning        *content_scanning.ContentScanningService
+	AISecurity             *ai_security.AISecurityService
+	CsamScanner            *csam_scanner.CsamScannerService
+	AbuseReports           *abuse_reports.AbuseReportService
+	AI                     *ai.AIService
+	AIAudit                *ai_audit.AIAuditService
+	AISearch               *ai_search.AISearchService
+	SecurityCenter         *security_center.SecurityCenterService
+	BrowserRendering       *browser_rendering.BrowserRenderingService
+	CustomPages            *custom_pages.CustomPageService
+	SecretsStore           *secrets_store.SecretsStoreService
+	Pipelines              *pipelines.PipelineService
+	K2                     *k2.K2Service
+	SchemaValidation       *schema_validation.SchemaValidationService
+	TokenValidation        *token_validation.TokenValidationService
+	FieldExtractors        *field_extractors.FieldExtractorService
 }
 
 // DefaultClientOptions read from the environment (CLOUDFLARE_API_KEY,
@@ -546,6 +551,7 @@ func NewClient(opts ...option.RequestOption) (r *Client) {
 	r.SSL = ssl.NewSSLService(opts...)
 	r.ACM = acm.NewACMService(opts...)
 	r.AnalyticsQuery = NewAnalyticsQueryService(opts...)
+	r.AnalyticsEngine = analytics_engine.NewAnalyticsEngineService(opts...)
 	r.Argo = argo.NewArgoService(opts...)
 	r.CertificateAuthorities = certificate_authorities.NewCertificateAuthorityService(opts...)
 	r.ClientCertificates = client_certificates.NewClientCertificateService(opts...)

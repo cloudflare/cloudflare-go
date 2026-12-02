@@ -4003,6 +4003,8 @@ func (r DispatchNamespaceScriptSettingEditResponseMigrationsWorkersMultipleStepM
 type DispatchNamespaceScriptSettingEditResponseObservability struct {
 	// Whether observability is enabled for the Worker.
 	Enabled bool `json:"enabled" api:"required"`
+	// Agents observability settings for the Worker.
+	Agents DispatchNamespaceScriptSettingEditResponseObservabilityAgents `json:"agents" api:"nullable"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%).
 	// Default is 1.
 	HeadSamplingRate float64 `json:"head_sampling_rate" api:"nullable"`
@@ -4022,6 +4024,7 @@ type DispatchNamespaceScriptSettingEditResponseObservability struct {
 // [DispatchNamespaceScriptSettingEditResponseObservability]
 type dispatchNamespaceScriptSettingEditResponseObservabilityJSON struct {
 	Enabled           apijson.Field
+	Agents            apijson.Field
 	HeadSamplingRate  apijson.Field
 	Issues            apijson.Field
 	Logs              apijson.Field
@@ -4036,6 +4039,37 @@ func (r *DispatchNamespaceScriptSettingEditResponseObservability) UnmarshalJSON(
 }
 
 func (r dispatchNamespaceScriptSettingEditResponseObservabilityJSON) RawJSON() string {
+	return r.raw
+}
+
+// Agents observability settings for the Worker.
+type DispatchNamespaceScriptSettingEditResponseObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	// Defaults to the root head_sampling_rate.
+	HeadSamplingRate float64 `json:"head_sampling_rate" api:"nullable"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool                                                              `json:"persist"`
+	JSON    dispatchNamespaceScriptSettingEditResponseObservabilityAgentsJSON `json:"-"`
+}
+
+// dispatchNamespaceScriptSettingEditResponseObservabilityAgentsJSON contains the
+// JSON metadata for the struct
+// [DispatchNamespaceScriptSettingEditResponseObservabilityAgents]
+type dispatchNamespaceScriptSettingEditResponseObservabilityAgentsJSON struct {
+	Enabled          apijson.Field
+	HeadSamplingRate apijson.Field
+	Persist          apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceScriptSettingEditResponseObservabilityAgents) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceScriptSettingEditResponseObservabilityAgentsJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -8370,6 +8404,8 @@ func (r DispatchNamespaceScriptSettingGetResponseMigrationsWorkersMultipleStepMi
 type DispatchNamespaceScriptSettingGetResponseObservability struct {
 	// Whether observability is enabled for the Worker.
 	Enabled bool `json:"enabled" api:"required"`
+	// Agents observability settings for the Worker.
+	Agents DispatchNamespaceScriptSettingGetResponseObservabilityAgents `json:"agents" api:"nullable"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%).
 	// Default is 1.
 	HeadSamplingRate float64 `json:"head_sampling_rate" api:"nullable"`
@@ -8388,6 +8424,7 @@ type DispatchNamespaceScriptSettingGetResponseObservability struct {
 // metadata for the struct [DispatchNamespaceScriptSettingGetResponseObservability]
 type dispatchNamespaceScriptSettingGetResponseObservabilityJSON struct {
 	Enabled           apijson.Field
+	Agents            apijson.Field
 	HeadSamplingRate  apijson.Field
 	Issues            apijson.Field
 	Logs              apijson.Field
@@ -8402,6 +8439,37 @@ func (r *DispatchNamespaceScriptSettingGetResponseObservability) UnmarshalJSON(d
 }
 
 func (r dispatchNamespaceScriptSettingGetResponseObservabilityJSON) RawJSON() string {
+	return r.raw
+}
+
+// Agents observability settings for the Worker.
+type DispatchNamespaceScriptSettingGetResponseObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	// Defaults to the root head_sampling_rate.
+	HeadSamplingRate float64 `json:"head_sampling_rate" api:"nullable"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool                                                             `json:"persist"`
+	JSON    dispatchNamespaceScriptSettingGetResponseObservabilityAgentsJSON `json:"-"`
+}
+
+// dispatchNamespaceScriptSettingGetResponseObservabilityAgentsJSON contains the
+// JSON metadata for the struct
+// [DispatchNamespaceScriptSettingGetResponseObservabilityAgents]
+type dispatchNamespaceScriptSettingGetResponseObservabilityAgentsJSON struct {
+	Enabled          apijson.Field
+	HeadSamplingRate apijson.Field
+	Persist          apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceScriptSettingGetResponseObservabilityAgents) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceScriptSettingGetResponseObservabilityAgentsJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -11376,6 +11444,8 @@ func (r DispatchNamespaceScriptSettingEditParamsSettingsMigrationsWorkersMultipl
 type DispatchNamespaceScriptSettingEditParamsSettingsObservability struct {
 	// Whether observability is enabled for the Worker.
 	Enabled param.Field[bool] `json:"enabled" api:"required"`
+	// Agents observability settings for the Worker.
+	Agents param.Field[DispatchNamespaceScriptSettingEditParamsSettingsObservabilityAgents] `json:"agents"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%).
 	// Default is 1.
 	HeadSamplingRate param.Field[float64] `json:"head_sampling_rate"`
@@ -11390,6 +11460,21 @@ type DispatchNamespaceScriptSettingEditParamsSettingsObservability struct {
 }
 
 func (r DispatchNamespaceScriptSettingEditParamsSettingsObservability) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Agents observability settings for the Worker.
+type DispatchNamespaceScriptSettingEditParamsSettingsObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled param.Field[bool] `json:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	// Defaults to the root head_sampling_rate.
+	HeadSamplingRate param.Field[float64] `json:"head_sampling_rate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist param.Field[bool] `json:"persist"`
+}
+
+func (r DispatchNamespaceScriptSettingEditParamsSettingsObservabilityAgents) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 

@@ -80,12 +80,16 @@ func (r v2MatchGetResponseJSON) RawJSON() string {
 }
 
 type V2MatchGetResponseMatch struct {
+	AIVerdict V2MatchGetResponseMatchesAIVerdict `json:"ai_verdict" api:"required,nullable"`
 	// The matched domain name.
-	Domain string `json:"domain" api:"required"`
+	Domain       string `json:"domain" api:"required"`
+	EditDistance int64  `json:"edit_distance" api:"required,nullable"`
 	// When the domain was matched. For multi-query requests, the most recent match
 	// time across the requested queries.
-	FirstSeen   string                               `json:"first_seen" api:"required"`
-	PublicScans V2MatchGetResponseMatchesPublicScans `json:"public_scans" api:"required,nullable"`
+	FirstSeen     string                               `json:"first_seen" api:"required"`
+	MatchCategory string                               `json:"match_category" api:"required,nullable"`
+	PublicScans   V2MatchGetResponseMatchesPublicScans `json:"public_scans" api:"required,nullable"`
+	Quality       V2MatchGetResponseMatchesQuality     `json:"quality" api:"required"`
 	// Registrar of the matched domain, if known.
 	Registrar        string `json:"registrar" api:"required,nullable"`
 	ScanStatus       string `json:"scan_status" api:"required"`
@@ -106,9 +110,13 @@ type V2MatchGetResponseMatch struct {
 // v2MatchGetResponseMatchJSON contains the JSON metadata for the struct
 // [V2MatchGetResponseMatch]
 type v2MatchGetResponseMatchJSON struct {
+	AIVerdict        apijson.Field
 	Domain           apijson.Field
+	EditDistance     apijson.Field
 	FirstSeen        apijson.Field
+	MatchCategory    apijson.Field
 	PublicScans      apijson.Field
+	Quality          apijson.Field
 	Registrar        apijson.Field
 	ScanStatus       apijson.Field
 	ScanSubmissionID apijson.Field
@@ -126,6 +134,23 @@ func (r *V2MatchGetResponseMatch) UnmarshalJSON(data []byte) (err error) {
 
 func (r v2MatchGetResponseMatchJSON) RawJSON() string {
 	return r.raw
+}
+
+type V2MatchGetResponseMatchesAIVerdict string
+
+const (
+	V2MatchGetResponseMatchesAIVerdictConfirmed   V2MatchGetResponseMatchesAIVerdict = "confirmed"
+	V2MatchGetResponseMatchesAIVerdictRejected    V2MatchGetResponseMatchesAIVerdict = "rejected"
+	V2MatchGetResponseMatchesAIVerdictUnavailable V2MatchGetResponseMatchesAIVerdict = "unavailable"
+	V2MatchGetResponseMatchesAIVerdictNotSent     V2MatchGetResponseMatchesAIVerdict = "not_sent"
+)
+
+func (r V2MatchGetResponseMatchesAIVerdict) IsKnown() bool {
+	switch r {
+	case V2MatchGetResponseMatchesAIVerdictConfirmed, V2MatchGetResponseMatchesAIVerdictRejected, V2MatchGetResponseMatchesAIVerdictUnavailable, V2MatchGetResponseMatchesAIVerdictNotSent:
+		return true
+	}
+	return false
 }
 
 type V2MatchGetResponseMatchesPublicScans struct {
@@ -149,11 +174,30 @@ func (r v2MatchGetResponseMatchesPublicScansJSON) RawJSON() string {
 	return r.raw
 }
 
+type V2MatchGetResponseMatchesQuality string
+
+const (
+	V2MatchGetResponseMatchesQualityHigh V2MatchGetResponseMatchesQuality = "high"
+	V2MatchGetResponseMatchesQualityLow  V2MatchGetResponseMatchesQuality = "low"
+)
+
+func (r V2MatchGetResponseMatchesQuality) IsKnown() bool {
+	switch r {
+	case V2MatchGetResponseMatchesQualityHigh, V2MatchGetResponseMatchesQualityLow:
+		return true
+	}
+	return false
+}
+
 type V2MatchGetResponseMatchesMatchDetail struct {
+	AIVerdict V2MatchGetResponseMatchesMatchDetailsAIVerdict `json:"ai_verdict" api:"required,nullable"`
 	// Individual dismissed state for this specific match.
-	Dismissed bool `json:"dismissed" api:"required"`
+	Dismissed     bool   `json:"dismissed" api:"required"`
+	EditDistance  int64  `json:"edit_distance" api:"required,nullable"`
+	MatchCategory string `json:"match_category" api:"required,nullable"`
 	// ID of the match. Accepted by the legacy `match_ids` format.
-	MatchID int64 `json:"match_id" api:"required"`
+	MatchID int64                                        `json:"match_id" api:"required"`
+	Quality V2MatchGetResponseMatchesMatchDetailsQuality `json:"quality" api:"required"`
 	// ID of the domain query that produced this match.
 	QueryID int64 `json:"query_id" api:"required"`
 	// Tag associated with the query, if one exists.
@@ -164,12 +208,16 @@ type V2MatchGetResponseMatchesMatchDetail struct {
 // v2MatchGetResponseMatchesMatchDetailJSON contains the JSON metadata for the
 // struct [V2MatchGetResponseMatchesMatchDetail]
 type v2MatchGetResponseMatchesMatchDetailJSON struct {
-	Dismissed   apijson.Field
-	MatchID     apijson.Field
-	QueryID     apijson.Field
-	QueryTag    apijson.Field
-	raw         string
-	ExtraFields map[string]apijson.Field
+	AIVerdict     apijson.Field
+	Dismissed     apijson.Field
+	EditDistance  apijson.Field
+	MatchCategory apijson.Field
+	MatchID       apijson.Field
+	Quality       apijson.Field
+	QueryID       apijson.Field
+	QueryTag      apijson.Field
+	raw           string
+	ExtraFields   map[string]apijson.Field
 }
 
 func (r *V2MatchGetResponseMatchesMatchDetail) UnmarshalJSON(data []byte) (err error) {
@@ -178,6 +226,38 @@ func (r *V2MatchGetResponseMatchesMatchDetail) UnmarshalJSON(data []byte) (err e
 
 func (r v2MatchGetResponseMatchesMatchDetailJSON) RawJSON() string {
 	return r.raw
+}
+
+type V2MatchGetResponseMatchesMatchDetailsAIVerdict string
+
+const (
+	V2MatchGetResponseMatchesMatchDetailsAIVerdictConfirmed   V2MatchGetResponseMatchesMatchDetailsAIVerdict = "confirmed"
+	V2MatchGetResponseMatchesMatchDetailsAIVerdictRejected    V2MatchGetResponseMatchesMatchDetailsAIVerdict = "rejected"
+	V2MatchGetResponseMatchesMatchDetailsAIVerdictUnavailable V2MatchGetResponseMatchesMatchDetailsAIVerdict = "unavailable"
+	V2MatchGetResponseMatchesMatchDetailsAIVerdictNotSent     V2MatchGetResponseMatchesMatchDetailsAIVerdict = "not_sent"
+)
+
+func (r V2MatchGetResponseMatchesMatchDetailsAIVerdict) IsKnown() bool {
+	switch r {
+	case V2MatchGetResponseMatchesMatchDetailsAIVerdictConfirmed, V2MatchGetResponseMatchesMatchDetailsAIVerdictRejected, V2MatchGetResponseMatchesMatchDetailsAIVerdictUnavailable, V2MatchGetResponseMatchesMatchDetailsAIVerdictNotSent:
+		return true
+	}
+	return false
+}
+
+type V2MatchGetResponseMatchesMatchDetailsQuality string
+
+const (
+	V2MatchGetResponseMatchesMatchDetailsQualityHigh V2MatchGetResponseMatchesMatchDetailsQuality = "high"
+	V2MatchGetResponseMatchesMatchDetailsQualityLow  V2MatchGetResponseMatchesMatchDetailsQuality = "low"
+)
+
+func (r V2MatchGetResponseMatchesMatchDetailsQuality) IsKnown() bool {
+	switch r {
+	case V2MatchGetResponseMatchesMatchDetailsQualityHigh, V2MatchGetResponseMatchesMatchDetailsQualityLow:
+		return true
+	}
+	return false
 }
 
 type V2MatchGetParams struct {
@@ -204,6 +284,8 @@ type V2MatchGetParams struct {
 	// Field to sort by: `domain`, `first_seen`, or `registrar`. Defaults to
 	// `first_seen`.
 	OrderBy param.Field[V2MatchGetParamsOrderBy] `query:"orderBy"`
+	// Filter matches by quality. Options: 'high' or 'low'
+	Quality param.Field[V2MatchGetParamsQuality] `query:"quality"`
 }
 
 // URLQuery serializes [V2MatchGetParams]'s query parameters as `url.Values`.
@@ -244,6 +326,22 @@ const (
 func (r V2MatchGetParamsOrderBy) IsKnown() bool {
 	switch r {
 	case V2MatchGetParamsOrderByDomain, V2MatchGetParamsOrderByFirstSeen, V2MatchGetParamsOrderByRegistrar:
+		return true
+	}
+	return false
+}
+
+// Filter matches by quality. Options: 'high' or 'low'
+type V2MatchGetParamsQuality string
+
+const (
+	V2MatchGetParamsQualityHigh V2MatchGetParamsQuality = "high"
+	V2MatchGetParamsQualityLow  V2MatchGetParamsQuality = "low"
+)
+
+func (r V2MatchGetParamsQuality) IsKnown() bool {
+	switch r {
+	case V2MatchGetParamsQualityHigh, V2MatchGetParamsQualityLow:
 		return true
 	}
 	return false

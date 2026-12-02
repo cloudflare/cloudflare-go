@@ -38,7 +38,8 @@ func NewAccessAIControlMcpPortalService(opts ...option.RequestOption) (r *Access
 	return
 }
 
-// Creates a new MCP portal for managing AI tool access through Cloudflare Access.
+// Creates a new MCP portal. Each account supports up to 50 portals, including
+// disabled portals.
 func (r *AccessAIControlMcpPortalService) New(ctx context.Context, params AccessAIControlMcpPortalNewParams, opts ...option.RequestOption) (res *AccessAIControlMcpPortalNewResponse, err error) {
 	var env AccessAIControlMcpPortalNewResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -494,13 +495,19 @@ func (r AccessAIControlMcpPortalNewResponseServersStatus) IsKnown() bool {
 }
 
 type AccessAIControlMcpPortalNewResponseServersUpdatedPrompt struct {
-	Name              string                                                      `json:"name" api:"required"`
-	Enabled           bool                                                        `json:"enabled"`
-	PortalAlias       string                                                      `json:"portal_alias"`
-	PortalDescription string                                                      `json:"portal_description"`
-	ServerAlias       string                                                      `json:"server_alias"`
-	ServerDescription string                                                      `json:"server_description"`
-	JSON              accessAIControlMcpPortalNewResponseServersUpdatedPromptJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Effective availability of the capability: the portal-level value when set,
+	// otherwise the server-level value.
+	Enabled           bool   `json:"enabled"`
+	PortalAlias       string `json:"portal_alias"`
+	PortalDescription string `json:"portal_description"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `json:"portal_enabled"`
+	ServerAlias       string `json:"server_alias"`
+	ServerDescription string `json:"server_description"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool                                                        `json:"server_enabled"`
+	JSON          accessAIControlMcpPortalNewResponseServersUpdatedPromptJSON `json:"-"`
 }
 
 // accessAIControlMcpPortalNewResponseServersUpdatedPromptJSON contains the JSON
@@ -511,8 +518,10 @@ type accessAIControlMcpPortalNewResponseServersUpdatedPromptJSON struct {
 	Enabled           apijson.Field
 	PortalAlias       apijson.Field
 	PortalDescription apijson.Field
+	PortalEnabled     apijson.Field
 	ServerAlias       apijson.Field
 	ServerDescription apijson.Field
+	ServerEnabled     apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }
@@ -526,13 +535,19 @@ func (r accessAIControlMcpPortalNewResponseServersUpdatedPromptJSON) RawJSON() s
 }
 
 type AccessAIControlMcpPortalNewResponseServersUpdatedTool struct {
-	Name              string                                                    `json:"name" api:"required"`
-	Enabled           bool                                                      `json:"enabled"`
-	PortalAlias       string                                                    `json:"portal_alias"`
-	PortalDescription string                                                    `json:"portal_description"`
-	ServerAlias       string                                                    `json:"server_alias"`
-	ServerDescription string                                                    `json:"server_description"`
-	JSON              accessAIControlMcpPortalNewResponseServersUpdatedToolJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Effective availability of the capability: the portal-level value when set,
+	// otherwise the server-level value.
+	Enabled           bool   `json:"enabled"`
+	PortalAlias       string `json:"portal_alias"`
+	PortalDescription string `json:"portal_description"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `json:"portal_enabled"`
+	ServerAlias       string `json:"server_alias"`
+	ServerDescription string `json:"server_description"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool                                                      `json:"server_enabled"`
+	JSON          accessAIControlMcpPortalNewResponseServersUpdatedToolJSON `json:"-"`
 }
 
 // accessAIControlMcpPortalNewResponseServersUpdatedToolJSON contains the JSON
@@ -542,8 +557,10 @@ type accessAIControlMcpPortalNewResponseServersUpdatedToolJSON struct {
 	Enabled           apijson.Field
 	PortalAlias       apijson.Field
 	PortalDescription apijson.Field
+	PortalEnabled     apijson.Field
 	ServerAlias       apijson.Field
 	ServerDescription apijson.Field
+	ServerEnabled     apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }
@@ -930,13 +947,19 @@ func (r AccessAIControlMcpPortalUpdateResponseServersStatus) IsKnown() bool {
 }
 
 type AccessAIControlMcpPortalUpdateResponseServersUpdatedPrompt struct {
-	Name              string                                                         `json:"name" api:"required"`
-	Enabled           bool                                                           `json:"enabled"`
-	PortalAlias       string                                                         `json:"portal_alias"`
-	PortalDescription string                                                         `json:"portal_description"`
-	ServerAlias       string                                                         `json:"server_alias"`
-	ServerDescription string                                                         `json:"server_description"`
-	JSON              accessAIControlMcpPortalUpdateResponseServersUpdatedPromptJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Effective availability of the capability: the portal-level value when set,
+	// otherwise the server-level value.
+	Enabled           bool   `json:"enabled"`
+	PortalAlias       string `json:"portal_alias"`
+	PortalDescription string `json:"portal_description"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `json:"portal_enabled"`
+	ServerAlias       string `json:"server_alias"`
+	ServerDescription string `json:"server_description"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool                                                           `json:"server_enabled"`
+	JSON          accessAIControlMcpPortalUpdateResponseServersUpdatedPromptJSON `json:"-"`
 }
 
 // accessAIControlMcpPortalUpdateResponseServersUpdatedPromptJSON contains the JSON
@@ -947,8 +970,10 @@ type accessAIControlMcpPortalUpdateResponseServersUpdatedPromptJSON struct {
 	Enabled           apijson.Field
 	PortalAlias       apijson.Field
 	PortalDescription apijson.Field
+	PortalEnabled     apijson.Field
 	ServerAlias       apijson.Field
 	ServerDescription apijson.Field
+	ServerEnabled     apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }
@@ -962,13 +987,19 @@ func (r accessAIControlMcpPortalUpdateResponseServersUpdatedPromptJSON) RawJSON(
 }
 
 type AccessAIControlMcpPortalUpdateResponseServersUpdatedTool struct {
-	Name              string                                                       `json:"name" api:"required"`
-	Enabled           bool                                                         `json:"enabled"`
-	PortalAlias       string                                                       `json:"portal_alias"`
-	PortalDescription string                                                       `json:"portal_description"`
-	ServerAlias       string                                                       `json:"server_alias"`
-	ServerDescription string                                                       `json:"server_description"`
-	JSON              accessAIControlMcpPortalUpdateResponseServersUpdatedToolJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Effective availability of the capability: the portal-level value when set,
+	// otherwise the server-level value.
+	Enabled           bool   `json:"enabled"`
+	PortalAlias       string `json:"portal_alias"`
+	PortalDescription string `json:"portal_description"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `json:"portal_enabled"`
+	ServerAlias       string `json:"server_alias"`
+	ServerDescription string `json:"server_description"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool                                                         `json:"server_enabled"`
+	JSON          accessAIControlMcpPortalUpdateResponseServersUpdatedToolJSON `json:"-"`
 }
 
 // accessAIControlMcpPortalUpdateResponseServersUpdatedToolJSON contains the JSON
@@ -979,8 +1010,10 @@ type accessAIControlMcpPortalUpdateResponseServersUpdatedToolJSON struct {
 	Enabled           apijson.Field
 	PortalAlias       apijson.Field
 	PortalDescription apijson.Field
+	PortalEnabled     apijson.Field
 	ServerAlias       apijson.Field
 	ServerDescription apijson.Field
+	ServerEnabled     apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }
@@ -1367,13 +1400,19 @@ func (r AccessAIControlMcpPortalListResponseServersStatus) IsKnown() bool {
 }
 
 type AccessAIControlMcpPortalListResponseServersUpdatedPrompt struct {
-	Name              string                                                       `json:"name" api:"required"`
-	Enabled           bool                                                         `json:"enabled"`
-	PortalAlias       string                                                       `json:"portal_alias"`
-	PortalDescription string                                                       `json:"portal_description"`
-	ServerAlias       string                                                       `json:"server_alias"`
-	ServerDescription string                                                       `json:"server_description"`
-	JSON              accessAIControlMcpPortalListResponseServersUpdatedPromptJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Effective availability of the capability: the portal-level value when set,
+	// otherwise the server-level value.
+	Enabled           bool   `json:"enabled"`
+	PortalAlias       string `json:"portal_alias"`
+	PortalDescription string `json:"portal_description"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `json:"portal_enabled"`
+	ServerAlias       string `json:"server_alias"`
+	ServerDescription string `json:"server_description"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool                                                         `json:"server_enabled"`
+	JSON          accessAIControlMcpPortalListResponseServersUpdatedPromptJSON `json:"-"`
 }
 
 // accessAIControlMcpPortalListResponseServersUpdatedPromptJSON contains the JSON
@@ -1384,8 +1423,10 @@ type accessAIControlMcpPortalListResponseServersUpdatedPromptJSON struct {
 	Enabled           apijson.Field
 	PortalAlias       apijson.Field
 	PortalDescription apijson.Field
+	PortalEnabled     apijson.Field
 	ServerAlias       apijson.Field
 	ServerDescription apijson.Field
+	ServerEnabled     apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }
@@ -1399,13 +1440,19 @@ func (r accessAIControlMcpPortalListResponseServersUpdatedPromptJSON) RawJSON() 
 }
 
 type AccessAIControlMcpPortalListResponseServersUpdatedTool struct {
-	Name              string                                                     `json:"name" api:"required"`
-	Enabled           bool                                                       `json:"enabled"`
-	PortalAlias       string                                                     `json:"portal_alias"`
-	PortalDescription string                                                     `json:"portal_description"`
-	ServerAlias       string                                                     `json:"server_alias"`
-	ServerDescription string                                                     `json:"server_description"`
-	JSON              accessAIControlMcpPortalListResponseServersUpdatedToolJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Effective availability of the capability: the portal-level value when set,
+	// otherwise the server-level value.
+	Enabled           bool   `json:"enabled"`
+	PortalAlias       string `json:"portal_alias"`
+	PortalDescription string `json:"portal_description"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `json:"portal_enabled"`
+	ServerAlias       string `json:"server_alias"`
+	ServerDescription string `json:"server_description"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool                                                       `json:"server_enabled"`
+	JSON          accessAIControlMcpPortalListResponseServersUpdatedToolJSON `json:"-"`
 }
 
 // accessAIControlMcpPortalListResponseServersUpdatedToolJSON contains the JSON
@@ -1415,8 +1462,10 @@ type accessAIControlMcpPortalListResponseServersUpdatedToolJSON struct {
 	Enabled           apijson.Field
 	PortalAlias       apijson.Field
 	PortalDescription apijson.Field
+	PortalEnabled     apijson.Field
 	ServerAlias       apijson.Field
 	ServerDescription apijson.Field
+	ServerEnabled     apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }
@@ -1885,13 +1934,19 @@ func (r AccessAIControlMcpPortalReadResponseServersStatus) IsKnown() bool {
 }
 
 type AccessAIControlMcpPortalReadResponseServersUpdatedPrompt struct {
-	Name              string                                                       `json:"name" api:"required"`
-	Enabled           bool                                                         `json:"enabled"`
-	PortalAlias       string                                                       `json:"portal_alias"`
-	PortalDescription string                                                       `json:"portal_description"`
-	ServerAlias       string                                                       `json:"server_alias"`
-	ServerDescription string                                                       `json:"server_description"`
-	JSON              accessAIControlMcpPortalReadResponseServersUpdatedPromptJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Effective availability of the capability: the portal-level value when set,
+	// otherwise the server-level value.
+	Enabled           bool   `json:"enabled"`
+	PortalAlias       string `json:"portal_alias"`
+	PortalDescription string `json:"portal_description"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `json:"portal_enabled"`
+	ServerAlias       string `json:"server_alias"`
+	ServerDescription string `json:"server_description"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool                                                         `json:"server_enabled"`
+	JSON          accessAIControlMcpPortalReadResponseServersUpdatedPromptJSON `json:"-"`
 }
 
 // accessAIControlMcpPortalReadResponseServersUpdatedPromptJSON contains the JSON
@@ -1902,8 +1957,10 @@ type accessAIControlMcpPortalReadResponseServersUpdatedPromptJSON struct {
 	Enabled           apijson.Field
 	PortalAlias       apijson.Field
 	PortalDescription apijson.Field
+	PortalEnabled     apijson.Field
 	ServerAlias       apijson.Field
 	ServerDescription apijson.Field
+	ServerEnabled     apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }
@@ -1917,13 +1974,19 @@ func (r accessAIControlMcpPortalReadResponseServersUpdatedPromptJSON) RawJSON() 
 }
 
 type AccessAIControlMcpPortalReadResponseServersUpdatedTool struct {
-	Name              string                                                     `json:"name" api:"required"`
-	Enabled           bool                                                       `json:"enabled"`
-	PortalAlias       string                                                     `json:"portal_alias"`
-	PortalDescription string                                                     `json:"portal_description"`
-	ServerAlias       string                                                     `json:"server_alias"`
-	ServerDescription string                                                     `json:"server_description"`
-	JSON              accessAIControlMcpPortalReadResponseServersUpdatedToolJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Effective availability of the capability: the portal-level value when set,
+	// otherwise the server-level value.
+	Enabled           bool   `json:"enabled"`
+	PortalAlias       string `json:"portal_alias"`
+	PortalDescription string `json:"portal_description"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `json:"portal_enabled"`
+	ServerAlias       string `json:"server_alias"`
+	ServerDescription string `json:"server_description"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool                                                       `json:"server_enabled"`
+	JSON          accessAIControlMcpPortalReadResponseServersUpdatedToolJSON `json:"-"`
 }
 
 // accessAIControlMcpPortalReadResponseServersUpdatedToolJSON contains the JSON
@@ -1933,8 +1996,10 @@ type accessAIControlMcpPortalReadResponseServersUpdatedToolJSON struct {
 	Enabled           apijson.Field
 	PortalAlias       apijson.Field
 	PortalDescription apijson.Field
+	PortalEnabled     apijson.Field
 	ServerAlias       apijson.Field
 	ServerDescription apijson.Field
+	ServerEnabled     apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }

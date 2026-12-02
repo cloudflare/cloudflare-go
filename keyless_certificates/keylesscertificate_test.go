@@ -50,7 +50,7 @@ func TestKeylessCertificateNewWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestKeylessCertificateList(t *testing.T) {
+func TestKeylessCertificateListWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -65,7 +65,9 @@ func TestKeylessCertificateList(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.KeylessCertificates.List(context.TODO(), keyless_certificates.KeylessCertificateListParams{
-		ZoneID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		ZoneID:  cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		Page:    cloudflare.F(int64(1)),
+		PerPage: cloudflare.F(int64(1)),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

@@ -57,6 +57,8 @@ func (r *BillingSpendingLimitService) New(ctx context.Context, params BillingSpe
 }
 
 // Remove the spending limit for the account.
+//
+// Deprecated: deprecated
 func (r *BillingSpendingLimitService) Delete(ctx context.Context, body BillingSpendingLimitDeleteParams, opts ...option.RequestOption) (res *BillingSpendingLimitDeleteResponse, err error) {
 	var env BillingSpendingLimitDeleteResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -74,6 +76,8 @@ func (r *BillingSpendingLimitService) Delete(ctx context.Context, body BillingSp
 }
 
 // Retrieve the current spending limit configuration for the account.
+//
+// Deprecated: deprecated
 func (r *BillingSpendingLimitService) Get(ctx context.Context, query BillingSpendingLimitGetParams, opts ...option.RequestOption) (res *BillingSpendingLimitGetResponse, err error) {
 	var env BillingSpendingLimitGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -95,9 +99,11 @@ type BillingSpendingLimitNewResponse = interface{}
 type BillingSpendingLimitDeleteResponse = interface{}
 
 type BillingSpendingLimitGetResponse struct {
-	Config  BillingSpendingLimitGetResponseConfig `json:"config" api:"required"`
-	Enabled bool                                  `json:"enabled" api:"required"`
-	JSON    billingSpendingLimitGetResponseJSON   `json:"-"`
+	// Spending limit configuration.
+	Config BillingSpendingLimitGetResponseConfig `json:"config" api:"required"`
+	// Whether a spending limit is enforced for the account.
+	Enabled bool                                `json:"enabled" api:"required"`
+	JSON    billingSpendingLimitGetResponseJSON `json:"-"`
 }
 
 // billingSpendingLimitGetResponseJSON contains the JSON metadata for the struct
@@ -117,9 +123,13 @@ func (r billingSpendingLimitGetResponseJSON) RawJSON() string {
 	return r.raw
 }
 
+// Spending limit configuration.
 type BillingSpendingLimitGetResponseConfig struct {
-	Amount   float64                                   `json:"amount" api:"required,nullable"`
-	Duration string                                    `json:"duration" api:"required,nullable"`
+	// Spending limit amount in cents.
+	Amount float64 `json:"amount" api:"required,nullable"`
+	// Window the limit applies to: `daily`, `weekly`, or `monthly`.
+	Duration string `json:"duration" api:"required,nullable"`
+	// Window type: `fixed` or `sliding`.
 	Strategy string                                    `json:"strategy" api:"required,nullable"`
 	JSON     billingSpendingLimitGetResponseConfigJSON `json:"-"`
 }

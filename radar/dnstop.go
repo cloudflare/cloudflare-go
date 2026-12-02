@@ -615,6 +615,13 @@ func (r dnsTopLocationsResponseTop0JSON) RawJSON() string {
 }
 
 type DNSTopAsesParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]DNSTopAsesParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -692,6 +699,23 @@ func (r DNSTopAsesParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type DNSTopAsesParamsAsCategory string
+
+const (
+	DNSTopAsesParamsAsCategoryAccessISP           DNSTopAsesParamsAsCategory = "ACCESS_ISP"
+	DNSTopAsesParamsAsCategoryHostingCloudContent DNSTopAsesParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	DNSTopAsesParamsAsCategoryOrganization        DNSTopAsesParamsAsCategory = "ORGANIZATION"
+	DNSTopAsesParamsAsCategoryUnclassified        DNSTopAsesParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r DNSTopAsesParamsAsCategory) IsKnown() bool {
+	switch r {
+	case DNSTopAsesParamsAsCategoryAccessISP, DNSTopAsesParamsAsCategoryHostingCloudContent, DNSTopAsesParamsAsCategoryOrganization, DNSTopAsesParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
 }
 
 type DNSTopAsesParamsDNSSEC string
@@ -951,6 +975,13 @@ func (r dnsTopAsesResponseEnvelopeJSON) RawJSON() string {
 }
 
 type DNSTopLocationsParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]DNSTopLocationsParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1033,6 +1064,23 @@ func (r DNSTopLocationsParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type DNSTopLocationsParamsAsCategory string
+
+const (
+	DNSTopLocationsParamsAsCategoryAccessISP           DNSTopLocationsParamsAsCategory = "ACCESS_ISP"
+	DNSTopLocationsParamsAsCategoryHostingCloudContent DNSTopLocationsParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	DNSTopLocationsParamsAsCategoryOrganization        DNSTopLocationsParamsAsCategory = "ORGANIZATION"
+	DNSTopLocationsParamsAsCategoryUnclassified        DNSTopLocationsParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r DNSTopLocationsParamsAsCategory) IsKnown() bool {
+	switch r {
+	case DNSTopLocationsParamsAsCategoryAccessISP, DNSTopLocationsParamsAsCategoryHostingCloudContent, DNSTopLocationsParamsAsCategoryOrganization, DNSTopLocationsParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
 }
 
 type DNSTopLocationsParamsDNSSEC string

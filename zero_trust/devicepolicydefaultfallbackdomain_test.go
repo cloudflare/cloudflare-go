@@ -30,7 +30,7 @@ func TestDevicePolicyDefaultFallbackDomainUpdate(t *testing.T) {
 	)
 	_, err := client.ZeroTrust.Devices.Policies.Default.FallbackDomains.Update(context.TODO(), zero_trust.DevicePolicyDefaultFallbackDomainUpdateParams{
 		AccountID: cloudflare.F("699d98642c564d2e855e9661899b7252"),
-		Domains: []zero_trust.FallbackDomainParam{{
+		Domains: []zero_trust.DevicePolicyDefaultFallbackDomainUpdateParamsDomain{{
 			Suffix:      cloudflare.F("example.com"),
 			Description: cloudflare.F("Domain bypass for local development"),
 			DNSServer:   cloudflare.F([]string{"1.1.1.1"}),

@@ -45,7 +45,7 @@ func TestProjectDomainNew(t *testing.T) {
 	}
 }
 
-func TestProjectDomainList(t *testing.T) {
+func TestProjectDomainListWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -64,6 +64,8 @@ func TestProjectDomainList(t *testing.T) {
 		"this-is-my-project-01",
 		pages.ProjectDomainListParams{
 			AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+			Page:      cloudflare.F(int64(1)),
+			PerPage:   cloudflare.F(int64(1)),
 		},
 	)
 	if err != nil {

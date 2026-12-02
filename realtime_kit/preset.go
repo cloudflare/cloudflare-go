@@ -466,13 +466,15 @@ type PresetNewResponseDataPermissions struct {
 	RecorderType        PresetNewResponseDataPermissionsRecorderType `json:"recorder_type" api:"required"`
 	ShowParticipantList bool                                         `json:"show_participant_list" api:"required"`
 	// Waiting room type
-	WaitingRoomType      PresetNewResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
-	AcceptStageRequests  bool                                            `json:"accept_stage_requests"`
-	IsRecorder           bool                                            `json:"is_recorder"`
-	StageAccess          PresetNewResponseDataPermissionsStageAccess     `json:"stage_access"`
-	StageEnabled         bool                                            `json:"stage_enabled"`
-	TranscriptionEnabled bool                                            `json:"transcription_enabled"`
-	JSON                 presetNewResponseDataPermissionsJSON            `json:"-"`
+	WaitingRoomType     PresetNewResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
+	AcceptStageRequests bool                                            `json:"accept_stage_requests"`
+	// Allows renaming the meeting for the current session
+	CanEditMeetingTitle  bool                                        `json:"can_edit_meeting_title"`
+	IsRecorder           bool                                        `json:"is_recorder"`
+	StageAccess          PresetNewResponseDataPermissionsStageAccess `json:"stage_access"`
+	StageEnabled         bool                                        `json:"stage_enabled"`
+	TranscriptionEnabled bool                                        `json:"transcription_enabled"`
+	JSON                 presetNewResponseDataPermissionsJSON        `json:"-"`
 }
 
 // presetNewResponseDataPermissionsJSON contains the JSON metadata for the struct
@@ -500,6 +502,7 @@ type presetNewResponseDataPermissionsJSON struct {
 	ShowParticipantList             apijson.Field
 	WaitingRoomType                 apijson.Field
 	AcceptStageRequests             apijson.Field
+	CanEditMeetingTitle             apijson.Field
 	IsRecorder                      apijson.Field
 	StageAccess                     apijson.Field
 	StageEnabled                    apijson.Field
@@ -1433,13 +1436,15 @@ type PresetUpdateResponseDataPermissions struct {
 	RecorderType        PresetUpdateResponseDataPermissionsRecorderType `json:"recorder_type" api:"required"`
 	ShowParticipantList bool                                            `json:"show_participant_list" api:"required"`
 	// Waiting room type
-	WaitingRoomType      PresetUpdateResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
-	AcceptStageRequests  bool                                               `json:"accept_stage_requests"`
-	IsRecorder           bool                                               `json:"is_recorder"`
-	StageAccess          PresetUpdateResponseDataPermissionsStageAccess     `json:"stage_access"`
-	StageEnabled         bool                                               `json:"stage_enabled"`
-	TranscriptionEnabled bool                                               `json:"transcription_enabled"`
-	JSON                 presetUpdateResponseDataPermissionsJSON            `json:"-"`
+	WaitingRoomType     PresetUpdateResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
+	AcceptStageRequests bool                                               `json:"accept_stage_requests"`
+	// Allows renaming the meeting for the current session
+	CanEditMeetingTitle  bool                                           `json:"can_edit_meeting_title"`
+	IsRecorder           bool                                           `json:"is_recorder"`
+	StageAccess          PresetUpdateResponseDataPermissionsStageAccess `json:"stage_access"`
+	StageEnabled         bool                                           `json:"stage_enabled"`
+	TranscriptionEnabled bool                                           `json:"transcription_enabled"`
+	JSON                 presetUpdateResponseDataPermissionsJSON        `json:"-"`
 }
 
 // presetUpdateResponseDataPermissionsJSON contains the JSON metadata for the
@@ -1467,6 +1472,7 @@ type presetUpdateResponseDataPermissionsJSON struct {
 	ShowParticipantList             apijson.Field
 	WaitingRoomType                 apijson.Field
 	AcceptStageRequests             apijson.Field
+	CanEditMeetingTitle             apijson.Field
 	IsRecorder                      apijson.Field
 	StageAccess                     apijson.Field
 	StageEnabled                    apijson.Field
@@ -2400,13 +2406,15 @@ type PresetDeleteResponseDataPermissions struct {
 	RecorderType        PresetDeleteResponseDataPermissionsRecorderType `json:"recorder_type" api:"required"`
 	ShowParticipantList bool                                            `json:"show_participant_list" api:"required"`
 	// Waiting room type
-	WaitingRoomType      PresetDeleteResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
-	AcceptStageRequests  bool                                               `json:"accept_stage_requests"`
-	IsRecorder           bool                                               `json:"is_recorder"`
-	StageAccess          PresetDeleteResponseDataPermissionsStageAccess     `json:"stage_access"`
-	StageEnabled         bool                                               `json:"stage_enabled"`
-	TranscriptionEnabled bool                                               `json:"transcription_enabled"`
-	JSON                 presetDeleteResponseDataPermissionsJSON            `json:"-"`
+	WaitingRoomType     PresetDeleteResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
+	AcceptStageRequests bool                                               `json:"accept_stage_requests"`
+	// Allows renaming the meeting for the current session
+	CanEditMeetingTitle  bool                                           `json:"can_edit_meeting_title"`
+	IsRecorder           bool                                           `json:"is_recorder"`
+	StageAccess          PresetDeleteResponseDataPermissionsStageAccess `json:"stage_access"`
+	StageEnabled         bool                                           `json:"stage_enabled"`
+	TranscriptionEnabled bool                                           `json:"transcription_enabled"`
+	JSON                 presetDeleteResponseDataPermissionsJSON        `json:"-"`
 }
 
 // presetDeleteResponseDataPermissionsJSON contains the JSON metadata for the
@@ -2434,6 +2442,7 @@ type presetDeleteResponseDataPermissionsJSON struct {
 	ShowParticipantList             apijson.Field
 	WaitingRoomType                 apijson.Field
 	AcceptStageRequests             apijson.Field
+	CanEditMeetingTitle             apijson.Field
 	IsRecorder                      apijson.Field
 	StageAccess                     apijson.Field
 	StageEnabled                    apijson.Field
@@ -3449,13 +3458,15 @@ type PresetGetPresetByIDResponseDataPermissions struct {
 	RecorderType        PresetGetPresetByIDResponseDataPermissionsRecorderType `json:"recorder_type" api:"required"`
 	ShowParticipantList bool                                                   `json:"show_participant_list" api:"required"`
 	// Waiting room type
-	WaitingRoomType      PresetGetPresetByIDResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
-	AcceptStageRequests  bool                                                      `json:"accept_stage_requests"`
-	IsRecorder           bool                                                      `json:"is_recorder"`
-	StageAccess          PresetGetPresetByIDResponseDataPermissionsStageAccess     `json:"stage_access"`
-	StageEnabled         bool                                                      `json:"stage_enabled"`
-	TranscriptionEnabled bool                                                      `json:"transcription_enabled"`
-	JSON                 presetGetPresetByIDResponseDataPermissionsJSON            `json:"-"`
+	WaitingRoomType     PresetGetPresetByIDResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
+	AcceptStageRequests bool                                                      `json:"accept_stage_requests"`
+	// Allows renaming the meeting for the current session
+	CanEditMeetingTitle  bool                                                  `json:"can_edit_meeting_title"`
+	IsRecorder           bool                                                  `json:"is_recorder"`
+	StageAccess          PresetGetPresetByIDResponseDataPermissionsStageAccess `json:"stage_access"`
+	StageEnabled         bool                                                  `json:"stage_enabled"`
+	TranscriptionEnabled bool                                                  `json:"transcription_enabled"`
+	JSON                 presetGetPresetByIDResponseDataPermissionsJSON        `json:"-"`
 }
 
 // presetGetPresetByIDResponseDataPermissionsJSON contains the JSON metadata for
@@ -3483,6 +3494,7 @@ type presetGetPresetByIDResponseDataPermissionsJSON struct {
 	ShowParticipantList             apijson.Field
 	WaitingRoomType                 apijson.Field
 	AcceptStageRequests             apijson.Field
+	CanEditMeetingTitle             apijson.Field
 	IsRecorder                      apijson.Field
 	StageAccess                     apijson.Field
 	StageEnabled                    apijson.Field
@@ -4423,13 +4435,15 @@ type PresetReplacePresetByIDResponseDataPermissions struct {
 	RecorderType        PresetReplacePresetByIDResponseDataPermissionsRecorderType `json:"recorder_type" api:"required"`
 	ShowParticipantList bool                                                       `json:"show_participant_list" api:"required"`
 	// Waiting room type
-	WaitingRoomType      PresetReplacePresetByIDResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
-	AcceptStageRequests  bool                                                          `json:"accept_stage_requests"`
-	IsRecorder           bool                                                          `json:"is_recorder"`
-	StageAccess          PresetReplacePresetByIDResponseDataPermissionsStageAccess     `json:"stage_access"`
-	StageEnabled         bool                                                          `json:"stage_enabled"`
-	TranscriptionEnabled bool                                                          `json:"transcription_enabled"`
-	JSON                 presetReplacePresetByIDResponseDataPermissionsJSON            `json:"-"`
+	WaitingRoomType     PresetReplacePresetByIDResponseDataPermissionsWaitingRoomType `json:"waiting_room_type" api:"required"`
+	AcceptStageRequests bool                                                          `json:"accept_stage_requests"`
+	// Allows renaming the meeting for the current session
+	CanEditMeetingTitle  bool                                                      `json:"can_edit_meeting_title"`
+	IsRecorder           bool                                                      `json:"is_recorder"`
+	StageAccess          PresetReplacePresetByIDResponseDataPermissionsStageAccess `json:"stage_access"`
+	StageEnabled         bool                                                      `json:"stage_enabled"`
+	TranscriptionEnabled bool                                                      `json:"transcription_enabled"`
+	JSON                 presetReplacePresetByIDResponseDataPermissionsJSON        `json:"-"`
 }
 
 // presetReplacePresetByIDResponseDataPermissionsJSON contains the JSON metadata
@@ -4457,6 +4471,7 @@ type presetReplacePresetByIDResponseDataPermissionsJSON struct {
 	ShowParticipantList             apijson.Field
 	WaitingRoomType                 apijson.Field
 	AcceptStageRequests             apijson.Field
+	CanEditMeetingTitle             apijson.Field
 	IsRecorder                      apijson.Field
 	StageAccess                     apijson.Field
 	StageEnabled                    apijson.Field
@@ -5262,12 +5277,14 @@ type PresetNewParamsPermissions struct {
 	RecorderType        param.Field[PresetNewParamsPermissionsRecorderType] `json:"recorder_type" api:"required"`
 	ShowParticipantList param.Field[bool]                                   `json:"show_participant_list" api:"required"`
 	// Waiting room type
-	WaitingRoomType      param.Field[PresetNewParamsPermissionsWaitingRoomType] `json:"waiting_room_type" api:"required"`
-	AcceptStageRequests  param.Field[bool]                                      `json:"accept_stage_requests"`
-	IsRecorder           param.Field[bool]                                      `json:"is_recorder"`
-	StageAccess          param.Field[PresetNewParamsPermissionsStageAccess]     `json:"stage_access"`
-	StageEnabled         param.Field[bool]                                      `json:"stage_enabled"`
-	TranscriptionEnabled param.Field[bool]                                      `json:"transcription_enabled"`
+	WaitingRoomType     param.Field[PresetNewParamsPermissionsWaitingRoomType] `json:"waiting_room_type" api:"required"`
+	AcceptStageRequests param.Field[bool]                                      `json:"accept_stage_requests"`
+	// Allows renaming the meeting for the current session
+	CanEditMeetingTitle  param.Field[bool]                                  `json:"can_edit_meeting_title"`
+	IsRecorder           param.Field[bool]                                  `json:"is_recorder"`
+	StageAccess          param.Field[PresetNewParamsPermissionsStageAccess] `json:"stage_access"`
+	StageEnabled         param.Field[bool]                                  `json:"stage_enabled"`
+	TranscriptionEnabled param.Field[bool]                                  `json:"transcription_enabled"`
 }
 
 func (r PresetNewParamsPermissions) MarshalJSON() (data []byte, err error) {
@@ -5782,10 +5799,12 @@ func (r PresetUpdateParamsConfigViewType) IsKnown() bool {
 type PresetUpdateParamsPermissions struct {
 	AcceptStageRequests param.Field[bool] `json:"accept_stage_requests"`
 	// Whether this participant can accept waiting requests
-	AcceptWaitingRequests           param.Field[bool]                                           `json:"accept_waiting_requests"`
-	CanAcceptProductionRequests     param.Field[bool]                                           `json:"can_accept_production_requests"`
-	CanChangeParticipantPermissions param.Field[bool]                                           `json:"can_change_participant_permissions"`
-	CanEditDisplayName              param.Field[bool]                                           `json:"can_edit_display_name"`
+	AcceptWaitingRequests           param.Field[bool] `json:"accept_waiting_requests"`
+	CanAcceptProductionRequests     param.Field[bool] `json:"can_accept_production_requests"`
+	CanChangeParticipantPermissions param.Field[bool] `json:"can_change_participant_permissions"`
+	CanEditDisplayName              param.Field[bool] `json:"can_edit_display_name"`
+	// Allows renaming the meeting for the current session
+	CanEditMeetingTitle             param.Field[bool]                                           `json:"can_edit_meeting_title"`
 	CanLivestream                   param.Field[bool]                                           `json:"can_livestream"`
 	CanRecord                       param.Field[bool]                                           `json:"can_record"`
 	CanSpotlight                    param.Field[bool]                                           `json:"can_spotlight"`
@@ -6381,12 +6400,14 @@ type PresetReplacePresetByIDParamsPermissions struct {
 	RecorderType        param.Field[PresetReplacePresetByIDParamsPermissionsRecorderType] `json:"recorder_type" api:"required"`
 	ShowParticipantList param.Field[bool]                                                 `json:"show_participant_list" api:"required"`
 	// Waiting room type
-	WaitingRoomType      param.Field[PresetReplacePresetByIDParamsPermissionsWaitingRoomType] `json:"waiting_room_type" api:"required"`
-	AcceptStageRequests  param.Field[bool]                                                    `json:"accept_stage_requests"`
-	IsRecorder           param.Field[bool]                                                    `json:"is_recorder"`
-	StageAccess          param.Field[PresetReplacePresetByIDParamsPermissionsStageAccess]     `json:"stage_access"`
-	StageEnabled         param.Field[bool]                                                    `json:"stage_enabled"`
-	TranscriptionEnabled param.Field[bool]                                                    `json:"transcription_enabled"`
+	WaitingRoomType     param.Field[PresetReplacePresetByIDParamsPermissionsWaitingRoomType] `json:"waiting_room_type" api:"required"`
+	AcceptStageRequests param.Field[bool]                                                    `json:"accept_stage_requests"`
+	// Allows renaming the meeting for the current session
+	CanEditMeetingTitle  param.Field[bool]                                                `json:"can_edit_meeting_title"`
+	IsRecorder           param.Field[bool]                                                `json:"is_recorder"`
+	StageAccess          param.Field[PresetReplacePresetByIDParamsPermissionsStageAccess] `json:"stage_access"`
+	StageEnabled         param.Field[bool]                                                `json:"stage_enabled"`
+	TranscriptionEnabled param.Field[bool]                                                `json:"transcription_enabled"`
 }
 
 func (r PresetReplacePresetByIDParamsPermissions) MarshalJSON() (data []byte, err error) {

@@ -1970,7 +1970,9 @@ func (r NamespaceChatCompletionsParamsAISearchOptionsQueryRewrite) MarshalJSON()
 }
 
 type NamespaceChatCompletionsParamsAISearchOptionsReranking struct {
-	Enabled        param.Field[bool]    `json:"enabled"`
+	Enabled param.Field[bool] `json:"enabled"`
+	// Minimum reranker relevance score a chunk must reach to be returned. When
+	// omitted, falls back to the instance-level score_threshold, then to 0.4.
 	MatchThreshold param.Field[float64] `json:"match_threshold"`
 	Model          param.Field[string]  `json:"model"`
 }
@@ -2322,7 +2324,9 @@ func (r NamespaceSearchParamsAISearchOptionsQueryRewrite) MarshalJSON() (data []
 }
 
 type NamespaceSearchParamsAISearchOptionsReranking struct {
-	Enabled        param.Field[bool]    `json:"enabled"`
+	Enabled param.Field[bool] `json:"enabled"`
+	// Minimum reranker relevance score a chunk must reach to be returned. When
+	// omitted, falls back to the instance-level score_threshold, then to 0.4.
 	MatchThreshold param.Field[float64] `json:"match_threshold"`
 	Model          param.Field[string]  `json:"model"`
 }

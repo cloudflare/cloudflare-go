@@ -34,7 +34,8 @@ func TestConfigUpdateWithOptionalParams(t *testing.T) {
 		DataLayer: cloudflare.F(true),
 		DebugKey:  cloudflare.F("debugKey"),
 		Settings: cloudflare.F(zaraz.ConfigUpdateParamsSettings{
-			AutoInjectScript: cloudflare.F(true),
+			AutoInjectScript:  cloudflare.F(true),
+			BotScoreThreshold: cloudflare.F(int64(0)),
 			ContextEnricher: cloudflare.F(zaraz.ConfigUpdateParamsSettingsContextEnricher{
 				EscapedWorkerName: cloudflare.F("escapedWorkerName"),
 				WorkerTag:         cloudflare.F("workerTag"),

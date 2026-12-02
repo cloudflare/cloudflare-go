@@ -81,7 +81,7 @@ func (r *ThreatEventTagCategoryService) Delete(ctx context.Context, categoryUUID
 	return res, err
 }
 
-// Legacy. Use `threat-intel tags categories update`
+// Legacy. Use `threat-intel tags categories edit`
 // (`PATCH /events/tag-categories/{category_uuid}`) instead. Available through
 // 2026-11-28.
 //

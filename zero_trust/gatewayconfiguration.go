@@ -564,6 +564,11 @@ type GatewayConfigurationSettings struct {
 	MaxTTLSecs int64 `json:"max_ttl_secs" api:"nullable"`
 	// Specify whether to detect protocols from the initial bytes of client traffic.
 	ProtocolDetection ProtocolDetection `json:"protocol_detection" api:"nullable"`
+	// Specify per-region TLS interception and certificate settings for Gateway, keyed
+	// by Data Localization Suite region key. Relies on the Zero Trust account region
+	// setting (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must
+	// select a region before Gateway applies these settings for it.
+	Regions map[string]GatewayConfigurationSettingsRegion `json:"regions" api:"nullable"`
 	// Specify whether to enable the sandbox.
 	Sandbox GatewayConfigurationSettingsSandbox `json:"sandbox" api:"nullable"`
 	// Specify whether to inspect encrypted HTTP traffic.
@@ -587,6 +592,7 @@ type gatewayConfigurationSettingsJSON struct {
 	Inspection            apijson.Field
 	MaxTTLSecs            apijson.Field
 	ProtocolDetection     apijson.Field
+	Regions               apijson.Field
 	Sandbox               apijson.Field
 	TLSDecrypt            apijson.Field
 	raw                   string
@@ -697,6 +703,60 @@ func (r GatewayConfigurationSettingsInspectionMode) IsKnown() bool {
 	return false
 }
 
+// Specify the TLS interception and certificate settings Gateway applies to traffic
+// routed through this region.
+type GatewayConfigurationSettingsRegion struct {
+	// Specify whether to inspect encrypted HTTP traffic.
+	TLSDecrypt TLSSettings `json:"tls_decrypt" api:"required,nullable"`
+	// Specify certificate settings for Gateway TLS interception. If unset, the
+	// Cloudflare Root CA handles interception.
+	Certificate GatewayConfigurationSettingsRegionsCertificate `json:"certificate" api:"nullable"`
+	JSON        gatewayConfigurationSettingsRegionJSON         `json:"-"`
+}
+
+// gatewayConfigurationSettingsRegionJSON contains the JSON metadata for the struct
+// [GatewayConfigurationSettingsRegion]
+type gatewayConfigurationSettingsRegionJSON struct {
+	TLSDecrypt  apijson.Field
+	Certificate apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *GatewayConfigurationSettingsRegion) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r gatewayConfigurationSettingsRegionJSON) RawJSON() string {
+	return r.raw
+}
+
+// Specify certificate settings for Gateway TLS interception. If unset, the
+// Cloudflare Root CA handles interception.
+type GatewayConfigurationSettingsRegionsCertificate struct {
+	// Specify the UUID of the certificate used for interception. Ensure the
+	// certificate is available at the edge(previously called 'active'). A nil UUID
+	// directs Cloudflare to use the Root CA.
+	ID   string                                             `json:"id" api:"required"`
+	JSON gatewayConfigurationSettingsRegionsCertificateJSON `json:"-"`
+}
+
+// gatewayConfigurationSettingsRegionsCertificateJSON contains the JSON metadata
+// for the struct [GatewayConfigurationSettingsRegionsCertificate]
+type gatewayConfigurationSettingsRegionsCertificateJSON struct {
+	ID          apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *GatewayConfigurationSettingsRegionsCertificate) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r gatewayConfigurationSettingsRegionsCertificateJSON) RawJSON() string {
+	return r.raw
+}
+
 // Specify whether to enable the sandbox.
 type GatewayConfigurationSettingsSandbox struct {
 	// Specify whether to enable the sandbox.
@@ -778,6 +838,11 @@ type GatewayConfigurationSettingsParam struct {
 	MaxTTLSecs param.Field[int64] `json:"max_ttl_secs"`
 	// Specify whether to detect protocols from the initial bytes of client traffic.
 	ProtocolDetection param.Field[ProtocolDetectionParam] `json:"protocol_detection"`
+	// Specify per-region TLS interception and certificate settings for Gateway, keyed
+	// by Data Localization Suite region key. Relies on the Zero Trust account region
+	// setting (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must
+	// select a region before Gateway applies these settings for it.
+	Regions param.Field[map[string]GatewayConfigurationSettingsRegionParam] `json:"regions"`
 	// Specify whether to enable the sandbox.
 	Sandbox param.Field[GatewayConfigurationSettingsSandboxParam] `json:"sandbox"`
 	// Specify whether to inspect encrypted HTTP traffic.
@@ -822,6 +887,33 @@ type GatewayConfigurationSettingsInspectionParam struct {
 }
 
 func (r GatewayConfigurationSettingsInspectionParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Specify the TLS interception and certificate settings Gateway applies to traffic
+// routed through this region.
+type GatewayConfigurationSettingsRegionParam struct {
+	// Specify whether to inspect encrypted HTTP traffic.
+	TLSDecrypt param.Field[TLSSettingsParam] `json:"tls_decrypt" api:"required"`
+	// Specify certificate settings for Gateway TLS interception. If unset, the
+	// Cloudflare Root CA handles interception.
+	Certificate param.Field[GatewayConfigurationSettingsRegionsCertificateParam] `json:"certificate"`
+}
+
+func (r GatewayConfigurationSettingsRegionParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Specify certificate settings for Gateway TLS interception. If unset, the
+// Cloudflare Root CA handles interception.
+type GatewayConfigurationSettingsRegionsCertificateParam struct {
+	// Specify the UUID of the certificate used for interception. Ensure the
+	// certificate is available at the edge(previously called 'active'). A nil UUID
+	// directs Cloudflare to use the Root CA.
+	ID param.Field[string] `json:"id" api:"required"`
+}
+
+func (r GatewayConfigurationSettingsRegionsCertificateParam) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 

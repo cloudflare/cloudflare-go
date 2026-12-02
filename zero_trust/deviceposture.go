@@ -925,11 +925,13 @@ const (
 	DeviceInputComplianceStatusNotapplicable DeviceInputComplianceStatus = "notapplicable"
 	DeviceInputComplianceStatusIngraceperiod DeviceInputComplianceStatus = "ingraceperiod"
 	DeviceInputComplianceStatusError         DeviceInputComplianceStatus = "error"
+	DeviceInputComplianceStatusConflict      DeviceInputComplianceStatus = "conflict"
+	DeviceInputComplianceStatusConfigmanager DeviceInputComplianceStatus = "configmanager"
 )
 
 func (r DeviceInputComplianceStatus) IsKnown() bool {
 	switch r {
-	case DeviceInputComplianceStatusCompliant, DeviceInputComplianceStatusNoncompliant, DeviceInputComplianceStatusUnknown, DeviceInputComplianceStatusNotapplicable, DeviceInputComplianceStatusIngraceperiod, DeviceInputComplianceStatusError:
+	case DeviceInputComplianceStatusCompliant, DeviceInputComplianceStatusNoncompliant, DeviceInputComplianceStatusUnknown, DeviceInputComplianceStatusNotapplicable, DeviceInputComplianceStatusIngraceperiod, DeviceInputComplianceStatusError, DeviceInputComplianceStatusConflict, DeviceInputComplianceStatusConfigmanager:
 		return true
 	}
 	return false
@@ -1720,11 +1722,13 @@ const (
 	IntuneInputComplianceStatusNotapplicable IntuneInputComplianceStatus = "notapplicable"
 	IntuneInputComplianceStatusIngraceperiod IntuneInputComplianceStatus = "ingraceperiod"
 	IntuneInputComplianceStatusError         IntuneInputComplianceStatus = "error"
+	IntuneInputComplianceStatusConflict      IntuneInputComplianceStatus = "conflict"
+	IntuneInputComplianceStatusConfigmanager IntuneInputComplianceStatus = "configmanager"
 )
 
 func (r IntuneInputComplianceStatus) IsKnown() bool {
 	switch r {
-	case IntuneInputComplianceStatusCompliant, IntuneInputComplianceStatusNoncompliant, IntuneInputComplianceStatusUnknown, IntuneInputComplianceStatusNotapplicable, IntuneInputComplianceStatusIngraceperiod, IntuneInputComplianceStatusError:
+	case IntuneInputComplianceStatusCompliant, IntuneInputComplianceStatusNoncompliant, IntuneInputComplianceStatusUnknown, IntuneInputComplianceStatusNotapplicable, IntuneInputComplianceStatusIngraceperiod, IntuneInputComplianceStatusError, IntuneInputComplianceStatusConflict, IntuneInputComplianceStatusConfigmanager:
 		return true
 	}
 	return false

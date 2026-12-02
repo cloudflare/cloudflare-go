@@ -2897,6 +2897,9 @@ type PipelineGetV1Response struct {
 	ModifiedAt string `json:"modified_at" api:"required"`
 	// Indicates the name of the Pipeline.
 	Name string `json:"name" api:"required"`
+	// Indicates that a stream or sink has a newer version than the one this pipeline
+	// uses. Update Pipeline Tables moves the pipeline to the latest versions.
+	Outdated bool `json:"outdated" api:"required"`
 	// Specifies SQL for the Pipeline processing flow.
 	Sql string `json:"sql" api:"required"`
 	// Indicates the current status of the Pipeline.
@@ -2915,6 +2918,7 @@ type pipelineGetV1ResponseJSON struct {
 	CreatedAt     apijson.Field
 	ModifiedAt    apijson.Field
 	Name          apijson.Field
+	Outdated      apijson.Field
 	Sql           apijson.Field
 	Status        apijson.Field
 	Tables        apijson.Field
@@ -3692,7 +3696,7 @@ type PipelineListParams struct {
 	// Specifies which page to retrieve.
 	Page param.Field[string] `query:"page"`
 	// Specifies the number of pipelines per page.
-	PerPage param.Field[string] `query:"per_page"`
+	PerPage param.Field[float64] `query:"per_page"`
 	// Specifies the prefix of pipeline name to search.
 	Search param.Field[string] `query:"search"`
 }

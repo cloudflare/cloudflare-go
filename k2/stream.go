@@ -166,9 +166,10 @@ type StreamNewResponse struct {
 	Name string `json:"name" api:"required"`
 	// Shows the configured record retention period from 1 hour (3600 seconds) to 30
 	// days (2592000 seconds), inclusive.
-	RetentionSeconds int64                          `json:"retention_seconds" api:"required"`
-	WorkerBinding    StreamNewResponseWorkerBinding `json:"worker_binding" api:"required"`
-	JSON             streamNewResponseJSON          `json:"-"`
+	RetentionSeconds int64 `json:"retention_seconds" api:"required"`
+	// Configures whether Workers bindings can produce records to the stream.
+	WorkerBinding StreamNewResponseWorkerBinding `json:"worker_binding" api:"required"`
+	JSON          streamNewResponseJSON          `json:"-"`
 }
 
 // streamNewResponseJSON contains the JSON metadata for the struct
@@ -249,6 +250,7 @@ func (r streamNewResponseHttpcorsJSON) RawJSON() string {
 	return r.raw
 }
 
+// Configures whether Workers bindings can produce records to the stream.
 type StreamNewResponseWorkerBinding struct {
 	// Indicates whether Workers bindings can produce records to the stream.
 	Enabled bool                               `json:"enabled" api:"required"`
@@ -285,9 +287,10 @@ type StreamUpdateResponse struct {
 	Name string `json:"name" api:"required"`
 	// Shows the configured record retention period from 1 hour (3600 seconds) to 30
 	// days (2592000 seconds), inclusive.
-	RetentionSeconds int64                             `json:"retention_seconds" api:"required"`
-	WorkerBinding    StreamUpdateResponseWorkerBinding `json:"worker_binding" api:"required"`
-	JSON             streamUpdateResponseJSON          `json:"-"`
+	RetentionSeconds int64 `json:"retention_seconds" api:"required"`
+	// Configures whether Workers bindings can produce records to the stream.
+	WorkerBinding StreamUpdateResponseWorkerBinding `json:"worker_binding" api:"required"`
+	JSON          streamUpdateResponseJSON          `json:"-"`
 }
 
 // streamUpdateResponseJSON contains the JSON metadata for the struct
@@ -368,6 +371,7 @@ func (r streamUpdateResponseHttpcorsJSON) RawJSON() string {
 	return r.raw
 }
 
+// Configures whether Workers bindings can produce records to the stream.
 type StreamUpdateResponseWorkerBinding struct {
 	// Indicates whether Workers bindings can produce records to the stream.
 	Enabled bool                                  `json:"enabled" api:"required"`
@@ -404,9 +408,10 @@ type StreamListResponse struct {
 	Name string `json:"name" api:"required"`
 	// Shows the configured record retention period from 1 hour (3600 seconds) to 30
 	// days (2592000 seconds), inclusive.
-	RetentionSeconds int64                           `json:"retention_seconds" api:"required"`
-	WorkerBinding    StreamListResponseWorkerBinding `json:"worker_binding" api:"required"`
-	JSON             streamListResponseJSON          `json:"-"`
+	RetentionSeconds int64 `json:"retention_seconds" api:"required"`
+	// Configures whether Workers bindings can produce records to the stream.
+	WorkerBinding StreamListResponseWorkerBinding `json:"worker_binding" api:"required"`
+	JSON          streamListResponseJSON          `json:"-"`
 }
 
 // streamListResponseJSON contains the JSON metadata for the struct
@@ -487,6 +492,7 @@ func (r streamListResponseHttpcorsJSON) RawJSON() string {
 	return r.raw
 }
 
+// Configures whether Workers bindings can produce records to the stream.
 type StreamListResponseWorkerBinding struct {
 	// Indicates whether Workers bindings can produce records to the stream.
 	Enabled bool                                `json:"enabled" api:"required"`
@@ -525,9 +531,10 @@ type StreamGetResponse struct {
 	Name string `json:"name" api:"required"`
 	// Shows the configured record retention period from 1 hour (3600 seconds) to 30
 	// days (2592000 seconds), inclusive.
-	RetentionSeconds int64                          `json:"retention_seconds" api:"required"`
-	WorkerBinding    StreamGetResponseWorkerBinding `json:"worker_binding" api:"required"`
-	JSON             streamGetResponseJSON          `json:"-"`
+	RetentionSeconds int64 `json:"retention_seconds" api:"required"`
+	// Configures whether Workers bindings can produce records to the stream.
+	WorkerBinding StreamGetResponseWorkerBinding `json:"worker_binding" api:"required"`
+	JSON          streamGetResponseJSON          `json:"-"`
 }
 
 // streamGetResponseJSON contains the JSON metadata for the struct
@@ -608,6 +615,7 @@ func (r streamGetResponseHttpcorsJSON) RawJSON() string {
 	return r.raw
 }
 
+// Configures whether Workers bindings can produce records to the stream.
 type StreamGetResponseWorkerBinding struct {
 	// Indicates whether Workers bindings can produce records to the stream.
 	Enabled bool                               `json:"enabled" api:"required"`
@@ -640,8 +648,9 @@ type StreamNewParams struct {
 	HTTP param.Field[StreamNewParamsHTTP] `json:"http"`
 	// Sets the record retention period from 1 hour (3600 seconds) to 30 days (2592000
 	// seconds), inclusive.
-	RetentionSeconds param.Field[int64]                        `json:"retention_seconds"`
-	WorkerBinding    param.Field[StreamNewParamsWorkerBinding] `json:"worker_binding"`
+	RetentionSeconds param.Field[int64] `json:"retention_seconds"`
+	// Configures whether Workers bindings can produce records to the stream.
+	WorkerBinding param.Field[StreamNewParamsWorkerBinding] `json:"worker_binding"`
 }
 
 func (r StreamNewParams) MarshalJSON() (data []byte, err error) {
@@ -675,6 +684,7 @@ func (r StreamNewParamsHTTPCORS) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
+// Configures whether Workers bindings can produce records to the stream.
 type StreamNewParamsWorkerBinding struct {
 	// Indicates whether Workers bindings can produce records to the stream.
 	Enabled param.Field[bool] `json:"enabled" api:"required"`
@@ -766,8 +776,9 @@ type StreamUpdateParams struct {
 	HTTP param.Field[StreamUpdateParamsHTTP] `json:"http"`
 	// Sets the record retention period from 1 hour (3600 seconds) to 30 days (2592000
 	// seconds), inclusive.
-	RetentionSeconds param.Field[int64]                           `json:"retention_seconds"`
-	WorkerBinding    param.Field[StreamUpdateParamsWorkerBinding] `json:"worker_binding"`
+	RetentionSeconds param.Field[int64] `json:"retention_seconds"`
+	// Configures whether Workers bindings can produce records to the stream.
+	WorkerBinding param.Field[StreamUpdateParamsWorkerBinding] `json:"worker_binding"`
 }
 
 func (r StreamUpdateParams) MarshalJSON() (data []byte, err error) {
@@ -801,6 +812,7 @@ func (r StreamUpdateParamsHTTPCORS) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
+// Configures whether Workers bindings can produce records to the stream.
 type StreamUpdateParamsWorkerBinding struct {
 	// Indicates whether Workers bindings can produce records to the stream.
 	Enabled param.Field[bool] `json:"enabled" api:"required"`

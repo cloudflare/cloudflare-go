@@ -38,7 +38,7 @@ func NewHostnameIPFSUniversalPathContentListService(opts ...option.RequestOption
 	return
 }
 
-// Update IPFS Universal Path Gateway Content List
+// Updates the IPFS Universal Path Gateway content list for a Web3 hostname.
 func (r *HostnameIPFSUniversalPathContentListService) Update(ctx context.Context, identifier string, params HostnameIPFSUniversalPathContentListUpdateParams, opts ...option.RequestOption) (res *ContentList, err error) {
 	var env HostnameIPFSUniversalPathContentListUpdateResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -59,7 +59,8 @@ func (r *HostnameIPFSUniversalPathContentListService) Update(ctx context.Context
 	return res, nil
 }
 
-// IPFS Universal Path Gateway Content List Details
+// Retrieves the IPFS Universal Path Gateway content list configuration for a Web3
+// hostname.
 func (r *HostnameIPFSUniversalPathContentListService) Get(ctx context.Context, identifier string, query HostnameIPFSUniversalPathContentListGetParams, opts ...option.RequestOption) (res *ContentList, err error) {
 	var env HostnameIPFSUniversalPathContentListGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)

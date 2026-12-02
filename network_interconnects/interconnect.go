@@ -118,6 +118,23 @@ func (r *InterconnectService) LOA(ctx context.Context, icon string, params Inter
 	return err
 }
 
+// Retrieves the default customer name that will be used in the LOA if no name is
+// provided to the `/accounts/{account_id}/cni/interconnects/{icon}/loa` endpoint.
+func (r *InterconnectService) LOADefaultName(ctx context.Context, icon string, query InterconnectLOADefaultNameParams, opts ...option.RequestOption) (res *InterconnectLOADefaultNameResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if query.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if icon == "" {
+		err = errors.New("missing required icon parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/cni/interconnects/%s/loa/default", query.AccountID, icon)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	return res, err
+}
+
 // Gets the current operational status of a network interconnect, including link
 // state and traffic metrics.
 func (r *InterconnectService) Status(ctx context.Context, icon string, query InterconnectStatusParams, opts ...option.RequestOption) (res *InterconnectStatusResponse, err error) {
@@ -753,6 +770,28 @@ func (r InterconnectGetResponseNscInterconnectGcpPartnerBodySpeed) IsKnown() boo
 	return false
 }
 
+type InterconnectLOADefaultNameResponse struct {
+	// The default customer name for the interconnect
+	Name string                                 `json:"name" api:"required"`
+	JSON interconnectLOADefaultNameResponseJSON `json:"-"`
+}
+
+// interconnectLOADefaultNameResponseJSON contains the JSON metadata for the struct
+// [InterconnectLOADefaultNameResponse]
+type interconnectLOADefaultNameResponseJSON struct {
+	Name        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *InterconnectLOADefaultNameResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r interconnectLOADefaultNameResponseJSON) RawJSON() string {
+	return r.raw
+}
+
 type InterconnectStatusResponse struct {
 	State InterconnectStatusResponseState `json:"state" api:"required"`
 	// Diagnostic information, if available
@@ -1158,6 +1197,11 @@ func (r InterconnectLOAParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type InterconnectLOADefaultNameParams struct {
+	// Customer account tag
+	AccountID param.Field[string] `path:"account_id" api:"required"`
 }
 
 type InterconnectStatusParams struct {

@@ -134,6 +134,7 @@ func TestRecordListWithOptionalParams(t *testing.T) {
 			Exact:      cloudflare.F("127.0.0.1"),
 			Startswith: cloudflare.F("127.0."),
 		}),
+		Cursor:                cloudflare.F("cursor"),
 		Direction:             cloudflare.F(shared.SortDirectionAsc),
 		IncludeShadowMetadata: cloudflare.F(true),
 		Match:                 cloudflare.F(dns.RecordListParamsMatchAny),
@@ -146,6 +147,7 @@ func TestRecordListWithOptionalParams(t *testing.T) {
 		Order:          cloudflare.F(dns.RecordListParamsOrderType),
 		Page:           cloudflare.F(1.000000),
 		PerPage:        cloudflare.F(5.000000),
+		PrevCursor:     cloudflare.F("x"),
 		Proxied:        cloudflare.F(true),
 		Search:         cloudflare.F("www.cloudflare.com"),
 		ShadowedByName: cloudflare.F("sub.example.com"),
@@ -325,7 +327,7 @@ func TestRecordEditWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestRecordExport(t *testing.T) {
+func TestRecordExportWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -341,6 +343,43 @@ func TestRecordExport(t *testing.T) {
 	)
 	_, err := client.DNS.Records.Export(context.TODO(), dns.RecordExportParams{
 		ZoneID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		Comment: cloudflare.F(dns.RecordExportParamsComment{
+			Absent:     cloudflare.F("absent"),
+			Contains:   cloudflare.F("ello, worl"),
+			Endswith:   cloudflare.F("o, world"),
+			Exact:      cloudflare.F("Hello, world"),
+			Present:    cloudflare.F("present"),
+			Startswith: cloudflare.F("Hello, w"),
+		}),
+		Content: cloudflare.F(dns.RecordExportParamsContent{
+			Contains:   cloudflare.F("7.0.0."),
+			Endswith:   cloudflare.F(".0.1"),
+			Exact:      cloudflare.F("127.0.0.1"),
+			Startswith: cloudflare.F("127.0."),
+		}),
+		IncludeGeneratedRecords: cloudflare.F(false),
+		IncludeShadowMetadata:   cloudflare.F(true),
+		Match:                   cloudflare.F(dns.RecordExportParamsMatchAny),
+		Name: cloudflare.F(dns.RecordExportParamsName{
+			Contains:   cloudflare.F("w.example."),
+			Endswith:   cloudflare.F(".example.com"),
+			Exact:      cloudflare.F("www.example.com"),
+			Startswith: cloudflare.F("www.example"),
+		}),
+		Proxied:        cloudflare.F(true),
+		Search:         cloudflare.F("www.cloudflare.com"),
+		ShadowedByName: cloudflare.F("sub.example.com"),
+		ShadowingName:  cloudflare.F("www.sub.example.com"),
+		Tag: cloudflare.F(dns.RecordExportParamsTag{
+			Absent:     cloudflare.F("important"),
+			Contains:   cloudflare.F("greeting:ello, worl"),
+			Endswith:   cloudflare.F("greeting:o, world"),
+			Exact:      cloudflare.F("greeting:Hello, world"),
+			Present:    cloudflare.F("important"),
+			Startswith: cloudflare.F("greeting:Hello, w"),
+		}),
+		TagMatch: cloudflare.F(dns.RecordExportParamsTagMatchAny),
+		Type:     cloudflare.F(dns.RecordExportParamsTypeA),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

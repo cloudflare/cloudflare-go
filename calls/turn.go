@@ -146,12 +146,12 @@ func (r *TURNService) Get(ctx context.Context, keyID string, query TURNGetParams
 type TURNNewResponse struct {
 	// The date and time the item was created.
 	Created time.Time `json:"created" api:"required" format:"date-time"`
-	// Bearer token
-	Key string `json:"key" api:"required"`
 	// The date and time the item was last modified.
 	Modified time.Time `json:"modified" api:"required" format:"date-time"`
 	// A short description of a TURN key, not shown to end users.
 	Name string `json:"name" api:"required"`
+	// Bearer token
+	Secret string `json:"secret" api:"required"`
 	// A Cloudflare-generated unique identifier for a item.
 	UID  string              `json:"uid" api:"required"`
 	JSON turnNewResponseJSON `json:"-"`
@@ -160,9 +160,9 @@ type TURNNewResponse struct {
 // turnNewResponseJSON contains the JSON metadata for the struct [TURNNewResponse]
 type turnNewResponseJSON struct {
 	Created     apijson.Field
-	Key         apijson.Field
 	Modified    apijson.Field
 	Name        apijson.Field
+	Secret      apijson.Field
 	UID         apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field

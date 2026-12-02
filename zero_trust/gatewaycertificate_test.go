@@ -30,6 +30,7 @@ func TestGatewayCertificateNewWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.ZeroTrust.Gateway.Certificates.New(context.TODO(), zero_trust.GatewayCertificateNewParams{
 		AccountID:          cloudflare.F("699d98642c564d2e855e9661899b7252"),
+		Region:             cloudflare.F("wnam"),
 		ValidityPeriodDays: cloudflare.F(int64(1826)),
 	})
 	if err != nil {

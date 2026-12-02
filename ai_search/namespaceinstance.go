@@ -324,10 +324,13 @@ type NamespaceInstanceNewResponse struct {
 	RewriteModel string `json:"rewrite_model" api:"nullable"`
 	RewriteQuery bool   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold float64                                  `json:"score_threshold"`
-	Source         string                                   `json:"source" api:"nullable"`
-	SourceParams   NamespaceInstanceNewResponseSourceParams `json:"source_params" api:"nullable"`
-	Status         string                                   `json:"status"`
+	ScoreThreshold float64 `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       string                                   `json:"source" api:"nullable"`
+	SourceParams NamespaceInstanceNewResponseSourceParams `json:"source_params" api:"nullable"`
+	Status       string                                   `json:"status"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -335,7 +338,8 @@ type NamespaceInstanceNewResponse struct {
 	TokenID      string                                   `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type NamespaceInstanceNewResponseType `json:"type" api:"nullable"`
 	JSON namespaceInstanceNewResponseJSON `json:"-"`
 }
@@ -520,10 +524,20 @@ func (r namespaceInstanceNewResponseIndexMethodJSON) RawJSON() string {
 }
 
 type NamespaceInstanceNewResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary bool `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer NamespaceInstanceNewResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -534,6 +548,7 @@ type NamespaceInstanceNewResponseIndexingOptions struct {
 // namespaceInstanceNewResponseIndexingOptionsJSON contains the JSON metadata for
 // the struct [NamespaceInstanceNewResponseIndexingOptions]
 type namespaceInstanceNewResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -551,7 +566,9 @@ func (r namespaceInstanceNewResponseIndexingOptionsJSON) RawJSON() string {
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type NamespaceInstanceNewResponseIndexingOptionsKeywordTokenizer string
 
 const (
@@ -892,6 +909,11 @@ func (r NamespaceInstanceNewResponseRetrievalOptionsKeywordMatchMode) IsKnown() 
 }
 
 type NamespaceInstanceNewResponseSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 NamespaceInstanceNewResponseSourceParamsD1 `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -911,6 +933,7 @@ type NamespaceInstanceNewResponseSourceParams struct {
 // namespaceInstanceNewResponseSourceParamsJSON contains the JSON metadata for the
 // struct [NamespaceInstanceNewResponseSourceParams]
 type namespaceInstanceNewResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -926,6 +949,65 @@ func (r *NamespaceInstanceNewResponseSourceParams) UnmarshalJSON(data []byte) (e
 
 func (r namespaceInstanceNewResponseSourceParamsJSON) RawJSON() string {
 	return r.raw
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type NamespaceInstanceNewResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template NamespaceInstanceNewResponseSourceParamsD1Template `json:"template"`
+	JSON     namespaceInstanceNewResponseSourceParamsD1JSON     `json:"-"`
+}
+
+// namespaceInstanceNewResponseSourceParamsD1JSON contains the JSON metadata for
+// the struct [NamespaceInstanceNewResponseSourceParamsD1]
+type namespaceInstanceNewResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *NamespaceInstanceNewResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r namespaceInstanceNewResponseSourceParamsD1JSON) RawJSON() string {
+	return r.raw
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type NamespaceInstanceNewResponseSourceParamsD1Template string
+
+const (
+	NamespaceInstanceNewResponseSourceParamsD1TemplateLabelled    NamespaceInstanceNewResponseSourceParamsD1Template = "labelled"
+	NamespaceInstanceNewResponseSourceParamsD1TemplateContentOnly NamespaceInstanceNewResponseSourceParamsD1Template = "content_only"
+	NamespaceInstanceNewResponseSourceParamsD1TemplateKeyValue    NamespaceInstanceNewResponseSourceParamsD1Template = "key_value"
+	NamespaceInstanceNewResponseSourceParamsD1TemplateJson        NamespaceInstanceNewResponseSourceParamsD1Template = "json"
+)
+
+func (r NamespaceInstanceNewResponseSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceNewResponseSourceParamsD1TemplateLabelled, NamespaceInstanceNewResponseSourceParamsD1TemplateContentOnly, NamespaceInstanceNewResponseSourceParamsD1TemplateKeyValue, NamespaceInstanceNewResponseSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceNewResponseSourceParamsWebCrawler struct {
@@ -1019,6 +1101,11 @@ func (r NamespaceInstanceNewResponseSourceParamsWebCrawlerDiscoverOptionsSource)
 }
 
 type NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -1041,13 +1128,14 @@ type NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptions struct {
 // JSON metadata for the struct
 // [NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptions]
 type namespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -1056,6 +1144,27 @@ func (r *NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptions) Unmarsh
 
 func (r namespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceNewResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -1131,17 +1240,19 @@ func (r NamespaceInstanceNewResponseSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type NamespaceInstanceNewResponseType string
 
 const (
 	NamespaceInstanceNewResponseTypeR2         NamespaceInstanceNewResponseType = "r2"
 	NamespaceInstanceNewResponseTypeWebCrawler NamespaceInstanceNewResponseType = "web-crawler"
+	NamespaceInstanceNewResponseTypeD1         NamespaceInstanceNewResponseType = "d1"
 )
 
 func (r NamespaceInstanceNewResponseType) IsKnown() bool {
 	switch r {
-	case NamespaceInstanceNewResponseTypeR2, NamespaceInstanceNewResponseTypeWebCrawler:
+	case NamespaceInstanceNewResponseTypeR2, NamespaceInstanceNewResponseTypeWebCrawler, NamespaceInstanceNewResponseTypeD1:
 		return true
 	}
 	return false
@@ -1195,10 +1306,13 @@ type NamespaceInstanceUpdateResponse struct {
 	RewriteModel string `json:"rewrite_model" api:"nullable"`
 	RewriteQuery bool   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold float64                                     `json:"score_threshold"`
-	Source         string                                      `json:"source" api:"nullable"`
-	SourceParams   NamespaceInstanceUpdateResponseSourceParams `json:"source_params" api:"nullable"`
-	Status         string                                      `json:"status"`
+	ScoreThreshold float64 `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       string                                      `json:"source" api:"nullable"`
+	SourceParams NamespaceInstanceUpdateResponseSourceParams `json:"source_params" api:"nullable"`
+	Status       string                                      `json:"status"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -1206,7 +1320,8 @@ type NamespaceInstanceUpdateResponse struct {
 	TokenID      string                                      `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type NamespaceInstanceUpdateResponseType `json:"type" api:"nullable"`
 	JSON namespaceInstanceUpdateResponseJSON `json:"-"`
 }
@@ -1391,10 +1506,20 @@ func (r namespaceInstanceUpdateResponseIndexMethodJSON) RawJSON() string {
 }
 
 type NamespaceInstanceUpdateResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary bool `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer NamespaceInstanceUpdateResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -1405,6 +1530,7 @@ type NamespaceInstanceUpdateResponseIndexingOptions struct {
 // namespaceInstanceUpdateResponseIndexingOptionsJSON contains the JSON metadata
 // for the struct [NamespaceInstanceUpdateResponseIndexingOptions]
 type namespaceInstanceUpdateResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -1422,7 +1548,9 @@ func (r namespaceInstanceUpdateResponseIndexingOptionsJSON) RawJSON() string {
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type NamespaceInstanceUpdateResponseIndexingOptionsKeywordTokenizer string
 
 const (
@@ -1763,6 +1891,11 @@ func (r NamespaceInstanceUpdateResponseRetrievalOptionsKeywordMatchMode) IsKnown
 }
 
 type NamespaceInstanceUpdateResponseSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 NamespaceInstanceUpdateResponseSourceParamsD1 `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -1782,6 +1915,7 @@ type NamespaceInstanceUpdateResponseSourceParams struct {
 // namespaceInstanceUpdateResponseSourceParamsJSON contains the JSON metadata for
 // the struct [NamespaceInstanceUpdateResponseSourceParams]
 type namespaceInstanceUpdateResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -1797,6 +1931,65 @@ func (r *NamespaceInstanceUpdateResponseSourceParams) UnmarshalJSON(data []byte)
 
 func (r namespaceInstanceUpdateResponseSourceParamsJSON) RawJSON() string {
 	return r.raw
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type NamespaceInstanceUpdateResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template NamespaceInstanceUpdateResponseSourceParamsD1Template `json:"template"`
+	JSON     namespaceInstanceUpdateResponseSourceParamsD1JSON     `json:"-"`
+}
+
+// namespaceInstanceUpdateResponseSourceParamsD1JSON contains the JSON metadata for
+// the struct [NamespaceInstanceUpdateResponseSourceParamsD1]
+type namespaceInstanceUpdateResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *NamespaceInstanceUpdateResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r namespaceInstanceUpdateResponseSourceParamsD1JSON) RawJSON() string {
+	return r.raw
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type NamespaceInstanceUpdateResponseSourceParamsD1Template string
+
+const (
+	NamespaceInstanceUpdateResponseSourceParamsD1TemplateLabelled    NamespaceInstanceUpdateResponseSourceParamsD1Template = "labelled"
+	NamespaceInstanceUpdateResponseSourceParamsD1TemplateContentOnly NamespaceInstanceUpdateResponseSourceParamsD1Template = "content_only"
+	NamespaceInstanceUpdateResponseSourceParamsD1TemplateKeyValue    NamespaceInstanceUpdateResponseSourceParamsD1Template = "key_value"
+	NamespaceInstanceUpdateResponseSourceParamsD1TemplateJson        NamespaceInstanceUpdateResponseSourceParamsD1Template = "json"
+)
+
+func (r NamespaceInstanceUpdateResponseSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceUpdateResponseSourceParamsD1TemplateLabelled, NamespaceInstanceUpdateResponseSourceParamsD1TemplateContentOnly, NamespaceInstanceUpdateResponseSourceParamsD1TemplateKeyValue, NamespaceInstanceUpdateResponseSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceUpdateResponseSourceParamsWebCrawler struct {
@@ -1890,6 +2083,11 @@ func (r NamespaceInstanceUpdateResponseSourceParamsWebCrawlerDiscoverOptionsSour
 }
 
 type NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -1912,13 +2110,14 @@ type NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptions struct {
 // the JSON metadata for the struct
 // [NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptions]
 type namespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -1927,6 +2126,27 @@ func (r *NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptions) Unma
 
 func (r namespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceUpdateResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -2002,69 +2222,82 @@ func (r NamespaceInstanceUpdateResponseSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type NamespaceInstanceUpdateResponseType string
 
 const (
 	NamespaceInstanceUpdateResponseTypeR2         NamespaceInstanceUpdateResponseType = "r2"
 	NamespaceInstanceUpdateResponseTypeWebCrawler NamespaceInstanceUpdateResponseType = "web-crawler"
+	NamespaceInstanceUpdateResponseTypeD1         NamespaceInstanceUpdateResponseType = "d1"
 )
 
 func (r NamespaceInstanceUpdateResponseType) IsKnown() bool {
 	switch r {
-	case NamespaceInstanceUpdateResponseTypeR2, NamespaceInstanceUpdateResponseTypeWebCrawler:
+	case NamespaceInstanceUpdateResponseTypeR2, NamespaceInstanceUpdateResponseTypeWebCrawler, NamespaceInstanceUpdateResponseTypeD1:
 		return true
 	}
 	return false
 }
 
 type NamespaceInstanceListResponse struct {
-	ID                             string                                            `json:"id" api:"required"`
-	AIGatewayID                    string                                            `json:"ai_gateway_id" api:"required,nullable"`
-	AISearchModel                  string                                            `json:"ai_search_model" api:"required,nullable"`
-	Cache                          bool                                              `json:"cache" api:"required"`
-	CacheThreshold                 NamespaceInstanceListResponseCacheThreshold       `json:"cache_threshold" api:"required,nullable"`
-	CacheTTL                       NamespaceInstanceListResponseCacheTTL             `json:"cache_ttl" api:"required"`
-	Chunk                          bool                                              `json:"chunk" api:"required"`
-	ChunkOverlap                   float64                                           `json:"chunk_overlap" api:"required,nullable"`
-	ChunkSize                      float64                                           `json:"chunk_size" api:"required,nullable"`
-	CreatedAt                      time.Time                                         `json:"created_at" api:"required" format:"date-time"`
-	CreatedBy                      string                                            `json:"created_by" api:"required,nullable"`
-	CustomMetadata                 []NamespaceInstanceListResponseCustomMetadata     `json:"custom_metadata" api:"required,nullable"`
-	EmbeddingModel                 string                                            `json:"embedding_model" api:"required,nullable"`
-	Enable                         bool                                              `json:"enable" api:"required"`
-	EngineVersion                  float64                                           `json:"engine_version" api:"required"`
-	FusionMethod                   NamespaceInstanceListResponseFusionMethod         `json:"fusion_method" api:"required"`
-	HybridSearchEnabled            bool                                              `json:"hybrid_search_enabled" api:"required"`
-	IndexMethod                    NamespaceInstanceListResponseIndexMethod          `json:"index_method" api:"required"`
-	IndexingOptions                NamespaceInstanceListResponseIndexingOptions      `json:"indexing_options" api:"required,nullable"`
-	LastActivity                   time.Time                                         `json:"last_activity" api:"required,nullable" format:"date-time"`
-	MaxNumResults                  float64                                           `json:"max_num_results" api:"required,nullable"`
-	Metadata                       NamespaceInstanceListResponseMetadata             `json:"metadata" api:"required,nullable"`
-	ModifiedAt                     time.Time                                         `json:"modified_at" api:"required" format:"date-time"`
-	ModifiedBy                     string                                            `json:"modified_by" api:"required,nullable"`
-	Namespace                      string                                            `json:"namespace" api:"required"`
-	Paused                         bool                                              `json:"paused" api:"required"`
-	PublicEndpointID               string                                            `json:"public_endpoint_id" api:"required,nullable"`
-	PublicEndpointParams           NamespaceInstanceListResponsePublicEndpointParams `json:"public_endpoint_params" api:"required,nullable"`
-	Reranking                      bool                                              `json:"reranking" api:"required"`
-	RerankingModel                 string                                            `json:"reranking_model" api:"required,nullable"`
-	RetrievalOptions               NamespaceInstanceListResponseRetrievalOptions     `json:"retrieval_options" api:"required,nullable"`
-	RewriteModel                   string                                            `json:"rewrite_model" api:"required,nullable"`
-	RewriteQuery                   bool                                              `json:"rewrite_query" api:"required"`
-	ScoreThreshold                 float64                                           `json:"score_threshold" api:"required,nullable"`
-	Source                         string                                            `json:"source" api:"required,nullable"`
-	SourceParams                   NamespaceInstanceListResponseSourceParams         `json:"source_params" api:"required,nullable"`
-	Status                         string                                            `json:"status" api:"required"`
-	Summarization                  bool                                              `json:"summarization" api:"required"`
-	SummarizationModel             string                                            `json:"summarization_model" api:"required,nullable"`
-	SyncInterval                   NamespaceInstanceListResponseSyncInterval         `json:"sync_interval" api:"required"`
-	SystemPromptAISearch           string                                            `json:"system_prompt_ai_search" api:"required,nullable"`
-	SystemPromptIndexSummarization string                                            `json:"system_prompt_index_summarization" api:"required,nullable"`
-	SystemPromptRewriteQuery       string                                            `json:"system_prompt_rewrite_query" api:"required,nullable"`
-	TokenID                        string                                            `json:"token_id" api:"required,nullable"`
-	Type                           NamespaceInstanceListResponseType                 `json:"type" api:"required,nullable"`
-	JSON                           namespaceInstanceListResponseJSON                 `json:"-"`
+	ID                   string                                            `json:"id" api:"required"`
+	AIGatewayID          string                                            `json:"ai_gateway_id" api:"required,nullable"`
+	AISearchModel        string                                            `json:"ai_search_model" api:"required,nullable"`
+	Cache                bool                                              `json:"cache" api:"required"`
+	CacheThreshold       NamespaceInstanceListResponseCacheThreshold       `json:"cache_threshold" api:"required,nullable"`
+	CacheTTL             NamespaceInstanceListResponseCacheTTL             `json:"cache_ttl" api:"required"`
+	Chunk                bool                                              `json:"chunk" api:"required"`
+	ChunkOverlap         float64                                           `json:"chunk_overlap" api:"required,nullable"`
+	ChunkSize            float64                                           `json:"chunk_size" api:"required,nullable"`
+	CreatedAt            time.Time                                         `json:"created_at" api:"required" format:"date-time"`
+	CreatedBy            string                                            `json:"created_by" api:"required,nullable"`
+	CustomMetadata       []NamespaceInstanceListResponseCustomMetadata     `json:"custom_metadata" api:"required,nullable"`
+	EmbeddingModel       string                                            `json:"embedding_model" api:"required,nullable"`
+	Enable               bool                                              `json:"enable" api:"required"`
+	EngineVersion        float64                                           `json:"engine_version" api:"required"`
+	FusionMethod         NamespaceInstanceListResponseFusionMethod         `json:"fusion_method" api:"required"`
+	HybridSearchEnabled  bool                                              `json:"hybrid_search_enabled" api:"required"`
+	IndexMethod          NamespaceInstanceListResponseIndexMethod          `json:"index_method" api:"required"`
+	IndexingOptions      NamespaceInstanceListResponseIndexingOptions      `json:"indexing_options" api:"required,nullable"`
+	LastActivity         time.Time                                         `json:"last_activity" api:"required,nullable" format:"date-time"`
+	MaxNumResults        float64                                           `json:"max_num_results" api:"required,nullable"`
+	Metadata             NamespaceInstanceListResponseMetadata             `json:"metadata" api:"required,nullable"`
+	ModifiedAt           time.Time                                         `json:"modified_at" api:"required" format:"date-time"`
+	ModifiedBy           string                                            `json:"modified_by" api:"required,nullable"`
+	Namespace            string                                            `json:"namespace" api:"required"`
+	Paused               bool                                              `json:"paused" api:"required"`
+	PublicEndpointID     string                                            `json:"public_endpoint_id" api:"required,nullable"`
+	PublicEndpointParams NamespaceInstanceListResponsePublicEndpointParams `json:"public_endpoint_params" api:"required,nullable"`
+	Reranking            bool                                              `json:"reranking" api:"required"`
+	RerankingModel       string                                            `json:"reranking_model" api:"required,nullable"`
+	RetrievalOptions     NamespaceInstanceListResponseRetrievalOptions     `json:"retrieval_options" api:"required,nullable"`
+	RewriteModel         string                                            `json:"rewrite_model" api:"required,nullable"`
+	RewriteQuery         bool                                              `json:"rewrite_query" api:"required"`
+	ScoreThreshold       float64                                           `json:"score_threshold" api:"required,nullable"`
+	Source               string                                            `json:"source" api:"required,nullable"`
+	SourceParams         NamespaceInstanceListResponseSourceParams         `json:"source_params" api:"required,nullable"`
+	Status               string                                            `json:"status" api:"required"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes
+	// existing files on the next sync. Use indexing_options.file_summary instead.
+	//
+	// Deprecated: deprecated
+	Summarization bool `json:"summarization" api:"required"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes
+	// existing files on the next sync. Use indexing_options.file_summary instead.
+	//
+	// Deprecated: deprecated
+	SummarizationModel   string                                    `json:"summarization_model" api:"required,nullable"`
+	SyncInterval         NamespaceInstanceListResponseSyncInterval `json:"sync_interval" api:"required"`
+	SystemPromptAISearch string                                    `json:"system_prompt_ai_search" api:"required,nullable"`
+	// Deprecated and has no effect. Use indexing_options.file_summary instead.
+	//
+	// Deprecated: deprecated
+	SystemPromptIndexSummarization string                            `json:"system_prompt_index_summarization" api:"required,nullable"`
+	SystemPromptRewriteQuery       string                            `json:"system_prompt_rewrite_query" api:"required,nullable"`
+	TokenID                        string                            `json:"token_id" api:"required,nullable"`
+	Type                           NamespaceInstanceListResponseType `json:"type" api:"required,nullable"`
+	JSON                           namespaceInstanceListResponseJSON `json:"-"`
 }
 
 // namespaceInstanceListResponseJSON contains the JSON metadata for the struct
@@ -2247,6 +2480,14 @@ func (r namespaceInstanceListResponseIndexMethodJSON) RawJSON() string {
 }
 
 type NamespaceInstanceListResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary      bool                                                         `json:"file_summary"`
 	KeywordTokenizer NamespaceInstanceListResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	UseOCR           bool                                                         `json:"use_ocr"`
 	ExtraFields      map[string]interface{}                                       `json:"-" api:"extrafields"`
@@ -2256,6 +2497,7 @@ type NamespaceInstanceListResponseIndexingOptions struct {
 // namespaceInstanceListResponseIndexingOptionsJSON contains the JSON metadata for
 // the struct [NamespaceInstanceListResponseIndexingOptions]
 type namespaceInstanceListResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -2599,6 +2841,8 @@ func (r NamespaceInstanceListResponseRetrievalOptionsKeywordMatchMode) IsKnown()
 }
 
 type NamespaceInstanceListResponseSourceParams struct {
+	// D1 source configuration of a d1 instance.
+	D1             NamespaceInstanceListResponseSourceParamsD1         `json:"d1"`
 	ExcludeItems   []string                                            `json:"exclude_items"`
 	IncludeItems   []string                                            `json:"include_items"`
 	Prefix         string                                              `json:"prefix"`
@@ -2611,6 +2855,7 @@ type NamespaceInstanceListResponseSourceParams struct {
 // namespaceInstanceListResponseSourceParamsJSON contains the JSON metadata for the
 // struct [NamespaceInstanceListResponseSourceParams]
 type namespaceInstanceListResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -2625,6 +2870,42 @@ func (r *NamespaceInstanceListResponseSourceParams) UnmarshalJSON(data []byte) (
 }
 
 func (r namespaceInstanceListResponseSourceParamsJSON) RawJSON() string {
+	return r.raw
+}
+
+// D1 source configuration of a d1 instance.
+type NamespaceInstanceListResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template    string                                          `json:"template"`
+	ExtraFields map[string]interface{}                          `json:"-" api:"extrafields"`
+	JSON        namespaceInstanceListResponseSourceParamsD1JSON `json:"-"`
+}
+
+// namespaceInstanceListResponseSourceParamsD1JSON contains the JSON metadata for
+// the struct [NamespaceInstanceListResponseSourceParamsD1]
+type namespaceInstanceListResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *NamespaceInstanceListResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r namespaceInstanceListResponseSourceParamsD1JSON) RawJSON() string {
 	return r.raw
 }
 
@@ -2707,26 +2988,28 @@ func (r NamespaceInstanceListResponseSourceParamsWebCrawlerDiscoverOptionsSource
 }
 
 type NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptions struct {
-	ContentSelector     []NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsContentSelector `json:"content_selector"`
-	IncludeHeaders      map[string]string                                                                `json:"include_headers"`
-	IncludeImages       bool                                                                             `json:"include_images"`
-	SpecificSitemaps    []string                                                                         `json:"specific_sitemaps" format:"uri"`
-	UseBrowserRendering bool                                                                             `json:"use_browser_rendering"`
-	ExtraFields         map[string]interface{}                                                           `json:"-" api:"extrafields"`
-	JSON                namespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsJSON              `json:"-"`
+	BrowserRenderingWaitUntil NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
+	ContentSelector           []NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsContentSelector         `json:"content_selector"`
+	IncludeHeaders            map[string]string                                                                        `json:"include_headers"`
+	IncludeImages             bool                                                                                     `json:"include_images"`
+	SpecificSitemaps          []string                                                                                 `json:"specific_sitemaps" format:"uri"`
+	UseBrowserRendering       bool                                                                                     `json:"use_browser_rendering"`
+	ExtraFields               map[string]interface{}                                                                   `json:"-" api:"extrafields"`
+	JSON                      namespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsJSON                      `json:"-"`
 }
 
 // namespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsJSON contains the
 // JSON metadata for the struct
 // [NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptions]
 type namespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -2735,6 +3018,23 @@ func (r *NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptions) Unmars
 
 func (r namespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+type NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceListResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -2803,11 +3103,12 @@ type NamespaceInstanceListResponseType string
 const (
 	NamespaceInstanceListResponseTypeR2         NamespaceInstanceListResponseType = "r2"
 	NamespaceInstanceListResponseTypeWebCrawler NamespaceInstanceListResponseType = "web-crawler"
+	NamespaceInstanceListResponseTypeD1         NamespaceInstanceListResponseType = "d1"
 )
 
 func (r NamespaceInstanceListResponseType) IsKnown() bool {
 	switch r {
-	case NamespaceInstanceListResponseTypeR2, NamespaceInstanceListResponseTypeWebCrawler:
+	case NamespaceInstanceListResponseTypeR2, NamespaceInstanceListResponseTypeWebCrawler, NamespaceInstanceListResponseTypeD1:
 		return true
 	}
 	return false
@@ -2861,10 +3162,13 @@ type NamespaceInstanceDeleteResponse struct {
 	RewriteModel string `json:"rewrite_model" api:"nullable"`
 	RewriteQuery bool   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold float64                                     `json:"score_threshold"`
-	Source         string                                      `json:"source" api:"nullable"`
-	SourceParams   NamespaceInstanceDeleteResponseSourceParams `json:"source_params" api:"nullable"`
-	Status         string                                      `json:"status"`
+	ScoreThreshold float64 `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       string                                      `json:"source" api:"nullable"`
+	SourceParams NamespaceInstanceDeleteResponseSourceParams `json:"source_params" api:"nullable"`
+	Status       string                                      `json:"status"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -2872,7 +3176,8 @@ type NamespaceInstanceDeleteResponse struct {
 	TokenID      string                                      `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type NamespaceInstanceDeleteResponseType `json:"type" api:"nullable"`
 	JSON namespaceInstanceDeleteResponseJSON `json:"-"`
 }
@@ -3057,10 +3362,20 @@ func (r namespaceInstanceDeleteResponseIndexMethodJSON) RawJSON() string {
 }
 
 type NamespaceInstanceDeleteResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary bool `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer NamespaceInstanceDeleteResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -3071,6 +3386,7 @@ type NamespaceInstanceDeleteResponseIndexingOptions struct {
 // namespaceInstanceDeleteResponseIndexingOptionsJSON contains the JSON metadata
 // for the struct [NamespaceInstanceDeleteResponseIndexingOptions]
 type namespaceInstanceDeleteResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -3088,7 +3404,9 @@ func (r namespaceInstanceDeleteResponseIndexingOptionsJSON) RawJSON() string {
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type NamespaceInstanceDeleteResponseIndexingOptionsKeywordTokenizer string
 
 const (
@@ -3429,6 +3747,11 @@ func (r NamespaceInstanceDeleteResponseRetrievalOptionsKeywordMatchMode) IsKnown
 }
 
 type NamespaceInstanceDeleteResponseSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 NamespaceInstanceDeleteResponseSourceParamsD1 `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -3448,6 +3771,7 @@ type NamespaceInstanceDeleteResponseSourceParams struct {
 // namespaceInstanceDeleteResponseSourceParamsJSON contains the JSON metadata for
 // the struct [NamespaceInstanceDeleteResponseSourceParams]
 type namespaceInstanceDeleteResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -3463,6 +3787,65 @@ func (r *NamespaceInstanceDeleteResponseSourceParams) UnmarshalJSON(data []byte)
 
 func (r namespaceInstanceDeleteResponseSourceParamsJSON) RawJSON() string {
 	return r.raw
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type NamespaceInstanceDeleteResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template NamespaceInstanceDeleteResponseSourceParamsD1Template `json:"template"`
+	JSON     namespaceInstanceDeleteResponseSourceParamsD1JSON     `json:"-"`
+}
+
+// namespaceInstanceDeleteResponseSourceParamsD1JSON contains the JSON metadata for
+// the struct [NamespaceInstanceDeleteResponseSourceParamsD1]
+type namespaceInstanceDeleteResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *NamespaceInstanceDeleteResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r namespaceInstanceDeleteResponseSourceParamsD1JSON) RawJSON() string {
+	return r.raw
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type NamespaceInstanceDeleteResponseSourceParamsD1Template string
+
+const (
+	NamespaceInstanceDeleteResponseSourceParamsD1TemplateLabelled    NamespaceInstanceDeleteResponseSourceParamsD1Template = "labelled"
+	NamespaceInstanceDeleteResponseSourceParamsD1TemplateContentOnly NamespaceInstanceDeleteResponseSourceParamsD1Template = "content_only"
+	NamespaceInstanceDeleteResponseSourceParamsD1TemplateKeyValue    NamespaceInstanceDeleteResponseSourceParamsD1Template = "key_value"
+	NamespaceInstanceDeleteResponseSourceParamsD1TemplateJson        NamespaceInstanceDeleteResponseSourceParamsD1Template = "json"
+)
+
+func (r NamespaceInstanceDeleteResponseSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceDeleteResponseSourceParamsD1TemplateLabelled, NamespaceInstanceDeleteResponseSourceParamsD1TemplateContentOnly, NamespaceInstanceDeleteResponseSourceParamsD1TemplateKeyValue, NamespaceInstanceDeleteResponseSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceDeleteResponseSourceParamsWebCrawler struct {
@@ -3556,6 +3939,11 @@ func (r NamespaceInstanceDeleteResponseSourceParamsWebCrawlerDiscoverOptionsSour
 }
 
 type NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -3578,13 +3966,14 @@ type NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptions struct {
 // the JSON metadata for the struct
 // [NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptions]
 type namespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -3593,6 +3982,27 @@ func (r *NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptions) Unma
 
 func (r namespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceDeleteResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -3668,17 +4078,19 @@ func (r NamespaceInstanceDeleteResponseSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type NamespaceInstanceDeleteResponseType string
 
 const (
 	NamespaceInstanceDeleteResponseTypeR2         NamespaceInstanceDeleteResponseType = "r2"
 	NamespaceInstanceDeleteResponseTypeWebCrawler NamespaceInstanceDeleteResponseType = "web-crawler"
+	NamespaceInstanceDeleteResponseTypeD1         NamespaceInstanceDeleteResponseType = "d1"
 )
 
 func (r NamespaceInstanceDeleteResponseType) IsKnown() bool {
 	switch r {
-	case NamespaceInstanceDeleteResponseTypeR2, NamespaceInstanceDeleteResponseTypeWebCrawler:
+	case NamespaceInstanceDeleteResponseTypeR2, NamespaceInstanceDeleteResponseTypeWebCrawler, NamespaceInstanceDeleteResponseTypeD1:
 		return true
 	}
 	return false
@@ -4130,10 +4542,13 @@ type NamespaceInstanceReadResponse struct {
 	RewriteModel string `json:"rewrite_model" api:"nullable"`
 	RewriteQuery bool   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold float64                                   `json:"score_threshold"`
-	Source         string                                    `json:"source" api:"nullable"`
-	SourceParams   NamespaceInstanceReadResponseSourceParams `json:"source_params" api:"nullable"`
-	Status         string                                    `json:"status"`
+	ScoreThreshold float64 `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       string                                    `json:"source" api:"nullable"`
+	SourceParams NamespaceInstanceReadResponseSourceParams `json:"source_params" api:"nullable"`
+	Status       string                                    `json:"status"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -4141,7 +4556,8 @@ type NamespaceInstanceReadResponse struct {
 	TokenID      string                                    `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type NamespaceInstanceReadResponseType `json:"type" api:"nullable"`
 	JSON namespaceInstanceReadResponseJSON `json:"-"`
 }
@@ -4326,10 +4742,20 @@ func (r namespaceInstanceReadResponseIndexMethodJSON) RawJSON() string {
 }
 
 type NamespaceInstanceReadResponseIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary bool `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer NamespaceInstanceReadResponseIndexingOptionsKeywordTokenizer `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -4340,6 +4766,7 @@ type NamespaceInstanceReadResponseIndexingOptions struct {
 // namespaceInstanceReadResponseIndexingOptionsJSON contains the JSON metadata for
 // the struct [NamespaceInstanceReadResponseIndexingOptions]
 type namespaceInstanceReadResponseIndexingOptionsJSON struct {
+	FileSummary      apijson.Field
 	KeywordTokenizer apijson.Field
 	UseOCR           apijson.Field
 	raw              string
@@ -4357,7 +4784,9 @@ func (r namespaceInstanceReadResponseIndexingOptionsJSON) RawJSON() string {
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type NamespaceInstanceReadResponseIndexingOptionsKeywordTokenizer string
 
 const (
@@ -4698,6 +5127,11 @@ func (r NamespaceInstanceReadResponseRetrievalOptionsKeywordMatchMode) IsKnown()
 }
 
 type NamespaceInstanceReadResponseSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 NamespaceInstanceReadResponseSourceParamsD1 `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -4717,6 +5151,7 @@ type NamespaceInstanceReadResponseSourceParams struct {
 // namespaceInstanceReadResponseSourceParamsJSON contains the JSON metadata for the
 // struct [NamespaceInstanceReadResponseSourceParams]
 type namespaceInstanceReadResponseSourceParamsJSON struct {
+	D1             apijson.Field
 	ExcludeItems   apijson.Field
 	IncludeItems   apijson.Field
 	Prefix         apijson.Field
@@ -4732,6 +5167,65 @@ func (r *NamespaceInstanceReadResponseSourceParams) UnmarshalJSON(data []byte) (
 
 func (r namespaceInstanceReadResponseSourceParamsJSON) RawJSON() string {
 	return r.raw
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type NamespaceInstanceReadResponseSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query string `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template NamespaceInstanceReadResponseSourceParamsD1Template `json:"template"`
+	JSON     namespaceInstanceReadResponseSourceParamsD1JSON     `json:"-"`
+}
+
+// namespaceInstanceReadResponseSourceParamsD1JSON contains the JSON metadata for
+// the struct [NamespaceInstanceReadResponseSourceParamsD1]
+type namespaceInstanceReadResponseSourceParamsD1JSON struct {
+	Query       apijson.Field
+	Template    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *NamespaceInstanceReadResponseSourceParamsD1) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r namespaceInstanceReadResponseSourceParamsD1JSON) RawJSON() string {
+	return r.raw
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type NamespaceInstanceReadResponseSourceParamsD1Template string
+
+const (
+	NamespaceInstanceReadResponseSourceParamsD1TemplateLabelled    NamespaceInstanceReadResponseSourceParamsD1Template = "labelled"
+	NamespaceInstanceReadResponseSourceParamsD1TemplateContentOnly NamespaceInstanceReadResponseSourceParamsD1Template = "content_only"
+	NamespaceInstanceReadResponseSourceParamsD1TemplateKeyValue    NamespaceInstanceReadResponseSourceParamsD1Template = "key_value"
+	NamespaceInstanceReadResponseSourceParamsD1TemplateJson        NamespaceInstanceReadResponseSourceParamsD1Template = "json"
+)
+
+func (r NamespaceInstanceReadResponseSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceReadResponseSourceParamsD1TemplateLabelled, NamespaceInstanceReadResponseSourceParamsD1TemplateContentOnly, NamespaceInstanceReadResponseSourceParamsD1TemplateKeyValue, NamespaceInstanceReadResponseSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceReadResponseSourceParamsWebCrawler struct {
@@ -4825,6 +5319,11 @@ func (r NamespaceInstanceReadResponseSourceParamsWebCrawlerDiscoverOptionsSource
 }
 
 type NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -4847,13 +5346,14 @@ type NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptions struct {
 // JSON metadata for the struct
 // [NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptions]
 type namespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsJSON struct {
-	ContentSelector     apijson.Field
-	IncludeHeaders      apijson.Field
-	IncludeImages       apijson.Field
-	SpecificSitemaps    apijson.Field
-	UseBrowserRendering apijson.Field
-	raw                 string
-	ExtraFields         map[string]apijson.Field
+	BrowserRenderingWaitUntil apijson.Field
+	ContentSelector           apijson.Field
+	IncludeHeaders            apijson.Field
+	IncludeImages             apijson.Field
+	SpecificSitemaps          apijson.Field
+	UseBrowserRendering       apijson.Field
+	raw                       string
+	ExtraFields               map[string]apijson.Field
 }
 
 func (r *NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptions) UnmarshalJSON(data []byte) (err error) {
@@ -4862,6 +5362,27 @@ func (r *NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptions) Unmars
 
 func (r namespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsJSON) RawJSON() string {
 	return r.raw
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceReadResponseSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -4937,17 +5458,19 @@ func (r NamespaceInstanceReadResponseSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type NamespaceInstanceReadResponseType string
 
 const (
 	NamespaceInstanceReadResponseTypeR2         NamespaceInstanceReadResponseType = "r2"
 	NamespaceInstanceReadResponseTypeWebCrawler NamespaceInstanceReadResponseType = "web-crawler"
+	NamespaceInstanceReadResponseTypeD1         NamespaceInstanceReadResponseType = "d1"
 )
 
 func (r NamespaceInstanceReadResponseType) IsKnown() bool {
 	switch r {
-	case NamespaceInstanceReadResponseTypeR2, NamespaceInstanceReadResponseTypeWebCrawler:
+	case NamespaceInstanceReadResponseTypeR2, NamespaceInstanceReadResponseTypeWebCrawler, NamespaceInstanceReadResponseTypeD1:
 		return true
 	}
 	return false
@@ -5287,9 +5810,12 @@ type NamespaceInstanceNewParams struct {
 	RewriteModel param.Field[string] `json:"rewrite_model"`
 	RewriteQuery param.Field[bool]   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold param.Field[float64]                                `json:"score_threshold"`
-	Source         param.Field[string]                                 `json:"source"`
-	SourceParams   param.Field[NamespaceInstanceNewParamsSourceParams] `json:"source_params"`
+	ScoreThreshold param.Field[float64] `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       param.Field[string]                                 `json:"source"`
+	SourceParams param.Field[NamespaceInstanceNewParamsSourceParams] `json:"source_params"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
@@ -5297,7 +5823,8 @@ type NamespaceInstanceNewParams struct {
 	TokenID      param.Field[string]                                 `json:"token_id" format:"uuid"`
 	// Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 	// web-crawler and existing R2 bucket names infer r2. A missing or blank source
-	// without a type uses managed upload-only storage.
+	// without a type uses managed upload-only storage. d1 is never inferred; it
+	// indexes the rows returned by source_params.d1.query.
 	Type param.Field[NamespaceInstanceNewParamsType] `json:"type"`
 }
 
@@ -5403,10 +5930,20 @@ func (r NamespaceInstanceNewParamsIndexMethod) MarshalJSON() (data []byte, err e
 }
 
 type NamespaceInstanceNewParamsIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary param.Field[bool] `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer param.Field[NamespaceInstanceNewParamsIndexingOptionsKeywordTokenizer] `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -5420,7 +5957,9 @@ func (r NamespaceInstanceNewParamsIndexingOptions) MarshalJSON() (data []byte, e
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type NamespaceInstanceNewParamsIndexingOptionsKeywordTokenizer string
 
 const (
@@ -5625,6 +6164,11 @@ func (r NamespaceInstanceNewParamsRetrievalOptionsKeywordMatchMode) IsKnown() bo
 }
 
 type NamespaceInstanceNewParamsSourceParams struct {
+	// D1 source configuration. Required when creating a d1 instance and ignored for
+	// other types. For d1, include_items and exclude_items match each row's item key,
+	// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+	// cleared), so omit source_params to keep them.
+	D1 param.Field[NamespaceInstanceNewParamsSourceParamsD1] `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -5642,6 +6186,51 @@ type NamespaceInstanceNewParamsSourceParams struct {
 
 func (r NamespaceInstanceNewParamsSourceParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// D1 source configuration. Required when creating a d1 instance and ignored for
+// other types. For d1, include_items and exclude_items match each row's item key,
+// `<id>.md`; a submitted source_params replaces both lists (an omitted list is
+// cleared), so omit source_params to keep them.
+type NamespaceInstanceNewParamsSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored.
+	Query param.Field[string] `json:"query" api:"required"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object.
+	Template param.Field[NamespaceInstanceNewParamsSourceParamsD1Template] `json:"template"`
+}
+
+func (r NamespaceInstanceNewParamsSourceParamsD1) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object.
+type NamespaceInstanceNewParamsSourceParamsD1Template string
+
+const (
+	NamespaceInstanceNewParamsSourceParamsD1TemplateLabelled    NamespaceInstanceNewParamsSourceParamsD1Template = "labelled"
+	NamespaceInstanceNewParamsSourceParamsD1TemplateContentOnly NamespaceInstanceNewParamsSourceParamsD1Template = "content_only"
+	NamespaceInstanceNewParamsSourceParamsD1TemplateKeyValue    NamespaceInstanceNewParamsSourceParamsD1Template = "key_value"
+	NamespaceInstanceNewParamsSourceParamsD1TemplateJson        NamespaceInstanceNewParamsSourceParamsD1Template = "json"
+)
+
+func (r NamespaceInstanceNewParamsSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceNewParamsSourceParamsD1TemplateLabelled, NamespaceInstanceNewParamsSourceParamsD1TemplateContentOnly, NamespaceInstanceNewParamsSourceParamsD1TemplateKeyValue, NamespaceInstanceNewParamsSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceNewParamsSourceParamsWebCrawler struct {
@@ -5701,6 +6290,11 @@ func (r NamespaceInstanceNewParamsSourceParamsWebCrawlerDiscoverOptionsSource) I
 }
 
 type NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil param.Field[NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil] `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -5720,6 +6314,27 @@ type NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptions struct {
 
 func (r NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptions) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -5780,17 +6395,19 @@ func (r NamespaceInstanceNewParamsSyncInterval) IsKnown() bool {
 
 // Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
 // web-crawler and existing R2 bucket names infer r2. A missing or blank source
-// without a type uses managed upload-only storage.
+// without a type uses managed upload-only storage. d1 is never inferred; it
+// indexes the rows returned by source_params.d1.query.
 type NamespaceInstanceNewParamsType string
 
 const (
 	NamespaceInstanceNewParamsTypeR2         NamespaceInstanceNewParamsType = "r2"
 	NamespaceInstanceNewParamsTypeWebCrawler NamespaceInstanceNewParamsType = "web-crawler"
+	NamespaceInstanceNewParamsTypeD1         NamespaceInstanceNewParamsType = "d1"
 )
 
 func (r NamespaceInstanceNewParamsType) IsKnown() bool {
 	switch r {
-	case NamespaceInstanceNewParamsTypeR2, NamespaceInstanceNewParamsTypeWebCrawler:
+	case NamespaceInstanceNewParamsTypeR2, NamespaceInstanceNewParamsTypeWebCrawler, NamespaceInstanceNewParamsTypeD1:
 		return true
 	}
 	return false
@@ -5853,19 +6470,27 @@ type NamespaceInstanceUpdateParams struct {
 	RewriteModel param.Field[string] `json:"rewrite_model"`
 	RewriteQuery param.Field[bool]   `json:"rewrite_query"`
 	// Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-	ScoreThreshold     param.Field[float64]                                   `json:"score_threshold"`
-	Source             param.Field[string]                                    `json:"source"`
-	SourceParams       param.Field[NamespaceInstanceUpdateParamsSourceParams] `json:"source_params"`
-	Summarization      param.Field[bool]                                      `json:"summarization"`
-	SummarizationModel param.Field[string]                                    `json:"summarization_model"`
+	ScoreThreshold param.Field[float64] `json:"score_threshold"`
+	// The R2 bucket name for r2, the website URL for web-crawler, or the D1 database
+	// ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1
+	// Read permission. The d1 database cannot be changed after creation.
+	Source       param.Field[string]                                    `json:"source"`
+	SourceParams param.Field[NamespaceInstanceUpdateParamsSourceParams] `json:"source_params"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes
+	// existing files on the next sync. Use indexing_options.file_summary instead.
+	Summarization param.Field[bool] `json:"summarization"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes
+	// existing files on the next sync. Use indexing_options.file_summary instead.
+	SummarizationModel param.Field[string] `json:"summarization_model"`
 	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
 	// (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
 	// Defaults to 86400 (24h).
-	SyncInterval                   param.Field[NamespaceInstanceUpdateParamsSyncInterval] `json:"sync_interval"`
-	SystemPromptAISearch           param.Field[string]                                    `json:"system_prompt_ai_search"`
-	SystemPromptIndexSummarization param.Field[string]                                    `json:"system_prompt_index_summarization"`
-	SystemPromptRewriteQuery       param.Field[string]                                    `json:"system_prompt_rewrite_query"`
-	TokenID                        param.Field[string]                                    `json:"token_id" format:"uuid"`
+	SyncInterval         param.Field[NamespaceInstanceUpdateParamsSyncInterval] `json:"sync_interval"`
+	SystemPromptAISearch param.Field[string]                                    `json:"system_prompt_ai_search"`
+	// Deprecated and has no effect. Use indexing_options.file_summary instead.
+	SystemPromptIndexSummarization param.Field[string] `json:"system_prompt_index_summarization"`
+	SystemPromptRewriteQuery       param.Field[string] `json:"system_prompt_rewrite_query"`
+	TokenID                        param.Field[string] `json:"token_id" format:"uuid"`
 }
 
 func (r NamespaceInstanceUpdateParams) MarshalJSON() (data []byte, err error) {
@@ -5970,10 +6595,20 @@ func (r NamespaceInstanceUpdateParamsIndexMethod) MarshalJSON() (data []byte, er
 }
 
 type NamespaceInstanceUpdateParamsIndexingOptions struct {
+	// Generates a per-file summary, topics, and keywords during indexing for text
+	// files and media transcripts of at least three chunks. The summary and keywords
+	// are stored as the item's context metadata (a context you set is kept), and the
+	// topics are added to chunk context headers where they fit. Best effort: a file
+	// whose summary fails is indexed without one. The model calls are billed to your
+	// account through the instance's AI Gateway. Changing this triggers a full
+	// re-index. Defaults to false.
+	FileSummary param.Field[bool] `json:"file_summary"`
 	// Tokenizer used for keyword search indexing. porter provides word-level
 	// tokenization with Porter stemming (good for natural language queries). trigram
 	// enables character-level substring matching (good for partial matches, code,
-	// identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// identifiers). Changing this rebuilds the keyword index and triggers a full
+	// re-index. Defaults to porter on create; on update, omitting it keeps the current
+	// tokenizer.
 	KeywordTokenizer param.Field[NamespaceInstanceUpdateParamsIndexingOptionsKeywordTokenizer] `json:"keyword_tokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full
 	// re-index. Defaults to false.
@@ -5987,7 +6622,9 @@ func (r NamespaceInstanceUpdateParamsIndexingOptions) MarshalJSON() (data []byte
 // Tokenizer used for keyword search indexing. porter provides word-level
 // tokenization with Porter stemming (good for natural language queries). trigram
 // enables character-level substring matching (good for partial matches, code,
-// identifiers). Changing this triggers a full re-index. Defaults to porter.
+// identifiers). Changing this rebuilds the keyword index and triggers a full
+// re-index. Defaults to porter on create; on update, omitting it keeps the current
+// tokenizer.
 type NamespaceInstanceUpdateParamsIndexingOptionsKeywordTokenizer string
 
 const (
@@ -6192,6 +6829,12 @@ func (r NamespaceInstanceUpdateParamsRetrievalOptionsKeywordMatchMode) IsKnown()
 }
 
 type NamespaceInstanceUpdateParamsSourceParams struct {
+	// D1 source configuration of a d1 instance; ignored for other types. An omitted
+	// d1, query, or template keeps its stored value. For d1, include_items and
+	// exclude_items match each row's item key, `<id>.md`; a submitted source_params
+	// replaces both lists (an omitted list is cleared), so omit source_params to keep
+	// them.
+	D1 param.Field[NamespaceInstanceUpdateParamsSourceParamsD1] `json:"d1"`
 	// List of path patterns to exclude. Uses micromatch glob syntax: \* matches within
 	// a path segment, ** matches across path segments (e.g., /admin/** matches
 	// /admin/users and /admin/settings/advanced). Most accounts have a limit of 10
@@ -6209,6 +6852,54 @@ type NamespaceInstanceUpdateParamsSourceParams struct {
 
 func (r NamespaceInstanceUpdateParamsSourceParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// D1 source configuration of a d1 instance; ignored for other types. An omitted
+// d1, query, or template keeps its stored value. For d1, include_items and
+// exclude_items match each row's item key, `<id>.md`; a submitted source_params
+// replaces both lists (an omitted list is cleared), so omit source_params to keep
+// them.
+type NamespaceInstanceUpdateParamsSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an `id`
+	// column that uniquely identifies each row. Columns named `title` and `content`
+	// set the document title and body, and up to 5 `meta_*` columns become filterable
+	// custom metadata; any other column is indexed as a labelled field. Every sync
+	// reads the full result, up to 100,000 rows, with the instance's token, and those
+	// reads count against your D1 usage. Leading and trailing whitespace is trimmed
+	// before the query is stored. Omit to keep the stored query.
+	Query param.Field[string] `json:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title,
+	// the labelled fields, then the content; content_only renders the title and
+	// content (labelled fields only when there is no content); key_value renders every
+	// column as name: value; json renders every column as a JSON object. Omit to keep
+	// the stored template.
+	Template param.Field[NamespaceInstanceUpdateParamsSourceParamsD1Template] `json:"template"`
+}
+
+func (r NamespaceInstanceUpdateParamsSourceParamsD1) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// How each row is rendered into the indexed document: labelled renders the title,
+// the labelled fields, then the content; content_only renders the title and
+// content (labelled fields only when there is no content); key_value renders every
+// column as name: value; json renders every column as a JSON object. Omit to keep
+// the stored template.
+type NamespaceInstanceUpdateParamsSourceParamsD1Template string
+
+const (
+	NamespaceInstanceUpdateParamsSourceParamsD1TemplateLabelled    NamespaceInstanceUpdateParamsSourceParamsD1Template = "labelled"
+	NamespaceInstanceUpdateParamsSourceParamsD1TemplateContentOnly NamespaceInstanceUpdateParamsSourceParamsD1Template = "content_only"
+	NamespaceInstanceUpdateParamsSourceParamsD1TemplateKeyValue    NamespaceInstanceUpdateParamsSourceParamsD1Template = "key_value"
+	NamespaceInstanceUpdateParamsSourceParamsD1TemplateJson        NamespaceInstanceUpdateParamsSourceParamsD1Template = "json"
+)
+
+func (r NamespaceInstanceUpdateParamsSourceParamsD1Template) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceUpdateParamsSourceParamsD1TemplateLabelled, NamespaceInstanceUpdateParamsSourceParamsD1TemplateContentOnly, NamespaceInstanceUpdateParamsSourceParamsD1TemplateKeyValue, NamespaceInstanceUpdateParamsSourceParamsD1TemplateJson:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceUpdateParamsSourceParamsWebCrawler struct {
@@ -6268,6 +6959,11 @@ func (r NamespaceInstanceUpdateParamsSourceParamsWebCrawlerDiscoverOptionsSource
 }
 
 type NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptions struct {
+	// Page load event Browser Rendering waits for before capturing content. Defaults
+	// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+	// keep network connections open and never reach network idle. Ignored when
+	// `use_browser_rendering` is false.
+	BrowserRenderingWaitUntil param.Field[NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil] `json:"browser_rendering_wait_until"`
 	// List of path-to-selector mappings for extracting specific content from crawled
 	// pages. Each entry pairs a URL glob pattern with a CSS selector. The first
 	// matching path wins. The crawler stores and indexes only the matched HTML
@@ -6287,6 +6983,27 @@ type NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptions struct {
 
 func (r NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptions) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Page load event Browser Rendering waits for before capturing content. Defaults
+// to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that
+// keep network connections open and never reach network idle. Ignored when
+// `use_browser_rendering` is false.
+type NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil string
+
+const (
+	NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad             NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "load"
+	NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "domcontentloaded"
+	NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0     NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle0"
+	NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2     NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil = "networkidle2"
+)
+
+func (r NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntil) IsKnown() bool {
+	switch r {
+	case NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad, NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilDomcontentloaded, NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle0, NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilNetworkidle2:
+		return true
+	}
+	return false
 }
 
 type NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsContentSelector struct {
@@ -6630,7 +7347,9 @@ func (r NamespaceInstanceChatCompletionsParamsAISearchOptionsQueryRewrite) Marsh
 }
 
 type NamespaceInstanceChatCompletionsParamsAISearchOptionsReranking struct {
-	Enabled        param.Field[bool]    `json:"enabled"`
+	Enabled param.Field[bool] `json:"enabled"`
+	// Minimum reranker relevance score a chunk must reach to be returned. When
+	// omitted, falls back to the instance-level score_threshold, then to 0.4.
 	MatchThreshold param.Field[float64] `json:"match_threshold"`
 	Model          param.Field[string]  `json:"model"`
 }
@@ -6908,7 +7627,9 @@ func (r NamespaceInstanceSearchParamsAISearchOptionsQueryRewrite) MarshalJSON() 
 }
 
 type NamespaceInstanceSearchParamsAISearchOptionsReranking struct {
-	Enabled        param.Field[bool]    `json:"enabled"`
+	Enabled param.Field[bool] `json:"enabled"`
+	// Minimum reranker relevance score a chunk must reach to be returned. When
+	// omitted, falls back to the instance-level score_threshold, then to 0.4.
 	MatchThreshold param.Field[float64] `json:"match_threshold"`
 	Model          param.Field[string]  `json:"model"`
 }

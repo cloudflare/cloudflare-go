@@ -535,8 +535,6 @@ type NetworkSubnetWARPEditParams struct {
 	IsDefaultNetwork param.Field[bool] `json:"is_default_network"`
 	// A user-friendly name for the subnet.
 	Name param.Field[string] `json:"name"`
-	// The private IPv4 or IPv6 range defining the subnet, in CIDR notation.
-	Network param.Field[string] `json:"network"`
 }
 
 func (r NetworkSubnetWARPEditParams) MarshalJSON() (data []byte, err error) {

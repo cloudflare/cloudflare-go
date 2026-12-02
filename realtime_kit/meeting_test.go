@@ -46,6 +46,7 @@ func TestMeetingNewWithOptionalParams(t *testing.T) {
 					ProfanityFilter: cloudflare.F(true),
 				}),
 			}),
+			EnableSip:         cloudflare.F(true),
 			LiveStreamOnStart: cloudflare.F(true),
 			PersistChat:       cloudflare.F(true),
 			RecordOnStart:     cloudflare.F(true),
@@ -65,6 +66,7 @@ func TestMeetingNewWithOptionalParams(t *testing.T) {
 				}),
 				StorageConfig: cloudflare.F[realtime_kit.MeetingNewParamsRecordingConfigStorageConfigUnion](realtime_kit.MeetingNewParamsRecordingConfigStorageConfigObject{
 					AccessKey:  cloudflare.F("access_key"),
+					AccountID:  cloudflare.F("account_id"),
 					AuthMethod: cloudflare.F(realtime_kit.MeetingNewParamsRecordingConfigStorageConfigObjectAuthMethodKey),
 					Bucket:     cloudflare.F("bucket"),
 					Host:       cloudflare.F("host"),
@@ -412,6 +414,7 @@ func TestMeetingReplaceMeetingByIDWithOptionalParams(t *testing.T) {
 					ProfanityFilter: cloudflare.F(true),
 				}),
 			}),
+			EnableSip:         cloudflare.F(true),
 			LiveStreamOnStart: cloudflare.F(true),
 			PersistChat:       cloudflare.F(true),
 			RecordOnStart:     cloudflare.F(true),
@@ -431,6 +434,7 @@ func TestMeetingReplaceMeetingByIDWithOptionalParams(t *testing.T) {
 				}),
 				StorageConfig: cloudflare.F[realtime_kit.MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigUnion](realtime_kit.MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObject{
 					AccessKey:  cloudflare.F("access_key"),
+					AccountID:  cloudflare.F("account_id"),
 					AuthMethod: cloudflare.F(realtime_kit.MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObjectAuthMethodKey),
 					Bucket:     cloudflare.F("bucket"),
 					Host:       cloudflare.F("host"),
@@ -573,6 +577,7 @@ func TestMeetingUpdateMeetingByIDWithOptionalParams(t *testing.T) {
 					ProfanityFilter: cloudflare.F(true),
 				}),
 			}),
+			EnableSip:         cloudflare.F(true),
 			LiveStreamOnStart: cloudflare.F(true),
 			PersistChat:       cloudflare.F(true),
 			RecordOnStart:     cloudflare.F(true),
@@ -592,6 +597,7 @@ func TestMeetingUpdateMeetingByIDWithOptionalParams(t *testing.T) {
 				}),
 				StorageConfig: cloudflare.F[realtime_kit.MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigUnion](realtime_kit.MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObject{
 					AccessKey:  cloudflare.F("access_key"),
+					AccountID:  cloudflare.F("account_id"),
 					AuthMethod: cloudflare.F(realtime_kit.MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObjectAuthMethodKey),
 					Bucket:     cloudflare.F("bucket"),
 					Host:       cloudflare.F("host"),

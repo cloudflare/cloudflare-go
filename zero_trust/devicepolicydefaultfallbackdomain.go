@@ -94,12 +94,27 @@ func (r *DevicePolicyDefaultFallbackDomainService) GetAutoPaging(ctx context.Con
 }
 
 type DevicePolicyDefaultFallbackDomainUpdateParams struct {
-	AccountID param.Field[string]   `path:"account_id" api:"required"`
-	Domains   []FallbackDomainParam `json:"domains" api:"required"`
+	AccountID param.Field[string]                                   `path:"account_id" api:"required"`
+	Domains   []DevicePolicyDefaultFallbackDomainUpdateParamsDomain `json:"domains" api:"required"`
 }
 
 func (r DevicePolicyDefaultFallbackDomainUpdateParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r.Domains)
+}
+
+type DevicePolicyDefaultFallbackDomainUpdateParamsDomain struct {
+	// The domain suffix to match when resolving locally.
+	Suffix param.Field[string] `json:"suffix" api:"required"`
+	// A description of the fallback domain, displayed in the client UI. Null is
+	// treated as an empty description.
+	Description param.Field[string] `json:"description"`
+	// A list of IP addresses to handle domain resolution. Null is treated as an empty
+	// list.
+	DNSServer param.Field[[]string] `json:"dns_server"`
+}
+
+func (r DevicePolicyDefaultFallbackDomainUpdateParamsDomain) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
 }
 
 type DevicePolicyDefaultFallbackDomainGetParams struct {

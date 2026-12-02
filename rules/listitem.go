@@ -178,6 +178,52 @@ func (r *ListItemService) Get(ctx context.Context, listID string, itemID string,
 	return res, nil
 }
 
+// Pagination cursors for the list of items. Pass a value as the `cursor` query
+// parameter to request the next or previous set of records. Cursors are opaque
+// string tokens; make no assumptions about their content or length.
+type ListCursor struct {
+	// The pagination cursor for the next set of records. An opaque string token; make
+	// no assumptions about its content or length.
+	After string `json:"after"`
+	// The pagination cursor for the previous set of records. An opaque string token;
+	// make no assumptions about its content or length.
+	Before string         `json:"before"`
+	JSON   listCursorJSON `json:"-"`
+}
+
+// listCursorJSON contains the JSON metadata for the struct [ListCursor]
+type listCursorJSON struct {
+	After       apijson.Field
+	Before      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ListCursor) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r listCursorJSON) RawJSON() string {
+	return r.raw
+}
+
+// Pagination cursors for the list of items. Pass a value as the `cursor` query
+// parameter to request the next or previous set of records. Cursors are opaque
+// string tokens; make no assumptions about their content or length.
+type ListCursorParam struct {
+	// The pagination cursor for the next set of records. An opaque string token; make
+	// no assumptions about its content or length.
+	After param.Field[string] `json:"after"`
+	// The pagination cursor for the previous set of records. An opaque string token;
+	// make no assumptions about its content or length.
+	Before param.Field[string] `json:"before"`
+}
+
+func (r ListCursorParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Identifies the asynchronous operation started by a list items request.
 type ListItemNewResponse struct {
 	// The unique operation ID of the asynchronous action.
 	OperationID string                  `json:"operation_id" api:"required"`
@@ -200,6 +246,7 @@ func (r listItemNewResponseJSON) RawJSON() string {
 	return r.raw
 }
 
+// Identifies the asynchronous operation started by a list items request.
 type ListItemUpdateResponse struct {
 	// The unique operation ID of the asynchronous action.
 	OperationID string                     `json:"operation_id" api:"required"`
@@ -460,6 +507,7 @@ func (r listItemListResponseListsListItemASNFullJSON) RawJSON() string {
 
 func (r ListItemListResponseListsListItemASNFull) implementsListItemListResponse() {}
 
+// Identifies the asynchronous operation started by a list items request.
 type ListItemDeleteResponse struct {
 	// The unique operation ID of the asynchronous action.
 	OperationID string                     `json:"operation_id" api:"required"`
@@ -814,7 +862,8 @@ func (r ListItemNewParamsBodyListsListItemASNComment) implementsListItemNewParam
 type ListItemNewResponseEnvelope struct {
 	Errors   []shared.ResponseInfo `json:"errors" api:"required"`
 	Messages []shared.ResponseInfo `json:"messages" api:"required"`
-	Result   ListItemNewResponse   `json:"result" api:"required"`
+	// Identifies the asynchronous operation started by a list items request.
+	Result ListItemNewResponse `json:"result" api:"required"`
 	// Defines whether the API call was successful.
 	Success ListItemNewResponseEnvelopeSuccess `json:"success" api:"required"`
 	JSON    listItemNewResponseEnvelopeJSON    `json:"-"`
@@ -949,9 +998,10 @@ func (r ListItemUpdateParamsBodyListsListItemASNComment) MarshalJSON() (data []b
 func (r ListItemUpdateParamsBodyListsListItemASNComment) implementsListItemUpdateParamsBodyUnion() {}
 
 type ListItemUpdateResponseEnvelope struct {
-	Errors   []shared.ResponseInfo  `json:"errors" api:"required"`
-	Messages []shared.ResponseInfo  `json:"messages" api:"required"`
-	Result   ListItemUpdateResponse `json:"result" api:"required"`
+	Errors   []shared.ResponseInfo `json:"errors" api:"required"`
+	Messages []shared.ResponseInfo `json:"messages" api:"required"`
+	// Identifies the asynchronous operation started by a list items request.
+	Result ListItemUpdateResponse `json:"result" api:"required"`
 	// Defines whether the API call was successful.
 	Success ListItemUpdateResponseEnvelopeSuccess `json:"success" api:"required"`
 	JSON    listItemUpdateResponseEnvelopeJSON    `json:"-"`
@@ -1037,9 +1087,10 @@ func (r ListItemDeleteParamsItem) MarshalJSON() (data []byte, err error) {
 }
 
 type ListItemDeleteResponseEnvelope struct {
-	Errors   []shared.ResponseInfo  `json:"errors" api:"required"`
-	Messages []shared.ResponseInfo  `json:"messages" api:"required"`
-	Result   ListItemDeleteResponse `json:"result" api:"required"`
+	Errors   []shared.ResponseInfo `json:"errors" api:"required"`
+	Messages []shared.ResponseInfo `json:"messages" api:"required"`
+	// Identifies the asynchronous operation started by a list items request.
+	Result ListItemDeleteResponse `json:"result" api:"required"`
 	// Defines whether the API call was successful.
 	Success ListItemDeleteResponseEnvelopeSuccess `json:"success" api:"required"`
 	JSON    listItemDeleteResponseEnvelopeJSON    `json:"-"`

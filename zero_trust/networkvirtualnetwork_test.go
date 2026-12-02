@@ -65,6 +65,8 @@ func TestNetworkVirtualNetworkListWithOptionalParams(t *testing.T) {
 		IsDefaultNetwork: cloudflare.F(true),
 		IsDeleted:        cloudflare.F(true),
 		Name:             cloudflare.F("us-east-1-vpc"),
+		Page:             cloudflare.F(int64(1)),
+		PerPage:          cloudflare.F(int64(1)),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

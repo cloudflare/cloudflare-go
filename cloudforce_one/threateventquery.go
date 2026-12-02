@@ -101,9 +101,8 @@ type ThreatEventQueryNewResponse struct {
 	ID int64 `json:"id" api:"required"`
 	// Account ID
 	AccountID int64 `json:"account_id" api:"required"`
-	// Deprecated: saved-query alerting and rules were removed. Always false.
-	//
-	// Deprecated: deprecated
+	// Send an hourly notification when new events match this saved view. Receive it by
+	// adding the view to a Threat Events saved query notification policy.
 	AlertEnabled bool `json:"alert_enabled" api:"required"`
 	// Deprecated: saved-query alerting and rules were removed. Always false.
 	//
@@ -171,9 +170,8 @@ type ThreatEventQueryListResponse struct {
 	ID int64 `json:"id" api:"required"`
 	// Account ID
 	AccountID int64 `json:"account_id" api:"required"`
-	// Deprecated: saved-query alerting and rules were removed. Always false.
-	//
-	// Deprecated: deprecated
+	// Send an hourly notification when new events match this saved view. Receive it by
+	// adding the view to a Threat Events saved query notification policy.
 	AlertEnabled bool `json:"alert_enabled" api:"required"`
 	// Deprecated: saved-query alerting and rules were removed. Always false.
 	//
@@ -241,9 +239,8 @@ type ThreatEventQueryEditResponse struct {
 	ID int64 `json:"id" api:"required"`
 	// Account ID
 	AccountID int64 `json:"account_id" api:"required"`
-	// Deprecated: saved-query alerting and rules were removed. Always false.
-	//
-	// Deprecated: deprecated
+	// Send an hourly notification when new events match this saved view. Receive it by
+	// adding the view to a Threat Events saved query notification policy.
 	AlertEnabled bool `json:"alert_enabled" api:"required"`
 	// Deprecated: saved-query alerting and rules were removed. Always false.
 	//
@@ -311,9 +308,8 @@ type ThreatEventQueryGetResponse struct {
 	ID int64 `json:"id" api:"required"`
 	// Account ID
 	AccountID int64 `json:"account_id" api:"required"`
-	// Deprecated: saved-query alerting and rules were removed. Always false.
-	//
-	// Deprecated: deprecated
+	// Send an hourly notification when new events match this saved view. Receive it by
+	// adding the view to a Threat Events saved query notification policy.
 	AlertEnabled bool `json:"alert_enabled" api:"required"`
 	// Deprecated: saved-query alerting and rules were removed. Always false.
 	//
@@ -383,7 +379,8 @@ type ThreatEventQueryNewParams struct {
 	Name param.Field[string] `json:"name" api:"required"`
 	// JSON string containing the query parameters
 	QueryJson param.Field[string] `json:"query_json" api:"required"`
-	// Deprecated and ignored: saved-query alerting and rules were removed.
+	// Send an hourly notification when new events match this saved view. Receive it by
+	// adding the view to a Threat Events saved query notification policy.
 	AlertEnabled param.Field[bool] `json:"alert_enabled"`
 	// Deprecated and ignored: saved-query alerting and rules were removed.
 	AlertRollupEnabled param.Field[bool] `json:"alert_rollup_enabled"`
@@ -410,7 +407,8 @@ type ThreatEventQueryDeleteParams struct {
 type ThreatEventQueryEditParams struct {
 	// Account ID.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
-	// Deprecated and ignored: saved-query alerting and rules were removed.
+	// Send an hourly notification when new events match this saved view. Receive it by
+	// adding the view to a Threat Events saved query notification policy.
 	AlertEnabled param.Field[bool] `json:"alert_enabled"`
 	// Deprecated and ignored: saved-query alerting and rules were removed.
 	AlertRollupEnabled param.Field[bool] `json:"alert_rollup_enabled"`

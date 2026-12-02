@@ -190,6 +190,9 @@ type R2DataCatalogListResponseWarehouse struct {
 	Name string `json:"name" api:"required"`
 	// Indicates the status of the catalog.
 	Status R2DataCatalogListResponseWarehousesStatus `json:"status" api:"required"`
+	// Specifies the Iceberg REST catalog URI that clients use to connect to the
+	// catalog.
+	CatalogURI string `json:"catalog_uri" format:"uri"`
 	// Shows the credential configuration status.
 	CredentialStatus R2DataCatalogListResponseWarehousesCredentialStatus `json:"credential_status" api:"nullable"`
 	// Specifies the data-locality jurisdiction of the catalog. The first enable sets
@@ -207,6 +210,7 @@ type r2DataCatalogListResponseWarehouseJSON struct {
 	Bucket            apijson.Field
 	Name              apijson.Field
 	Status            apijson.Field
+	CatalogURI        apijson.Field
 	CredentialStatus  apijson.Field
 	Jurisdiction      apijson.Field
 	MaintenanceConfig apijson.Field
@@ -398,8 +402,11 @@ type R2DataCatalogEnableResponse struct {
 	// Use this to uniquely identify the activated catalog.
 	ID string `json:"id" api:"required" format:"uuid"`
 	// Specifies the name of the activated catalog.
-	Name string                          `json:"name" api:"required"`
-	JSON r2DataCatalogEnableResponseJSON `json:"-"`
+	Name string `json:"name" api:"required"`
+	// Specifies the Iceberg REST catalog URI that clients use to connect to the
+	// catalog.
+	CatalogURI string                          `json:"catalog_uri" format:"uri"`
+	JSON       r2DataCatalogEnableResponseJSON `json:"-"`
 }
 
 // r2DataCatalogEnableResponseJSON contains the JSON metadata for the struct
@@ -407,6 +414,7 @@ type R2DataCatalogEnableResponse struct {
 type r2DataCatalogEnableResponseJSON struct {
 	ID          apijson.Field
 	Name        apijson.Field
+	CatalogURI  apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -429,6 +437,9 @@ type R2DataCatalogGetResponse struct {
 	Name string `json:"name" api:"required"`
 	// Indicates the status of the catalog.
 	Status R2DataCatalogGetResponseStatus `json:"status" api:"required"`
+	// Specifies the Iceberg REST catalog URI that clients use to connect to the
+	// catalog.
+	CatalogURI string `json:"catalog_uri" format:"uri"`
 	// Shows the credential configuration status.
 	CredentialStatus R2DataCatalogGetResponseCredentialStatus `json:"credential_status" api:"nullable"`
 	// Specifies the data-locality jurisdiction of the catalog. The first enable sets
@@ -446,6 +457,7 @@ type r2DataCatalogGetResponseJSON struct {
 	Bucket            apijson.Field
 	Name              apijson.Field
 	Status            apijson.Field
+	CatalogURI        apijson.Field
 	CredentialStatus  apijson.Field
 	Jurisdiction      apijson.Field
 	MaintenanceConfig apijson.Field

@@ -31,7 +31,7 @@ func TestThreatSignalSearchSearchWithOptionalParams(t *testing.T) {
 	_, err := client.CloudforceOne.ThreatSignals.Search.Search(context.TODO(), cloudforce_one.ThreatSignalSearchSearchParams{
 		AccountID:  cloudflare.F("account_id"),
 		Query:      cloudflare.F("x"),
-		FeedID:     cloudflare.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+		FeedID:     cloudflare.F([]string{"550e8400-e29b-41d4-a716-446655440000"}),
 		MaxResults: cloudflare.F(cloudforce_one.ThreatSignalSearchSearchParamsMaxResultsEmpty),
 	})
 	if err != nil {

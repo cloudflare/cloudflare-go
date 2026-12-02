@@ -96,7 +96,8 @@ func (r *RecordingService) GetRecordings(ctx context.Context, appID string, para
 	return res, err
 }
 
-// Pause/Resume/Stop a given recording ID.
+// Pause/Resume/Stop a given recording ID. A recording can stay paused for a
+// maximum of 12 hours. After that, it automatically resumes and finishes.
 func (r *RecordingService) PauseResumeStopRecording(ctx context.Context, appID string, recordingID string, params RecordingPauseResumeStopRecordingParams, opts ...option.RequestOption) (res *RecordingPauseResumeStopRecordingResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if params.AccountID.Value == "" {
@@ -551,6 +552,9 @@ func (r RecordingGetOneRecordingResponseDataStopReasonReason) IsKnown() bool {
 type RecordingGetOneRecordingResponseDataStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingGetOneRecordingResponseDataStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -562,7 +566,9 @@ type RecordingGetOneRecordingResponseDataStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                           `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                           `json:"secret"`
 	Type   RecordingGetOneRecordingResponseDataStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                `json:"username"`
@@ -574,12 +580,14 @@ type RecordingGetOneRecordingResponseDataStorageConfig struct {
 // for the struct [RecordingGetOneRecordingResponseDataStorageConfig]
 type recordingGetOneRecordingResponseDataStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -606,12 +614,16 @@ func (r *RecordingGetOneRecordingResponseDataStorageConfig) UnmarshalJSON(data [
 // [RecordingGetOneRecordingResponseDataStorageConfigObject],
 // [RecordingGetOneRecordingResponseDataStorageConfigObject],
 // [RecordingGetOneRecordingResponseDataStorageConfigObject],
+// [RecordingGetOneRecordingResponseDataStorageConfigObject],
+// [RecordingGetOneRecordingResponseDataStorageConfigObject],
 // [RecordingGetOneRecordingResponseDataStorageConfigObject].
 func (r RecordingGetOneRecordingResponseDataStorageConfig) AsUnion() RecordingGetOneRecordingResponseDataStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by [RecordingGetOneRecordingResponseDataStorageConfigObject],
+// [RecordingGetOneRecordingResponseDataStorageConfigObject],
+// [RecordingGetOneRecordingResponseDataStorageConfigObject],
 // [RecordingGetOneRecordingResponseDataStorageConfigObject],
 // [RecordingGetOneRecordingResponseDataStorageConfigObject] or
 // [RecordingGetOneRecordingResponseDataStorageConfigObject].
@@ -639,10 +651,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(RecordingGetOneRecordingResponseDataStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingGetOneRecordingResponseDataStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingGetOneRecordingResponseDataStorageConfigObject{}),
+		},
 	)
 }
 
 type RecordingGetOneRecordingResponseDataStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingGetOneRecordingResponseDataStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -665,6 +688,7 @@ type RecordingGetOneRecordingResponseDataStorageConfigObject struct {
 // metadata for the struct
 // [RecordingGetOneRecordingResponseDataStorageConfigObject]
 type recordingGetOneRecordingResponseDataStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -742,11 +766,12 @@ const (
 	RecordingGetOneRecordingResponseDataStorageConfigTypeAzure        RecordingGetOneRecordingResponseDataStorageConfigType = "azure"
 	RecordingGetOneRecordingResponseDataStorageConfigTypeDigitalocean RecordingGetOneRecordingResponseDataStorageConfigType = "digitalocean"
 	RecordingGetOneRecordingResponseDataStorageConfigTypeSftp         RecordingGetOneRecordingResponseDataStorageConfigType = "sftp"
+	RecordingGetOneRecordingResponseDataStorageConfigTypeCloudflare   RecordingGetOneRecordingResponseDataStorageConfigType = "cloudflare"
 )
 
 func (r RecordingGetOneRecordingResponseDataStorageConfigType) IsKnown() bool {
 	switch r {
-	case RecordingGetOneRecordingResponseDataStorageConfigTypeGcs, RecordingGetOneRecordingResponseDataStorageConfigTypeAws, RecordingGetOneRecordingResponseDataStorageConfigTypeAzure, RecordingGetOneRecordingResponseDataStorageConfigTypeDigitalocean, RecordingGetOneRecordingResponseDataStorageConfigTypeSftp:
+	case RecordingGetOneRecordingResponseDataStorageConfigTypeGcs, RecordingGetOneRecordingResponseDataStorageConfigTypeAws, RecordingGetOneRecordingResponseDataStorageConfigTypeAzure, RecordingGetOneRecordingResponseDataStorageConfigTypeDigitalocean, RecordingGetOneRecordingResponseDataStorageConfigTypeSftp, RecordingGetOneRecordingResponseDataStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -880,6 +905,8 @@ type RecordingGetRecordingsResponseDataMeeting struct {
 	// Time in seconds, for which a session remains active, after the last participant
 	// has left the meeting.
 	SessionKeepAliveTimeInSecs float64 `json:"session_keep_alive_time_in_secs"`
+	// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+	Sip RecordingGetRecordingsResponseDataMeetingSip `json:"sip" api:"nullable"`
 	// Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 	// `INACTIVE` meeting.
 	Status RecordingGetRecordingsResponseDataMeetingStatus `json:"status"`
@@ -904,6 +931,7 @@ type recordingGetRecordingsResponseDataMeetingJSON struct {
 	RecordOnStart              apijson.Field
 	RecordingConfig            apijson.Field
 	SessionKeepAliveTimeInSecs apijson.Field
+	Sip                        apijson.Field
 	Status                     apijson.Field
 	SummarizeOnEnd             apijson.Field
 	Title                      apijson.Field
@@ -1078,6 +1106,9 @@ func (r recordingGetRecordingsResponseDataMeetingRecordingConfigRealtimekitBucke
 type RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -1089,7 +1120,9 @@ type RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfig struc
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                                               `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                                               `json:"secret"`
 	Type   RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                                    `json:"username"`
@@ -1102,12 +1135,14 @@ type RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfig struc
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfig]
 type recordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -1135,12 +1170,16 @@ func (r *RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfig) 
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
+// [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
+// [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject].
 func (r RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfig) AsUnion() RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by
+// [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
+// [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject],
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject] or
@@ -1169,10 +1208,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject{}),
+		},
 	)
 }
 
 type RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -1195,6 +1245,7 @@ type RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject
 // contains the JSON metadata for the struct
 // [RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObject]
 type recordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -1272,11 +1323,12 @@ const (
 	RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeAzure        RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigType = "azure"
 	RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeDigitalocean RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigType = "digitalocean"
 	RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeSftp         RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigType = "sftp"
+	RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeCloudflare   RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeGcs, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeAws, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeAzure, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeDigitalocean, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeSftp:
+	case RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeGcs, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeAws, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeAzure, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeDigitalocean, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeSftp, RecordingGetRecordingsResponseDataMeetingRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -1409,6 +1461,35 @@ func (r recordingGetRecordingsResponseDataMeetingRecordingConfigVideoConfigWater
 	return r.raw
 }
 
+// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+type RecordingGetRecordingsResponseDataMeetingSip struct {
+	// Password for SIP digest authentication. Keep it secret.
+	Password string `json:"password" api:"required"`
+	// SIP URI to dial. Configure it in your SIP provider or PBX.
+	SipURI string `json:"sip_uri" api:"required"`
+	// Username for SIP digest authentication.
+	Username string                                           `json:"username" api:"required"`
+	JSON     recordingGetRecordingsResponseDataMeetingSipJSON `json:"-"`
+}
+
+// recordingGetRecordingsResponseDataMeetingSipJSON contains the JSON metadata for
+// the struct [RecordingGetRecordingsResponseDataMeetingSip]
+type recordingGetRecordingsResponseDataMeetingSipJSON struct {
+	Password    apijson.Field
+	SipURI      apijson.Field
+	Username    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *RecordingGetRecordingsResponseDataMeetingSip) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r recordingGetRecordingsResponseDataMeetingSipJSON) RawJSON() string {
+	return r.raw
+}
+
 // Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 // `INACTIVE` meeting.
 type RecordingGetRecordingsResponseDataMeetingStatus string
@@ -1429,6 +1510,9 @@ func (r RecordingGetRecordingsResponseDataMeetingStatus) IsKnown() bool {
 type RecordingGetRecordingsResponseDataStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingGetRecordingsResponseDataStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -1440,7 +1524,9 @@ type RecordingGetRecordingsResponseDataStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                         `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                         `json:"secret"`
 	Type   RecordingGetRecordingsResponseDataStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                              `json:"username"`
@@ -1452,12 +1538,14 @@ type RecordingGetRecordingsResponseDataStorageConfig struct {
 // for the struct [RecordingGetRecordingsResponseDataStorageConfig]
 type recordingGetRecordingsResponseDataStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -1484,12 +1572,16 @@ func (r *RecordingGetRecordingsResponseDataStorageConfig) UnmarshalJSON(data []b
 // [RecordingGetRecordingsResponseDataStorageConfigObject],
 // [RecordingGetRecordingsResponseDataStorageConfigObject],
 // [RecordingGetRecordingsResponseDataStorageConfigObject],
+// [RecordingGetRecordingsResponseDataStorageConfigObject],
+// [RecordingGetRecordingsResponseDataStorageConfigObject],
 // [RecordingGetRecordingsResponseDataStorageConfigObject].
 func (r RecordingGetRecordingsResponseDataStorageConfig) AsUnion() RecordingGetRecordingsResponseDataStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by [RecordingGetRecordingsResponseDataStorageConfigObject],
+// [RecordingGetRecordingsResponseDataStorageConfigObject],
+// [RecordingGetRecordingsResponseDataStorageConfigObject],
 // [RecordingGetRecordingsResponseDataStorageConfigObject],
 // [RecordingGetRecordingsResponseDataStorageConfigObject] or
 // [RecordingGetRecordingsResponseDataStorageConfigObject].
@@ -1517,10 +1609,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(RecordingGetRecordingsResponseDataStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingGetRecordingsResponseDataStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingGetRecordingsResponseDataStorageConfigObject{}),
+		},
 	)
 }
 
 type RecordingGetRecordingsResponseDataStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingGetRecordingsResponseDataStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -1542,6 +1645,7 @@ type RecordingGetRecordingsResponseDataStorageConfigObject struct {
 // recordingGetRecordingsResponseDataStorageConfigObjectJSON contains the JSON
 // metadata for the struct [RecordingGetRecordingsResponseDataStorageConfigObject]
 type recordingGetRecordingsResponseDataStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -1619,11 +1723,12 @@ const (
 	RecordingGetRecordingsResponseDataStorageConfigTypeAzure        RecordingGetRecordingsResponseDataStorageConfigType = "azure"
 	RecordingGetRecordingsResponseDataStorageConfigTypeDigitalocean RecordingGetRecordingsResponseDataStorageConfigType = "digitalocean"
 	RecordingGetRecordingsResponseDataStorageConfigTypeSftp         RecordingGetRecordingsResponseDataStorageConfigType = "sftp"
+	RecordingGetRecordingsResponseDataStorageConfigTypeCloudflare   RecordingGetRecordingsResponseDataStorageConfigType = "cloudflare"
 )
 
 func (r RecordingGetRecordingsResponseDataStorageConfigType) IsKnown() bool {
 	switch r {
-	case RecordingGetRecordingsResponseDataStorageConfigTypeGcs, RecordingGetRecordingsResponseDataStorageConfigTypeAws, RecordingGetRecordingsResponseDataStorageConfigTypeAzure, RecordingGetRecordingsResponseDataStorageConfigTypeDigitalocean, RecordingGetRecordingsResponseDataStorageConfigTypeSftp:
+	case RecordingGetRecordingsResponseDataStorageConfigTypeGcs, RecordingGetRecordingsResponseDataStorageConfigTypeAws, RecordingGetRecordingsResponseDataStorageConfigTypeAzure, RecordingGetRecordingsResponseDataStorageConfigTypeDigitalocean, RecordingGetRecordingsResponseDataStorageConfigTypeSftp, RecordingGetRecordingsResponseDataStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -1952,6 +2057,9 @@ func (r RecordingPauseResumeStopRecordingResponseDataStopReasonReason) IsKnown()
 type RecordingPauseResumeStopRecordingResponseDataStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingPauseResumeStopRecordingResponseDataStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -1963,7 +2071,9 @@ type RecordingPauseResumeStopRecordingResponseDataStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                                    `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                                    `json:"secret"`
 	Type   RecordingPauseResumeStopRecordingResponseDataStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                         `json:"username"`
@@ -1976,12 +2086,14 @@ type RecordingPauseResumeStopRecordingResponseDataStorageConfig struct {
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfig]
 type recordingPauseResumeStopRecordingResponseDataStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -2009,12 +2121,16 @@ func (r *RecordingPauseResumeStopRecordingResponseDataStorageConfig) UnmarshalJS
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
+// [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
+// [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject].
 func (r RecordingPauseResumeStopRecordingResponseDataStorageConfig) AsUnion() RecordingPauseResumeStopRecordingResponseDataStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by
+// [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
+// [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject],
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject] or
@@ -2043,10 +2159,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(RecordingPauseResumeStopRecordingResponseDataStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingPauseResumeStopRecordingResponseDataStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingPauseResumeStopRecordingResponseDataStorageConfigObject{}),
+		},
 	)
 }
 
 type RecordingPauseResumeStopRecordingResponseDataStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingPauseResumeStopRecordingResponseDataStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -2069,6 +2196,7 @@ type RecordingPauseResumeStopRecordingResponseDataStorageConfigObject struct {
 // the JSON metadata for the struct
 // [RecordingPauseResumeStopRecordingResponseDataStorageConfigObject]
 type recordingPauseResumeStopRecordingResponseDataStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -2146,11 +2274,12 @@ const (
 	RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeAzure        RecordingPauseResumeStopRecordingResponseDataStorageConfigType = "azure"
 	RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeDigitalocean RecordingPauseResumeStopRecordingResponseDataStorageConfigType = "digitalocean"
 	RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeSftp         RecordingPauseResumeStopRecordingResponseDataStorageConfigType = "sftp"
+	RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeCloudflare   RecordingPauseResumeStopRecordingResponseDataStorageConfigType = "cloudflare"
 )
 
 func (r RecordingPauseResumeStopRecordingResponseDataStorageConfigType) IsKnown() bool {
 	switch r {
-	case RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeGcs, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeAws, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeAzure, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeDigitalocean, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeSftp:
+	case RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeGcs, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeAws, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeAzure, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeDigitalocean, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeSftp, RecordingPauseResumeStopRecordingResponseDataStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -2450,6 +2579,9 @@ func (r RecordingStartRecordingsResponseDataStopReasonReason) IsKnown() bool {
 type RecordingStartRecordingsResponseDataStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingStartRecordingsResponseDataStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -2461,7 +2593,9 @@ type RecordingStartRecordingsResponseDataStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                           `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                           `json:"secret"`
 	Type   RecordingStartRecordingsResponseDataStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                `json:"username"`
@@ -2473,12 +2607,14 @@ type RecordingStartRecordingsResponseDataStorageConfig struct {
 // for the struct [RecordingStartRecordingsResponseDataStorageConfig]
 type recordingStartRecordingsResponseDataStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -2505,12 +2641,16 @@ func (r *RecordingStartRecordingsResponseDataStorageConfig) UnmarshalJSON(data [
 // [RecordingStartRecordingsResponseDataStorageConfigObject],
 // [RecordingStartRecordingsResponseDataStorageConfigObject],
 // [RecordingStartRecordingsResponseDataStorageConfigObject],
+// [RecordingStartRecordingsResponseDataStorageConfigObject],
+// [RecordingStartRecordingsResponseDataStorageConfigObject],
 // [RecordingStartRecordingsResponseDataStorageConfigObject].
 func (r RecordingStartRecordingsResponseDataStorageConfig) AsUnion() RecordingStartRecordingsResponseDataStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by [RecordingStartRecordingsResponseDataStorageConfigObject],
+// [RecordingStartRecordingsResponseDataStorageConfigObject],
+// [RecordingStartRecordingsResponseDataStorageConfigObject],
 // [RecordingStartRecordingsResponseDataStorageConfigObject],
 // [RecordingStartRecordingsResponseDataStorageConfigObject] or
 // [RecordingStartRecordingsResponseDataStorageConfigObject].
@@ -2538,10 +2678,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(RecordingStartRecordingsResponseDataStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingStartRecordingsResponseDataStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(RecordingStartRecordingsResponseDataStorageConfigObject{}),
+		},
 	)
 }
 
 type RecordingStartRecordingsResponseDataStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod RecordingStartRecordingsResponseDataStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -2564,6 +2715,7 @@ type RecordingStartRecordingsResponseDataStorageConfigObject struct {
 // metadata for the struct
 // [RecordingStartRecordingsResponseDataStorageConfigObject]
 type recordingStartRecordingsResponseDataStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -2641,11 +2793,12 @@ const (
 	RecordingStartRecordingsResponseDataStorageConfigTypeAzure        RecordingStartRecordingsResponseDataStorageConfigType = "azure"
 	RecordingStartRecordingsResponseDataStorageConfigTypeDigitalocean RecordingStartRecordingsResponseDataStorageConfigType = "digitalocean"
 	RecordingStartRecordingsResponseDataStorageConfigTypeSftp         RecordingStartRecordingsResponseDataStorageConfigType = "sftp"
+	RecordingStartRecordingsResponseDataStorageConfigTypeCloudflare   RecordingStartRecordingsResponseDataStorageConfigType = "cloudflare"
 )
 
 func (r RecordingStartRecordingsResponseDataStorageConfigType) IsKnown() bool {
 	switch r {
-	case RecordingStartRecordingsResponseDataStorageConfigTypeGcs, RecordingStartRecordingsResponseDataStorageConfigTypeAws, RecordingStartRecordingsResponseDataStorageConfigTypeAzure, RecordingStartRecordingsResponseDataStorageConfigTypeDigitalocean, RecordingStartRecordingsResponseDataStorageConfigTypeSftp:
+	case RecordingStartRecordingsResponseDataStorageConfigTypeGcs, RecordingStartRecordingsResponseDataStorageConfigTypeAws, RecordingStartRecordingsResponseDataStorageConfigTypeAzure, RecordingStartRecordingsResponseDataStorageConfigTypeDigitalocean, RecordingStartRecordingsResponseDataStorageConfigTypeSftp, RecordingStartRecordingsResponseDataStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -3031,6 +3184,9 @@ func (r RecordingStartRecordingsParamsRtmpOutConfig) MarshalJSON() (data []byte,
 
 type RecordingStartRecordingsParamsStorageConfig struct {
 	AccessKey param.Field[interface{}] `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID param.Field[string] `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod param.Field[RecordingStartRecordingsParamsStorageConfigAuthMethod] `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -3047,12 +3203,10 @@ type RecordingStartRecordingsParamsStorageConfig struct {
 	Port param.Field[float64] `json:"port"`
 	// Private key used to login to destination SSH server for SFTP type storage
 	// medium, when auth_method used is "KEY"
-	PrivateKey param.Field[string]      `json:"private_key"`
-	Region     param.Field[interface{}] `json:"region"`
-	// Secret key of the storage medium. Similar to `access_key`, it is only writeable
-	// by clients, not readable.
-	Secret param.Field[string]                                          `json:"secret"`
-	Type   param.Field[RecordingStartRecordingsParamsStorageConfigType] `json:"type"`
+	PrivateKey param.Field[string]                                          `json:"private_key"`
+	Region     param.Field[interface{}]                                     `json:"region"`
+	Secret     param.Field[interface{}]                                     `json:"secret"`
+	Type       param.Field[RecordingStartRecordingsParamsStorageConfigType] `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username param.Field[string] `json:"username"`
 }
@@ -3068,6 +3222,8 @@ func (r RecordingStartRecordingsParamsStorageConfig) implementsRecordingStartRec
 // [realtime_kit.RecordingStartRecordingsParamsStorageConfigObject],
 // [realtime_kit.RecordingStartRecordingsParamsStorageConfigObject],
 // [realtime_kit.RecordingStartRecordingsParamsStorageConfigObject],
+// [realtime_kit.RecordingStartRecordingsParamsStorageConfigObject],
+// [realtime_kit.RecordingStartRecordingsParamsStorageConfigObject],
 // [RecordingStartRecordingsParamsStorageConfig].
 type RecordingStartRecordingsParamsStorageConfigUnion interface {
 	implementsRecordingStartRecordingsParamsStorageConfigUnion()
@@ -3079,6 +3235,9 @@ type RecordingStartRecordingsParamsStorageConfigObject struct {
 	//
 	// Note that this field is not readable by clients, only writeable.
 	AccessKey param.Field[string] `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID param.Field[string] `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod param.Field[RecordingStartRecordingsParamsStorageConfigObjectAuthMethod] `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -3098,8 +3257,8 @@ type RecordingStartRecordingsParamsStorageConfigObject struct {
 	PrivateKey param.Field[string] `json:"private_key"`
 	// Region of the storage medium.
 	Region param.Field[string] `json:"region"`
-	// Secret key of the storage medium. Similar to `access_key`, it is only writeable
-	// by clients, not readable.
+	// Secret key of the storage medium. Required for `aws` storage. Similar to
+	// `access_key`, it is only writeable by clients, not readable.
 	Secret param.Field[string]                                                `json:"secret"`
 	Type   param.Field[RecordingStartRecordingsParamsStorageConfigObjectType] `json:"type"`
 	// SSH destination server username for SFTP type storage medium
@@ -3167,11 +3326,12 @@ const (
 	RecordingStartRecordingsParamsStorageConfigTypeAzure        RecordingStartRecordingsParamsStorageConfigType = "azure"
 	RecordingStartRecordingsParamsStorageConfigTypeDigitalocean RecordingStartRecordingsParamsStorageConfigType = "digitalocean"
 	RecordingStartRecordingsParamsStorageConfigTypeSftp         RecordingStartRecordingsParamsStorageConfigType = "sftp"
+	RecordingStartRecordingsParamsStorageConfigTypeCloudflare   RecordingStartRecordingsParamsStorageConfigType = "cloudflare"
 )
 
 func (r RecordingStartRecordingsParamsStorageConfigType) IsKnown() bool {
 	switch r {
-	case RecordingStartRecordingsParamsStorageConfigTypeGcs, RecordingStartRecordingsParamsStorageConfigTypeAws, RecordingStartRecordingsParamsStorageConfigTypeAzure, RecordingStartRecordingsParamsStorageConfigTypeDigitalocean, RecordingStartRecordingsParamsStorageConfigTypeSftp:
+	case RecordingStartRecordingsParamsStorageConfigTypeGcs, RecordingStartRecordingsParamsStorageConfigTypeAws, RecordingStartRecordingsParamsStorageConfigTypeAzure, RecordingStartRecordingsParamsStorageConfigTypeDigitalocean, RecordingStartRecordingsParamsStorageConfigTypeSftp, RecordingStartRecordingsParamsStorageConfigTypeCloudflare:
 		return true
 	}
 	return false

@@ -37,7 +37,7 @@ func TestDeviceRegistrationListWithOptionalParams(t *testing.T) {
 			ID: cloudflare.F("id"),
 		}),
 		Include: cloudflare.F("include"),
-		PerPage: cloudflare.F(int64(0)),
+		PerPage: cloudflare.F(int64(1)),
 		Policy: cloudflare.F(zero_trust.DeviceRegistrationListParamsPolicy{
 			ID: cloudflare.F("11ffb86f-3f0c-4306-b4a2-e62f872b166a"),
 		}),

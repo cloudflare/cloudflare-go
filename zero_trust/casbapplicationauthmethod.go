@@ -135,6 +135,11 @@ func (r casbApplicationAuthMethodListResponseInstructionsJSON) RawJSON() string 
 
 type CasbApplicationAuthMethodListParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Environment to request (standard, fedramp). The result follows the account's
+	// FedRAMP entitlement: FedRAMP-enabled accounts always receive FedRAMP
+	// applications and other accounts receive standard applications. Any other
+	// non-empty value returns 400.
+	Environment param.Field[CasbApplicationAuthMethodListParamsEnvironment] `query:"environment"`
 	// A page number within the paginated result set.
 	Page param.Field[int64] `query:"page"`
 	// Number of results to return per page.
@@ -174,6 +179,25 @@ const (
 func (r CasbApplicationAuthMethodListParamsApplicationID) IsKnown() bool {
 	switch r {
 	case CasbApplicationAuthMethodListParamsApplicationIDAnthropic, CasbApplicationAuthMethodListParamsApplicationIDAws, CasbApplicationAuthMethodListParamsApplicationIDBitbucket, CasbApplicationAuthMethodListParamsApplicationIDBox, CasbApplicationAuthMethodListParamsApplicationIDConfluence, CasbApplicationAuthMethodListParamsApplicationIDDropbox, CasbApplicationAuthMethodListParamsApplicationIDGitHub, CasbApplicationAuthMethodListParamsApplicationIDGoogleCloudPlatform, CasbApplicationAuthMethodListParamsApplicationIDGoogleWorkspace, CasbApplicationAuthMethodListParamsApplicationIDJira, CasbApplicationAuthMethodListParamsApplicationIDMicrosoftInternal, CasbApplicationAuthMethodListParamsApplicationIDOpenAI, CasbApplicationAuthMethodListParamsApplicationIDSalesforce, CasbApplicationAuthMethodListParamsApplicationIDServicenow, CasbApplicationAuthMethodListParamsApplicationIDSlack, CasbApplicationAuthMethodListParamsApplicationIDZoom:
+		return true
+	}
+	return false
+}
+
+// Environment to request (standard, fedramp). The result follows the account's
+// FedRAMP entitlement: FedRAMP-enabled accounts always receive FedRAMP
+// applications and other accounts receive standard applications. Any other
+// non-empty value returns 400.
+type CasbApplicationAuthMethodListParamsEnvironment string
+
+const (
+	CasbApplicationAuthMethodListParamsEnvironmentFedramp  CasbApplicationAuthMethodListParamsEnvironment = "fedramp"
+	CasbApplicationAuthMethodListParamsEnvironmentStandard CasbApplicationAuthMethodListParamsEnvironment = "standard"
+)
+
+func (r CasbApplicationAuthMethodListParamsEnvironment) IsKnown() bool {
+	switch r {
+	case CasbApplicationAuthMethodListParamsEnvironmentFedramp, CasbApplicationAuthMethodListParamsEnvironmentStandard:
 		return true
 	}
 	return false

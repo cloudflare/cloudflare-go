@@ -15,7 +15,6 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/cloudflare-go/v7/packages/pagination"
 )
 
 // DeviceDeploymentGroupService contains methods and other services that help with
@@ -57,31 +56,20 @@ func (r *DeviceDeploymentGroupService) New(ctx context.Context, params DeviceDep
 
 // Lists all deployment groups for an account. Use deployment groups to assign
 // target WARP client versions to specific devices. This endpoint is in Beta.
-func (r *DeviceDeploymentGroupService) List(ctx context.Context, params DeviceDeploymentGroupListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[DeploymentGroup], err error) {
-	var raw *http.Response
+func (r *DeviceDeploymentGroupService) List(ctx context.Context, params DeviceDeploymentGroupListParams, opts ...option.RequestOption) (res *[]DeploymentGroup, err error) {
+	var env DeviceDeploymentGroupListResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
-	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	if params.AccountID.Value == "" {
 		err = errors.New("missing required account_id parameter")
 		return nil, err
 	}
 	path := fmt.Sprintf("accounts/%s/devices/deployment-groups", params.AccountID)
-	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, params, &env, opts...)
 	if err != nil {
 		return nil, err
 	}
-	err = cfg.Execute()
-	if err != nil {
-		return nil, err
-	}
-	res.SetPageConfig(cfg, raw)
+	res = &env.Result
 	return res, nil
-}
-
-// Lists all deployment groups for an account. Use deployment groups to assign
-// target WARP client versions to specific devices. This endpoint is in Beta.
-func (r *DeviceDeploymentGroupService) ListAutoPaging(ctx context.Context, params DeviceDeploymentGroupListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[DeploymentGroup] {
-	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
 }
 
 // Deletes a deployment group. Associated policies no longer apply and devices stop
@@ -350,6 +338,120 @@ func (r DeviceDeploymentGroupListParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type DeviceDeploymentGroupListResponseEnvelope struct {
+	Errors     []DeviceDeploymentGroupListResponseEnvelopeErrors   `json:"errors" api:"required"`
+	Messages   []DeviceDeploymentGroupListResponseEnvelopeMessages `json:"messages" api:"required"`
+	Result     []DeploymentGroup                                   `json:"result" api:"required"`
+	ResultInfo DeviceDeploymentGroupListResponseEnvelopeResultInfo `json:"result_info" api:"required"`
+	// Indicates whether the API call was successful.
+	Success bool                                          `json:"success" api:"required"`
+	JSON    deviceDeploymentGroupListResponseEnvelopeJSON `json:"-"`
+}
+
+// deviceDeploymentGroupListResponseEnvelopeJSON contains the JSON metadata for the
+// struct [DeviceDeploymentGroupListResponseEnvelope]
+type deviceDeploymentGroupListResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Result      apijson.Field
+	ResultInfo  apijson.Field
+	Success     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeploymentGroupListResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeploymentGroupListResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+// A message which can be returned in either the 'errors' or 'messages' fields in a
+// v4 API response.
+type DeviceDeploymentGroupListResponseEnvelopeErrors struct {
+	Code    int64                                               `json:"code" api:"required"`
+	Message string                                              `json:"message" api:"required"`
+	JSON    deviceDeploymentGroupListResponseEnvelopeErrorsJSON `json:"-"`
+}
+
+// deviceDeploymentGroupListResponseEnvelopeErrorsJSON contains the JSON metadata
+// for the struct [DeviceDeploymentGroupListResponseEnvelopeErrors]
+type deviceDeploymentGroupListResponseEnvelopeErrorsJSON struct {
+	Code        apijson.Field
+	Message     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeploymentGroupListResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeploymentGroupListResponseEnvelopeErrorsJSON) RawJSON() string {
+	return r.raw
+}
+
+// A message which can be returned in either the 'errors' or 'messages' fields in a
+// v4 API response.
+type DeviceDeploymentGroupListResponseEnvelopeMessages struct {
+	Code    int64                                                 `json:"code" api:"required"`
+	Message string                                                `json:"message" api:"required"`
+	JSON    deviceDeploymentGroupListResponseEnvelopeMessagesJSON `json:"-"`
+}
+
+// deviceDeploymentGroupListResponseEnvelopeMessagesJSON contains the JSON metadata
+// for the struct [DeviceDeploymentGroupListResponseEnvelopeMessages]
+type deviceDeploymentGroupListResponseEnvelopeMessagesJSON struct {
+	Code        apijson.Field
+	Message     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeploymentGroupListResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeploymentGroupListResponseEnvelopeMessagesJSON) RawJSON() string {
+	return r.raw
+}
+
+type DeviceDeploymentGroupListResponseEnvelopeResultInfo struct {
+	// Number of records in the response.
+	Count int64 `json:"count" api:"required"`
+	// The page size number of the response.
+	Page int64 `json:"page" api:"required"`
+	// The limit for the number of records in the response.
+	PerPage int64 `json:"per_page" api:"required"`
+	// Total number of records available.
+	TotalCount int64 `json:"total_count" api:"required"`
+	// Total number of pages available.
+	TotalPages int64                                                   `json:"total_pages"`
+	JSON       deviceDeploymentGroupListResponseEnvelopeResultInfoJSON `json:"-"`
+}
+
+// deviceDeploymentGroupListResponseEnvelopeResultInfoJSON contains the JSON
+// metadata for the struct [DeviceDeploymentGroupListResponseEnvelopeResultInfo]
+type deviceDeploymentGroupListResponseEnvelopeResultInfoJSON struct {
+	Count       apijson.Field
+	Page        apijson.Field
+	PerPage     apijson.Field
+	TotalCount  apijson.Field
+	TotalPages  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeploymentGroupListResponseEnvelopeResultInfo) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeploymentGroupListResponseEnvelopeResultInfoJSON) RawJSON() string {
+	return r.raw
 }
 
 type DeviceDeploymentGroupDeleteParams struct {

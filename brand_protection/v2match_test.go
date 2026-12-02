@@ -39,6 +39,7 @@ func TestV2MatchGetWithOptionalParams(t *testing.T) {
 		Offset:           cloudflare.F("offset"),
 		Order:            cloudflare.F(brand_protection.V2MatchGetParamsOrderAsc),
 		OrderBy:          cloudflare.F(brand_protection.V2MatchGetParamsOrderByDomain),
+		Quality:          cloudflare.F(brand_protection.V2MatchGetParamsQualityHigh),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

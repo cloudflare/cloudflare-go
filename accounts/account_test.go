@@ -62,13 +62,15 @@ func TestAccountUpdateWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Accounts.Update(context.TODO(), accounts.AccountUpdateParams{
 		AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-		ID:        cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-		Name:      cloudflare.F("Demo Account"),
-		ManagedBy: cloudflare.F(accounts.AccountUpdateParamsManagedBy{}),
-		Settings: cloudflare.F(accounts.AccountUpdateParamsSettings{
-			AbuseContactEmail: cloudflare.F("abuse_contact_email"),
-			EnforceTwofactor:  cloudflare.F(true),
-		}),
+		Account: accounts.AccountParam{
+			ID:        cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+			Name:      cloudflare.F("Demo Account"),
+			ManagedBy: cloudflare.F(accounts.AccountManagedByParam{}),
+			Settings: cloudflare.F(accounts.AccountSettingsParam{
+				AbuseContactEmail: cloudflare.F("abuse_contact_email"),
+				EnforceTwofactor:  cloudflare.F(true),
+			}),
+		},
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

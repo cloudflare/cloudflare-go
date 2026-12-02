@@ -42,7 +42,7 @@ func TestZoneCertificateNew(t *testing.T) {
 	}
 }
 
-func TestZoneCertificateList(t *testing.T) {
+func TestZoneCertificateListWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -57,7 +57,11 @@ func TestZoneCertificateList(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.OriginTLSClientAuth.ZoneCertificates.List(context.TODO(), origin_tls_client_auth.ZoneCertificateListParams{
-		ZoneID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		ZoneID:  cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		Limit:   cloudflare.F(int64(0)),
+		Offset:  cloudflare.F(int64(0)),
+		Page:    cloudflare.F(int64(1)),
+		PerPage: cloudflare.F(int64(0)),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

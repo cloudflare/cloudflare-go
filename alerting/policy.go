@@ -25,6 +25,7 @@ import (
 // the [NewPolicyService] method instead.
 type PolicyService struct {
 	Options []option.RequestOption
+	Email   *PolicyEmailService
 }
 
 // NewPolicyService generates a new service that applies the given options to each
@@ -33,6 +34,7 @@ type PolicyService struct {
 func NewPolicyService(opts ...option.RequestOption) (r *PolicyService) {
 	r = &PolicyService{}
 	r.Options = opts
+	r.Email = NewPolicyEmailService(opts...)
 	return
 }
 
@@ -136,6 +138,23 @@ func (r *PolicyService) Get(ctx context.Context, policyID string, query PolicyGe
 	}
 	res = &env.Result
 	return res, nil
+}
+
+// Send a test notification for a policy to verify delivery mechanisms are working
+// as expected.
+func (r *PolicyService) Test(ctx context.Context, policyID string, params PolicyTestParams, opts ...option.RequestOption) (res *PolicyTestResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if policyID == "" {
+		err = errors.New("missing required policy_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/alerting/v3/policies/%s/test", params.AccountID, policyID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
+	return res, err
 }
 
 // List of IDs that will be used when dispatching a notification. IDs for email
@@ -276,7 +295,10 @@ type Policy struct {
 	AlertInterval string `json:"alert_interval"`
 	// Refers to which event will trigger a Notification dispatch. You can use the
 	// endpoint to get available alert types which then will give you a list of
-	// possible values.
+	// possible values. This enum lists every alert type, not the ones a given account
+	// can create, since some types depend on entitlements or account type. To get the
+	// alert types an account can create, call
+	// `GET /accounts/{account_id}/alerting/v3/available_alerts`.
 	AlertType PolicyAlertType `json:"alert_type"`
 	Created   time.Time       `json:"created" format:"date-time"`
 	// Optional description for the Notification policy.
@@ -322,7 +344,10 @@ func (r policyJSON) RawJSON() string {
 
 // Refers to which event will trigger a Notification dispatch. You can use the
 // endpoint to get available alert types which then will give you a list of
-// possible values.
+// possible values. This enum lists every alert type, not the ones a given account
+// can create, since some types depend on entitlements or account type. To get the
+// alert types an account can create, call
+// `GET /accounts/{account_id}/alerting/v3/available_alerts`.
 type PolicyAlertType string
 
 const (
@@ -331,7 +356,10 @@ const (
 	PolicyAlertTypeAdvancedDDoSAttackL4Alert                     PolicyAlertType = "advanced_ddos_attack_l4_alert"
 	PolicyAlertTypeAdvancedDDoSAttackL7Alert                     PolicyAlertType = "advanced_ddos_attack_l7_alert"
 	PolicyAlertTypeAdvancedHTTPAlertError                        PolicyAlertType = "advanced_http_alert_error"
+	PolicyAlertTypeAttackLifecycle                               PolicyAlertType = "attack_lifecycle"
+	PolicyAlertTypeBGPAdvertisementChange                        PolicyAlertType = "bgp_advertisement_change"
 	PolicyAlertTypeBGPHijackNotification                         PolicyAlertType = "bgp_hijack_notification"
+	PolicyAlertTypeBillingBudgetAlert                            PolicyAlertType = "billing_budget_alert"
 	PolicyAlertTypeBillingUsageAlert                             PolicyAlertType = "billing_usage_alert"
 	PolicyAlertTypeBlockNotificationBlockRemoved                 PolicyAlertType = "block_notification_block_removed"
 	PolicyAlertTypeBlockNotificationNewBlock                     PolicyAlertType = "block_notification_new_block"
@@ -339,17 +367,25 @@ const (
 	PolicyAlertTypeBotTrafficBasicAlert                          PolicyAlertType = "bot_traffic_basic_alert"
 	PolicyAlertTypeBrandProtectionAlert                          PolicyAlertType = "brand_protection_alert"
 	PolicyAlertTypeBrandProtectionDigest                         PolicyAlertType = "brand_protection_digest"
+	PolicyAlertTypeCasbWeeklyDigest                              PolicyAlertType = "casb_weekly_digest"
 	PolicyAlertTypeClickhouseAlertFwAnomaly                      PolicyAlertType = "clickhouse_alert_fw_anomaly"
 	PolicyAlertTypeClickhouseAlertFwEntAnomaly                   PolicyAlertType = "clickhouse_alert_fw_ent_anomaly"
+	PolicyAlertTypeClosedPortScanAlert                           PolicyAlertType = "closed_port_scan_alert"
 	PolicyAlertTypeCloudforceOneRequestNotification              PolicyAlertType = "cloudforce_one_request_notification"
+	PolicyAlertTypeCmdManagedDefenseNotification                 PolicyAlertType = "cmd_managed_defense_notification"
 	PolicyAlertTypeCNIMaintenanceNotification                    PolicyAlertType = "cni_maintenance_notification"
+	PolicyAlertTypeContainersSecurityAlert                       PolicyAlertType = "containers_security_alert"
 	PolicyAlertTypeCustomAnalytics                               PolicyAlertType = "custom_analytics"
 	PolicyAlertTypeCustomBotDetectionAlert                       PolicyAlertType = "custom_bot_detection_alert"
 	PolicyAlertTypeCustomSSLCertificateEventType                 PolicyAlertType = "custom_ssl_certificate_event_type"
 	PolicyAlertTypeDedicatedSSLCertificateEventType              PolicyAlertType = "dedicated_ssl_certificate_event_type"
 	PolicyAlertTypeDeviceConnectivityAnomalyAlert                PolicyAlertType = "device_connectivity_anomaly_alert"
+	PolicyAlertTypeDEXDeviceConnectivityAlert                    PolicyAlertType = "dex_device_connectivity_alert"
+	PolicyAlertTypeDEXSyntheticTestAvailabilityAlert             PolicyAlertType = "dex_synthetic_test_availability_alert"
+	PolicyAlertTypeDEXSyntheticTestLatencyAlert                  PolicyAlertType = "dex_synthetic_test_latency_alert"
 	PolicyAlertTypeDosAttackL4                                   PolicyAlertType = "dos_attack_l4"
 	PolicyAlertTypeDosAttackL7                                   PolicyAlertType = "dos_attack_l7"
+	PolicyAlertTypeExecutiveCommunications                       PolicyAlertType = "executive_communications"
 	PolicyAlertTypeExpiringServiceTokenAlert                     PolicyAlertType = "expiring_service_token_alert"
 	PolicyAlertTypeFailingLogpushJobDisabledAlert                PolicyAlertType = "failing_logpush_job_disabled_alert"
 	PolicyAlertTypeFbmAutoAdvertisement                          PolicyAlertType = "fbm_auto_advertisement"
@@ -362,13 +398,18 @@ const (
 	PolicyAlertTypeImageNotification                             PolicyAlertType = "image_notification"
 	PolicyAlertTypeImageResizingNotification                     PolicyAlertType = "image_resizing_notification"
 	PolicyAlertTypeIncidentAlert                                 PolicyAlertType = "incident_alert"
+	PolicyAlertTypeLeakedServiceTokenAlert                       PolicyAlertType = "leaked_service_token_alert"
 	PolicyAlertTypeLoadBalancingHealthAlert                      PolicyAlertType = "load_balancing_health_alert"
 	PolicyAlertTypeLoadBalancingPoolEnablementAlert              PolicyAlertType = "load_balancing_pool_enablement_alert"
+	PolicyAlertTypeLogExplorerIngestRateLimit                    PolicyAlertType = "log_explorer_ingest_rate_limit"
+	PolicyAlertTypeLogExplorerScheduledQueryResultsAlert         PolicyAlertType = "log_explorer_scheduled_query_results_alert"
 	PolicyAlertTypeLogoMatchAlert                                PolicyAlertType = "logo_match_alert"
+	PolicyAlertTypeMagicEndpointHealthcheckAlert                 PolicyAlertType = "magic_endpoint_healthcheck_alert"
 	PolicyAlertTypeMagicTunnelHealthCheckEvent                   PolicyAlertType = "magic_tunnel_health_check_event"
 	PolicyAlertTypeMagicWANTunnelHealth                          PolicyAlertType = "magic_wan_tunnel_health"
 	PolicyAlertTypeMaintenanceEventNotification                  PolicyAlertType = "maintenance_event_notification"
 	PolicyAlertTypeMTLSCertificateStoreCertificateExpirationType PolicyAlertType = "mtls_certificate_store_certificate_expiration_type"
+	PolicyAlertTypeOpenPortScanAlert                             PolicyAlertType = "open_port_scan_alert"
 	PolicyAlertTypePagesEventAlert                               PolicyAlertType = "pages_event_alert"
 	PolicyAlertTypeRadarNotification                             PolicyAlertType = "radar_notification"
 	PolicyAlertTypeRealOriginMonitoring                          PolicyAlertType = "real_origin_monitoring"
@@ -386,6 +427,9 @@ const (
 	PolicyAlertTypeSecondaryDNSZoneValidationWarning             PolicyAlertType = "secondary_dns_zone_validation_warning"
 	PolicyAlertTypeSecurityInsightsAlert                         PolicyAlertType = "security_insights_alert"
 	PolicyAlertTypeSentinelAlert                                 PolicyAlertType = "sentinel_alert"
+	PolicyAlertTypeStakeoutCredentialLeakAlert                   PolicyAlertType = "stakeout_credential_leak_alert"
+	PolicyAlertTypeStakeoutSavedQueryDailyDigestAlert            PolicyAlertType = "stakeout_saved_query_daily_digest_alert"
+	PolicyAlertTypeStakeoutSavedQueryImmediateAlert              PolicyAlertType = "stakeout_saved_query_immediate_alert"
 	PolicyAlertTypeStreamLiveNotifications                       PolicyAlertType = "stream_live_notifications"
 	PolicyAlertTypeSyntheticTestLatencyAlert                     PolicyAlertType = "synthetic_test_latency_alert"
 	PolicyAlertTypeSyntheticTestLowAvailabilityAlert             PolicyAlertType = "synthetic_test_low_availability_alert"
@@ -394,12 +438,15 @@ const (
 	PolicyAlertTypeTunnelUpdateEvent                             PolicyAlertType = "tunnel_update_event"
 	PolicyAlertTypeUniversalSSLEventType                         PolicyAlertType = "universal_ssl_event_type"
 	PolicyAlertTypeWebAnalyticsMetricsUpdate                     PolicyAlertType = "web_analytics_metrics_update"
+	PolicyAlertTypeWorkersForPlatformsSecurityAlert              PolicyAlertType = "workers_for_platforms_security_alert"
+	PolicyAlertTypeWorkersObservabilityAlert                     PolicyAlertType = "workers_observability_alert"
+	PolicyAlertTypeWorkersObservabilityRealTimeIssue             PolicyAlertType = "workers_observability_real_time_issue"
 	PolicyAlertTypeZoneAopCustomCertificateExpirationType        PolicyAlertType = "zone_aop_custom_certificate_expiration_type"
 )
 
 func (r PolicyAlertType) IsKnown() bool {
 	switch r {
-	case PolicyAlertTypeAbuseReportAlert, PolicyAlertTypeAccessCustomCertificateExpirationType, PolicyAlertTypeAdvancedDDoSAttackL4Alert, PolicyAlertTypeAdvancedDDoSAttackL7Alert, PolicyAlertTypeAdvancedHTTPAlertError, PolicyAlertTypeBGPHijackNotification, PolicyAlertTypeBillingUsageAlert, PolicyAlertTypeBlockNotificationBlockRemoved, PolicyAlertTypeBlockNotificationNewBlock, PolicyAlertTypeBlockNotificationReviewRejected, PolicyAlertTypeBotTrafficBasicAlert, PolicyAlertTypeBrandProtectionAlert, PolicyAlertTypeBrandProtectionDigest, PolicyAlertTypeClickhouseAlertFwAnomaly, PolicyAlertTypeClickhouseAlertFwEntAnomaly, PolicyAlertTypeCloudforceOneRequestNotification, PolicyAlertTypeCNIMaintenanceNotification, PolicyAlertTypeCustomAnalytics, PolicyAlertTypeCustomBotDetectionAlert, PolicyAlertTypeCustomSSLCertificateEventType, PolicyAlertTypeDedicatedSSLCertificateEventType, PolicyAlertTypeDeviceConnectivityAnomalyAlert, PolicyAlertTypeDosAttackL4, PolicyAlertTypeDosAttackL7, PolicyAlertTypeExpiringServiceTokenAlert, PolicyAlertTypeFailingLogpushJobDisabledAlert, PolicyAlertTypeFbmAutoAdvertisement, PolicyAlertTypeFbmDosdAttack, PolicyAlertTypeFbmVolumetricAttack, PolicyAlertTypeHealthCheckStatusNotification, PolicyAlertTypeHostnameAopCustomCertificateExpirationType, PolicyAlertTypeHTTPAlertEdgeError, PolicyAlertTypeHTTPAlertOriginError, PolicyAlertTypeImageNotification, PolicyAlertTypeImageResizingNotification, PolicyAlertTypeIncidentAlert, PolicyAlertTypeLoadBalancingHealthAlert, PolicyAlertTypeLoadBalancingPoolEnablementAlert, PolicyAlertTypeLogoMatchAlert, PolicyAlertTypeMagicTunnelHealthCheckEvent, PolicyAlertTypeMagicWANTunnelHealth, PolicyAlertTypeMaintenanceEventNotification, PolicyAlertTypeMTLSCertificateStoreCertificateExpirationType, PolicyAlertTypePagesEventAlert, PolicyAlertTypeRadarNotification, PolicyAlertTypeRealOriginMonitoring, PolicyAlertTypeScriptmonitorAlertNewCodeChangeDetections, PolicyAlertTypeScriptmonitorAlertNewHosts, PolicyAlertTypeScriptmonitorAlertNewMaliciousHosts, PolicyAlertTypeScriptmonitorAlertNewMaliciousScripts, PolicyAlertTypeScriptmonitorAlertNewMaliciousURL, PolicyAlertTypeScriptmonitorAlertNewMaxLengthResourceURL, PolicyAlertTypeScriptmonitorAlertNewResources, PolicyAlertTypeSecondaryDNSAllPrimariesFailing, PolicyAlertTypeSecondaryDNSPrimariesFailing, PolicyAlertTypeSecondaryDNSWarning, PolicyAlertTypeSecondaryDNSZoneSuccessfullyUpdated, PolicyAlertTypeSecondaryDNSZoneValidationWarning, PolicyAlertTypeSecurityInsightsAlert, PolicyAlertTypeSentinelAlert, PolicyAlertTypeStreamLiveNotifications, PolicyAlertTypeSyntheticTestLatencyAlert, PolicyAlertTypeSyntheticTestLowAvailabilityAlert, PolicyAlertTypeTrafficAnomaliesAlert, PolicyAlertTypeTunnelHealthEvent, PolicyAlertTypeTunnelUpdateEvent, PolicyAlertTypeUniversalSSLEventType, PolicyAlertTypeWebAnalyticsMetricsUpdate, PolicyAlertTypeZoneAopCustomCertificateExpirationType:
+	case PolicyAlertTypeAbuseReportAlert, PolicyAlertTypeAccessCustomCertificateExpirationType, PolicyAlertTypeAdvancedDDoSAttackL4Alert, PolicyAlertTypeAdvancedDDoSAttackL7Alert, PolicyAlertTypeAdvancedHTTPAlertError, PolicyAlertTypeAttackLifecycle, PolicyAlertTypeBGPAdvertisementChange, PolicyAlertTypeBGPHijackNotification, PolicyAlertTypeBillingBudgetAlert, PolicyAlertTypeBillingUsageAlert, PolicyAlertTypeBlockNotificationBlockRemoved, PolicyAlertTypeBlockNotificationNewBlock, PolicyAlertTypeBlockNotificationReviewRejected, PolicyAlertTypeBotTrafficBasicAlert, PolicyAlertTypeBrandProtectionAlert, PolicyAlertTypeBrandProtectionDigest, PolicyAlertTypeCasbWeeklyDigest, PolicyAlertTypeClickhouseAlertFwAnomaly, PolicyAlertTypeClickhouseAlertFwEntAnomaly, PolicyAlertTypeClosedPortScanAlert, PolicyAlertTypeCloudforceOneRequestNotification, PolicyAlertTypeCmdManagedDefenseNotification, PolicyAlertTypeCNIMaintenanceNotification, PolicyAlertTypeContainersSecurityAlert, PolicyAlertTypeCustomAnalytics, PolicyAlertTypeCustomBotDetectionAlert, PolicyAlertTypeCustomSSLCertificateEventType, PolicyAlertTypeDedicatedSSLCertificateEventType, PolicyAlertTypeDeviceConnectivityAnomalyAlert, PolicyAlertTypeDEXDeviceConnectivityAlert, PolicyAlertTypeDEXSyntheticTestAvailabilityAlert, PolicyAlertTypeDEXSyntheticTestLatencyAlert, PolicyAlertTypeDosAttackL4, PolicyAlertTypeDosAttackL7, PolicyAlertTypeExecutiveCommunications, PolicyAlertTypeExpiringServiceTokenAlert, PolicyAlertTypeFailingLogpushJobDisabledAlert, PolicyAlertTypeFbmAutoAdvertisement, PolicyAlertTypeFbmDosdAttack, PolicyAlertTypeFbmVolumetricAttack, PolicyAlertTypeHealthCheckStatusNotification, PolicyAlertTypeHostnameAopCustomCertificateExpirationType, PolicyAlertTypeHTTPAlertEdgeError, PolicyAlertTypeHTTPAlertOriginError, PolicyAlertTypeImageNotification, PolicyAlertTypeImageResizingNotification, PolicyAlertTypeIncidentAlert, PolicyAlertTypeLeakedServiceTokenAlert, PolicyAlertTypeLoadBalancingHealthAlert, PolicyAlertTypeLoadBalancingPoolEnablementAlert, PolicyAlertTypeLogExplorerIngestRateLimit, PolicyAlertTypeLogExplorerScheduledQueryResultsAlert, PolicyAlertTypeLogoMatchAlert, PolicyAlertTypeMagicEndpointHealthcheckAlert, PolicyAlertTypeMagicTunnelHealthCheckEvent, PolicyAlertTypeMagicWANTunnelHealth, PolicyAlertTypeMaintenanceEventNotification, PolicyAlertTypeMTLSCertificateStoreCertificateExpirationType, PolicyAlertTypeOpenPortScanAlert, PolicyAlertTypePagesEventAlert, PolicyAlertTypeRadarNotification, PolicyAlertTypeRealOriginMonitoring, PolicyAlertTypeScriptmonitorAlertNewCodeChangeDetections, PolicyAlertTypeScriptmonitorAlertNewHosts, PolicyAlertTypeScriptmonitorAlertNewMaliciousHosts, PolicyAlertTypeScriptmonitorAlertNewMaliciousScripts, PolicyAlertTypeScriptmonitorAlertNewMaliciousURL, PolicyAlertTypeScriptmonitorAlertNewMaxLengthResourceURL, PolicyAlertTypeScriptmonitorAlertNewResources, PolicyAlertTypeSecondaryDNSAllPrimariesFailing, PolicyAlertTypeSecondaryDNSPrimariesFailing, PolicyAlertTypeSecondaryDNSWarning, PolicyAlertTypeSecondaryDNSZoneSuccessfullyUpdated, PolicyAlertTypeSecondaryDNSZoneValidationWarning, PolicyAlertTypeSecurityInsightsAlert, PolicyAlertTypeSentinelAlert, PolicyAlertTypeStakeoutCredentialLeakAlert, PolicyAlertTypeStakeoutSavedQueryDailyDigestAlert, PolicyAlertTypeStakeoutSavedQueryImmediateAlert, PolicyAlertTypeStreamLiveNotifications, PolicyAlertTypeSyntheticTestLatencyAlert, PolicyAlertTypeSyntheticTestLowAvailabilityAlert, PolicyAlertTypeTrafficAnomaliesAlert, PolicyAlertTypeTunnelHealthEvent, PolicyAlertTypeTunnelUpdateEvent, PolicyAlertTypeUniversalSSLEventType, PolicyAlertTypeWebAnalyticsMetricsUpdate, PolicyAlertTypeWorkersForPlatformsSecurityAlert, PolicyAlertTypeWorkersObservabilityAlert, PolicyAlertTypeWorkersObservabilityRealTimeIssue, PolicyAlertTypeZoneAopCustomCertificateExpirationType:
 		return true
 	}
 	return false
@@ -421,8 +468,31 @@ type PolicyFilter struct {
 	AirportCode []string `json:"airport_code"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferences []string `json:"alert_trigger_preferences"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such
+	// as `4h`. custom_analytics requires it when alert_trigger_preferences is slo,
+	// zscore_spike, zscore_drop or zscore_spike_and_drop. There it must be at most
+	// 24h, and for the z-score types at least six times
+	// alert_trigger_preferences_short_window.
+	AlertTriggerPreferencesLongWindow []string `json:"alert_trigger_preferences_long_window"`
+	// Usage depends on specific alert type. Takes at most one value, a number as a
+	// string.
+	AlertTriggerPreferencesMinimumThreshold []string `json:"alert_trigger_preferences_minimum_threshold"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one
+	// value, the operator that compares the result with
+	// alert_trigger_preferences_value. It must be `<` unless alert_trigger_preferences
+	// is threshold.
+	AlertTriggerPreferencesOperator []PolicyFilterAlertTriggerPreferencesOperator `json:"alert_trigger_preferences_operator"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such
+	// as `5m`. custom_analytics requires it, and it must be at least 1m there.
+	// queues_lag_alert requires it, at least 5m.
+	AlertTriggerPreferencesShortWindow []string `json:"alert_trigger_preferences_short_window"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferencesValue []string `json:"alert_trigger_preferences_value"`
+	// Used for configuring magic_endpoint_healthcheck_alert. Takes one or more health
+	// check IDs, each a UUID. That alert type requires check_id together with
+	// alert_trigger_preferences set to slo, a numeric alert_trigger_preferences_value,
+	// and selectors set to failures.
+	CheckID []string `json:"check_id" format:"uuid"`
 	// Used for configuring load_balancing_pool_enablement_alert
 	Enabled []string `json:"enabled"`
 	// Used for configuring pages_event_alert
@@ -433,6 +503,12 @@ type PolicyFilter struct {
 	EventSource []string `json:"event_source"`
 	// Usage depends on specific alert type
 	EventType []string `json:"event_type"`
+	// Used for configuring custom_analytics when source is sql_api. Other sources
+	// reject it. Takes at most one value, how often the query runs, as a duration in
+	// whole seconds such as `5m`. It can't be shorter than the minimum for the query,
+	// which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it
+	// to that minimum.
+	ExecutionInterval []string `json:"execution_interval"`
 	// Usage depends on specific alert type
 	GroupBy []string `json:"group_by"`
 	// Used for configuring health_check_status_notification
@@ -465,6 +541,10 @@ type PolicyFilter struct {
 	ProjectID []string `json:"project_id"`
 	// Used for configuring advanced_ddos_attack_l4_alert
 	Protocol []string `json:"protocol"`
+	// Used for configuring stakeout_saved_query_daily_digest_alert and
+	// stakeout_saved_query_immediate_alert, which require it. Takes exactly one value,
+	// the saved query ID.
+	QueryID []string `json:"query_id"`
 	// Usage depends on specific alert type
 	QueryTag []string `json:"query_tag"`
 	// Used for configuring advanced_ddos_attack_l7_alert
@@ -475,6 +555,9 @@ type PolicyFilter struct {
 	Services []string `json:"services"`
 	// Usage depends on specific alert type
 	Slo []string `json:"slo"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one
+	// value, the dataset the alert queries.
+	Source []PolicyFilterSource `json:"source"`
 	// Used for configuring health_check_status_notification
 	Status []string `json:"status"`
 	// Used for configuring advanced_ddos_attack_l7_alert
@@ -486,6 +569,9 @@ type PolicyFilter struct {
 	// Access service token IDs to include for expiring_service_token_alert. Omit this
 	// property to include all current and future service tokens.
 	TokenID []string `json:"token_id"`
+	// Used for configuring billing_budget_alert. Takes exactly one value, the budget
+	// threshold in US dollars, as a string greater than zero.
+	TotalSpendDollars []string `json:"total_spend_dollars"`
 	// Used for configuring traffic_anomalies_alert
 	TrafficExclusions []PolicyFilterTrafficExclusion `json:"traffic_exclusions"`
 	// Used for configuring tunnel_health_event
@@ -503,52 +589,61 @@ type PolicyFilter struct {
 
 // policyFilterJSON contains the JSON metadata for the struct [PolicyFilter]
 type policyFilterJSON struct {
-	Actions                      apijson.Field
-	AffectedASNs                 apijson.Field
-	AffectedComponents           apijson.Field
-	AffectedLocations            apijson.Field
-	AirportCode                  apijson.Field
-	AlertTriggerPreferences      apijson.Field
-	AlertTriggerPreferencesValue apijson.Field
-	Enabled                      apijson.Field
-	Environment                  apijson.Field
-	Event                        apijson.Field
-	EventSource                  apijson.Field
-	EventType                    apijson.Field
-	GroupBy                      apijson.Field
-	HealthCheckID                apijson.Field
-	IncidentImpact               apijson.Field
-	InputID                      apijson.Field
-	InsightClass                 apijson.Field
-	Limit                        apijson.Field
-	LogoTag                      apijson.Field
-	MegabitsPerSecond            apijson.Field
-	NewHealth                    apijson.Field
-	NewStatus                    apijson.Field
-	PacketsPerSecond             apijson.Field
-	PoolID                       apijson.Field
-	POPNames                     apijson.Field
-	Product                      apijson.Field
-	ProjectID                    apijson.Field
-	Protocol                     apijson.Field
-	QueryTag                     apijson.Field
-	RequestsPerSecond            apijson.Field
-	Selectors                    apijson.Field
-	Services                     apijson.Field
-	Slo                          apijson.Field
-	Status                       apijson.Field
-	TargetHostname               apijson.Field
-	TargetIP                     apijson.Field
-	TargetZoneName               apijson.Field
-	TokenID                      apijson.Field
-	TrafficExclusions            apijson.Field
-	TunnelID                     apijson.Field
-	TunnelName                   apijson.Field
-	Type                         apijson.Field
-	Where                        apijson.Field
-	Zones                        apijson.Field
-	raw                          string
-	ExtraFields                  map[string]apijson.Field
+	Actions                                 apijson.Field
+	AffectedASNs                            apijson.Field
+	AffectedComponents                      apijson.Field
+	AffectedLocations                       apijson.Field
+	AirportCode                             apijson.Field
+	AlertTriggerPreferences                 apijson.Field
+	AlertTriggerPreferencesLongWindow       apijson.Field
+	AlertTriggerPreferencesMinimumThreshold apijson.Field
+	AlertTriggerPreferencesOperator         apijson.Field
+	AlertTriggerPreferencesShortWindow      apijson.Field
+	AlertTriggerPreferencesValue            apijson.Field
+	CheckID                                 apijson.Field
+	Enabled                                 apijson.Field
+	Environment                             apijson.Field
+	Event                                   apijson.Field
+	EventSource                             apijson.Field
+	EventType                               apijson.Field
+	ExecutionInterval                       apijson.Field
+	GroupBy                                 apijson.Field
+	HealthCheckID                           apijson.Field
+	IncidentImpact                          apijson.Field
+	InputID                                 apijson.Field
+	InsightClass                            apijson.Field
+	Limit                                   apijson.Field
+	LogoTag                                 apijson.Field
+	MegabitsPerSecond                       apijson.Field
+	NewHealth                               apijson.Field
+	NewStatus                               apijson.Field
+	PacketsPerSecond                        apijson.Field
+	PoolID                                  apijson.Field
+	POPNames                                apijson.Field
+	Product                                 apijson.Field
+	ProjectID                               apijson.Field
+	Protocol                                apijson.Field
+	QueryID                                 apijson.Field
+	QueryTag                                apijson.Field
+	RequestsPerSecond                       apijson.Field
+	Selectors                               apijson.Field
+	Services                                apijson.Field
+	Slo                                     apijson.Field
+	Source                                  apijson.Field
+	Status                                  apijson.Field
+	TargetHostname                          apijson.Field
+	TargetIP                                apijson.Field
+	TargetZoneName                          apijson.Field
+	TokenID                                 apijson.Field
+	TotalSpendDollars                       apijson.Field
+	TrafficExclusions                       apijson.Field
+	TunnelID                                apijson.Field
+	TunnelName                              apijson.Field
+	Type                                    apijson.Field
+	Where                                   apijson.Field
+	Zones                                   apijson.Field
+	raw                                     string
+	ExtraFields                             map[string]apijson.Field
 }
 
 func (r *PolicyFilter) UnmarshalJSON(data []byte) (err error) {
@@ -557,6 +652,25 @@ func (r *PolicyFilter) UnmarshalJSON(data []byte) (err error) {
 
 func (r policyFilterJSON) RawJSON() string {
 	return r.raw
+}
+
+type PolicyFilterAlertTriggerPreferencesOperator string
+
+const (
+	PolicyFilterAlertTriggerPreferencesOperatorLess            PolicyFilterAlertTriggerPreferencesOperator = "<"
+	PolicyFilterAlertTriggerPreferencesOperatorGreater         PolicyFilterAlertTriggerPreferencesOperator = ">"
+	PolicyFilterAlertTriggerPreferencesOperatorLessOrEquals    PolicyFilterAlertTriggerPreferencesOperator = "<="
+	PolicyFilterAlertTriggerPreferencesOperatorGreaterOrEquals PolicyFilterAlertTriggerPreferencesOperator = ">="
+	PolicyFilterAlertTriggerPreferencesOperatorEquals          PolicyFilterAlertTriggerPreferencesOperator = "=="
+	PolicyFilterAlertTriggerPreferencesOperatorNotEquals       PolicyFilterAlertTriggerPreferencesOperator = "!="
+)
+
+func (r PolicyFilterAlertTriggerPreferencesOperator) IsKnown() bool {
+	switch r {
+	case PolicyFilterAlertTriggerPreferencesOperatorLess, PolicyFilterAlertTriggerPreferencesOperatorGreater, PolicyFilterAlertTriggerPreferencesOperatorLessOrEquals, PolicyFilterAlertTriggerPreferencesOperatorGreaterOrEquals, PolicyFilterAlertTriggerPreferencesOperatorEquals, PolicyFilterAlertTriggerPreferencesOperatorNotEquals:
+		return true
+	}
+	return false
 }
 
 type PolicyFilterIncidentImpact string
@@ -571,6 +685,21 @@ const (
 func (r PolicyFilterIncidentImpact) IsKnown() bool {
 	switch r {
 	case PolicyFilterIncidentImpactIncidentImpactNone, PolicyFilterIncidentImpactIncidentImpactMinor, PolicyFilterIncidentImpactIncidentImpactMajor, PolicyFilterIncidentImpactIncidentImpactCritical:
+		return true
+	}
+	return false
+}
+
+type PolicyFilterSource string
+
+const (
+	PolicyFilterSourceWorkersAnalyticsEngine PolicyFilterSource = "workers_analytics_engine"
+	PolicyFilterSourceSqlAPI                 PolicyFilterSource = "sql_api"
+)
+
+func (r PolicyFilterSource) IsKnown() bool {
+	switch r {
+	case PolicyFilterSourceWorkersAnalyticsEngine, PolicyFilterSourceSqlAPI:
 		return true
 	}
 	return false
@@ -606,8 +735,31 @@ type PolicyFilterParam struct {
 	AirportCode param.Field[[]string] `json:"airport_code"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferences param.Field[[]string] `json:"alert_trigger_preferences"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such
+	// as `4h`. custom_analytics requires it when alert_trigger_preferences is slo,
+	// zscore_spike, zscore_drop or zscore_spike_and_drop. There it must be at most
+	// 24h, and for the z-score types at least six times
+	// alert_trigger_preferences_short_window.
+	AlertTriggerPreferencesLongWindow param.Field[[]string] `json:"alert_trigger_preferences_long_window"`
+	// Usage depends on specific alert type. Takes at most one value, a number as a
+	// string.
+	AlertTriggerPreferencesMinimumThreshold param.Field[[]string] `json:"alert_trigger_preferences_minimum_threshold"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one
+	// value, the operator that compares the result with
+	// alert_trigger_preferences_value. It must be `<` unless alert_trigger_preferences
+	// is threshold.
+	AlertTriggerPreferencesOperator param.Field[[]PolicyFilterAlertTriggerPreferencesOperator] `json:"alert_trigger_preferences_operator"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such
+	// as `5m`. custom_analytics requires it, and it must be at least 1m there.
+	// queues_lag_alert requires it, at least 5m.
+	AlertTriggerPreferencesShortWindow param.Field[[]string] `json:"alert_trigger_preferences_short_window"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferencesValue param.Field[[]string] `json:"alert_trigger_preferences_value"`
+	// Used for configuring magic_endpoint_healthcheck_alert. Takes one or more health
+	// check IDs, each a UUID. That alert type requires check_id together with
+	// alert_trigger_preferences set to slo, a numeric alert_trigger_preferences_value,
+	// and selectors set to failures.
+	CheckID param.Field[[]string] `json:"check_id" format:"uuid"`
 	// Used for configuring load_balancing_pool_enablement_alert
 	Enabled param.Field[[]string] `json:"enabled"`
 	// Used for configuring pages_event_alert
@@ -618,6 +770,12 @@ type PolicyFilterParam struct {
 	EventSource param.Field[[]string] `json:"event_source"`
 	// Usage depends on specific alert type
 	EventType param.Field[[]string] `json:"event_type"`
+	// Used for configuring custom_analytics when source is sql_api. Other sources
+	// reject it. Takes at most one value, how often the query runs, as a duration in
+	// whole seconds such as `5m`. It can't be shorter than the minimum for the query,
+	// which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it
+	// to that minimum.
+	ExecutionInterval param.Field[[]string] `json:"execution_interval"`
 	// Usage depends on specific alert type
 	GroupBy param.Field[[]string] `json:"group_by"`
 	// Used for configuring health_check_status_notification
@@ -650,6 +808,10 @@ type PolicyFilterParam struct {
 	ProjectID param.Field[[]string] `json:"project_id"`
 	// Used for configuring advanced_ddos_attack_l4_alert
 	Protocol param.Field[[]string] `json:"protocol"`
+	// Used for configuring stakeout_saved_query_daily_digest_alert and
+	// stakeout_saved_query_immediate_alert, which require it. Takes exactly one value,
+	// the saved query ID.
+	QueryID param.Field[[]string] `json:"query_id"`
 	// Usage depends on specific alert type
 	QueryTag param.Field[[]string] `json:"query_tag"`
 	// Used for configuring advanced_ddos_attack_l7_alert
@@ -660,6 +822,9 @@ type PolicyFilterParam struct {
 	Services param.Field[[]string] `json:"services"`
 	// Usage depends on specific alert type
 	Slo param.Field[[]string] `json:"slo"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one
+	// value, the dataset the alert queries.
+	Source param.Field[[]PolicyFilterSource] `json:"source"`
 	// Used for configuring health_check_status_notification
 	Status param.Field[[]string] `json:"status"`
 	// Used for configuring advanced_ddos_attack_l7_alert
@@ -671,6 +836,9 @@ type PolicyFilterParam struct {
 	// Access service token IDs to include for expiring_service_token_alert. Omit this
 	// property to include all current and future service tokens.
 	TokenID param.Field[[]string] `json:"token_id"`
+	// Used for configuring billing_budget_alert. Takes exactly one value, the budget
+	// threshold in US dollars, as a string greater than zero.
+	TotalSpendDollars param.Field[[]string] `json:"total_spend_dollars"`
 	// Used for configuring traffic_anomalies_alert
 	TrafficExclusions param.Field[[]PolicyFilterTrafficExclusion] `json:"traffic_exclusions"`
 	// Used for configuring tunnel_health_event
@@ -853,12 +1021,102 @@ func (r policyDeleteResponseResultInfoJSON) RawJSON() string {
 	return r.raw
 }
 
+type PolicyTestResponse struct {
+	Errors   []PolicyTestResponseError   `json:"errors" api:"required"`
+	Messages []PolicyTestResponseMessage `json:"messages" api:"required"`
+	// Whether the API call was successful
+	Success PolicyTestResponseSuccess `json:"success" api:"required"`
+	JSON    policyTestResponseJSON    `json:"-"`
+}
+
+// policyTestResponseJSON contains the JSON metadata for the struct
+// [PolicyTestResponse]
+type policyTestResponseJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *PolicyTestResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r policyTestResponseJSON) RawJSON() string {
+	return r.raw
+}
+
+type PolicyTestResponseError struct {
+	Message string                      `json:"message" api:"required"`
+	Code    int64                       `json:"code"`
+	JSON    policyTestResponseErrorJSON `json:"-"`
+}
+
+// policyTestResponseErrorJSON contains the JSON metadata for the struct
+// [PolicyTestResponseError]
+type policyTestResponseErrorJSON struct {
+	Message     apijson.Field
+	Code        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *PolicyTestResponseError) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r policyTestResponseErrorJSON) RawJSON() string {
+	return r.raw
+}
+
+type PolicyTestResponseMessage struct {
+	Message string                        `json:"message" api:"required"`
+	Code    int64                         `json:"code"`
+	JSON    policyTestResponseMessageJSON `json:"-"`
+}
+
+// policyTestResponseMessageJSON contains the JSON metadata for the struct
+// [PolicyTestResponseMessage]
+type policyTestResponseMessageJSON struct {
+	Message     apijson.Field
+	Code        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *PolicyTestResponseMessage) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r policyTestResponseMessageJSON) RawJSON() string {
+	return r.raw
+}
+
+// Whether the API call was successful
+type PolicyTestResponseSuccess bool
+
+const (
+	PolicyTestResponseSuccessTrue PolicyTestResponseSuccess = true
+)
+
+func (r PolicyTestResponseSuccess) IsKnown() bool {
+	switch r {
+	case PolicyTestResponseSuccessTrue:
+		return true
+	}
+	return false
+}
+
 type PolicyNewParams struct {
 	// The account id
 	AccountID param.Field[string] `path:"account_id" api:"required"`
 	// Refers to which event will trigger a Notification dispatch. You can use the
 	// endpoint to get available alert types which then will give you a list of
-	// possible values.
+	// possible values. This enum lists every alert type, not the ones a given account
+	// can create, since some types depend on entitlements or account type. To get the
+	// alert types an account can create, call
+	// `GET /accounts/{account_id}/alerting/v3/available_alerts`.
 	AlertType param.Field[PolicyNewParamsAlertType] `json:"alert_type" api:"required"`
 	// Whether or not the Notification policy is enabled.
 	Enabled param.Field[bool] `json:"enabled" api:"required"`
@@ -884,7 +1142,10 @@ func (r PolicyNewParams) MarshalJSON() (data []byte, err error) {
 
 // Refers to which event will trigger a Notification dispatch. You can use the
 // endpoint to get available alert types which then will give you a list of
-// possible values.
+// possible values. This enum lists every alert type, not the ones a given account
+// can create, since some types depend on entitlements or account type. To get the
+// alert types an account can create, call
+// `GET /accounts/{account_id}/alerting/v3/available_alerts`.
 type PolicyNewParamsAlertType string
 
 const (
@@ -893,7 +1154,10 @@ const (
 	PolicyNewParamsAlertTypeAdvancedDDoSAttackL4Alert                     PolicyNewParamsAlertType = "advanced_ddos_attack_l4_alert"
 	PolicyNewParamsAlertTypeAdvancedDDoSAttackL7Alert                     PolicyNewParamsAlertType = "advanced_ddos_attack_l7_alert"
 	PolicyNewParamsAlertTypeAdvancedHTTPAlertError                        PolicyNewParamsAlertType = "advanced_http_alert_error"
+	PolicyNewParamsAlertTypeAttackLifecycle                               PolicyNewParamsAlertType = "attack_lifecycle"
+	PolicyNewParamsAlertTypeBGPAdvertisementChange                        PolicyNewParamsAlertType = "bgp_advertisement_change"
 	PolicyNewParamsAlertTypeBGPHijackNotification                         PolicyNewParamsAlertType = "bgp_hijack_notification"
+	PolicyNewParamsAlertTypeBillingBudgetAlert                            PolicyNewParamsAlertType = "billing_budget_alert"
 	PolicyNewParamsAlertTypeBillingUsageAlert                             PolicyNewParamsAlertType = "billing_usage_alert"
 	PolicyNewParamsAlertTypeBlockNotificationBlockRemoved                 PolicyNewParamsAlertType = "block_notification_block_removed"
 	PolicyNewParamsAlertTypeBlockNotificationNewBlock                     PolicyNewParamsAlertType = "block_notification_new_block"
@@ -901,17 +1165,25 @@ const (
 	PolicyNewParamsAlertTypeBotTrafficBasicAlert                          PolicyNewParamsAlertType = "bot_traffic_basic_alert"
 	PolicyNewParamsAlertTypeBrandProtectionAlert                          PolicyNewParamsAlertType = "brand_protection_alert"
 	PolicyNewParamsAlertTypeBrandProtectionDigest                         PolicyNewParamsAlertType = "brand_protection_digest"
+	PolicyNewParamsAlertTypeCasbWeeklyDigest                              PolicyNewParamsAlertType = "casb_weekly_digest"
 	PolicyNewParamsAlertTypeClickhouseAlertFwAnomaly                      PolicyNewParamsAlertType = "clickhouse_alert_fw_anomaly"
 	PolicyNewParamsAlertTypeClickhouseAlertFwEntAnomaly                   PolicyNewParamsAlertType = "clickhouse_alert_fw_ent_anomaly"
+	PolicyNewParamsAlertTypeClosedPortScanAlert                           PolicyNewParamsAlertType = "closed_port_scan_alert"
 	PolicyNewParamsAlertTypeCloudforceOneRequestNotification              PolicyNewParamsAlertType = "cloudforce_one_request_notification"
+	PolicyNewParamsAlertTypeCmdManagedDefenseNotification                 PolicyNewParamsAlertType = "cmd_managed_defense_notification"
 	PolicyNewParamsAlertTypeCNIMaintenanceNotification                    PolicyNewParamsAlertType = "cni_maintenance_notification"
+	PolicyNewParamsAlertTypeContainersSecurityAlert                       PolicyNewParamsAlertType = "containers_security_alert"
 	PolicyNewParamsAlertTypeCustomAnalytics                               PolicyNewParamsAlertType = "custom_analytics"
 	PolicyNewParamsAlertTypeCustomBotDetectionAlert                       PolicyNewParamsAlertType = "custom_bot_detection_alert"
 	PolicyNewParamsAlertTypeCustomSSLCertificateEventType                 PolicyNewParamsAlertType = "custom_ssl_certificate_event_type"
 	PolicyNewParamsAlertTypeDedicatedSSLCertificateEventType              PolicyNewParamsAlertType = "dedicated_ssl_certificate_event_type"
 	PolicyNewParamsAlertTypeDeviceConnectivityAnomalyAlert                PolicyNewParamsAlertType = "device_connectivity_anomaly_alert"
+	PolicyNewParamsAlertTypeDEXDeviceConnectivityAlert                    PolicyNewParamsAlertType = "dex_device_connectivity_alert"
+	PolicyNewParamsAlertTypeDEXSyntheticTestAvailabilityAlert             PolicyNewParamsAlertType = "dex_synthetic_test_availability_alert"
+	PolicyNewParamsAlertTypeDEXSyntheticTestLatencyAlert                  PolicyNewParamsAlertType = "dex_synthetic_test_latency_alert"
 	PolicyNewParamsAlertTypeDosAttackL4                                   PolicyNewParamsAlertType = "dos_attack_l4"
 	PolicyNewParamsAlertTypeDosAttackL7                                   PolicyNewParamsAlertType = "dos_attack_l7"
+	PolicyNewParamsAlertTypeExecutiveCommunications                       PolicyNewParamsAlertType = "executive_communications"
 	PolicyNewParamsAlertTypeExpiringServiceTokenAlert                     PolicyNewParamsAlertType = "expiring_service_token_alert"
 	PolicyNewParamsAlertTypeFailingLogpushJobDisabledAlert                PolicyNewParamsAlertType = "failing_logpush_job_disabled_alert"
 	PolicyNewParamsAlertTypeFbmAutoAdvertisement                          PolicyNewParamsAlertType = "fbm_auto_advertisement"
@@ -924,13 +1196,18 @@ const (
 	PolicyNewParamsAlertTypeImageNotification                             PolicyNewParamsAlertType = "image_notification"
 	PolicyNewParamsAlertTypeImageResizingNotification                     PolicyNewParamsAlertType = "image_resizing_notification"
 	PolicyNewParamsAlertTypeIncidentAlert                                 PolicyNewParamsAlertType = "incident_alert"
+	PolicyNewParamsAlertTypeLeakedServiceTokenAlert                       PolicyNewParamsAlertType = "leaked_service_token_alert"
 	PolicyNewParamsAlertTypeLoadBalancingHealthAlert                      PolicyNewParamsAlertType = "load_balancing_health_alert"
 	PolicyNewParamsAlertTypeLoadBalancingPoolEnablementAlert              PolicyNewParamsAlertType = "load_balancing_pool_enablement_alert"
+	PolicyNewParamsAlertTypeLogExplorerIngestRateLimit                    PolicyNewParamsAlertType = "log_explorer_ingest_rate_limit"
+	PolicyNewParamsAlertTypeLogExplorerScheduledQueryResultsAlert         PolicyNewParamsAlertType = "log_explorer_scheduled_query_results_alert"
 	PolicyNewParamsAlertTypeLogoMatchAlert                                PolicyNewParamsAlertType = "logo_match_alert"
+	PolicyNewParamsAlertTypeMagicEndpointHealthcheckAlert                 PolicyNewParamsAlertType = "magic_endpoint_healthcheck_alert"
 	PolicyNewParamsAlertTypeMagicTunnelHealthCheckEvent                   PolicyNewParamsAlertType = "magic_tunnel_health_check_event"
 	PolicyNewParamsAlertTypeMagicWANTunnelHealth                          PolicyNewParamsAlertType = "magic_wan_tunnel_health"
 	PolicyNewParamsAlertTypeMaintenanceEventNotification                  PolicyNewParamsAlertType = "maintenance_event_notification"
 	PolicyNewParamsAlertTypeMTLSCertificateStoreCertificateExpirationType PolicyNewParamsAlertType = "mtls_certificate_store_certificate_expiration_type"
+	PolicyNewParamsAlertTypeOpenPortScanAlert                             PolicyNewParamsAlertType = "open_port_scan_alert"
 	PolicyNewParamsAlertTypePagesEventAlert                               PolicyNewParamsAlertType = "pages_event_alert"
 	PolicyNewParamsAlertTypeRadarNotification                             PolicyNewParamsAlertType = "radar_notification"
 	PolicyNewParamsAlertTypeRealOriginMonitoring                          PolicyNewParamsAlertType = "real_origin_monitoring"
@@ -948,6 +1225,9 @@ const (
 	PolicyNewParamsAlertTypeSecondaryDNSZoneValidationWarning             PolicyNewParamsAlertType = "secondary_dns_zone_validation_warning"
 	PolicyNewParamsAlertTypeSecurityInsightsAlert                         PolicyNewParamsAlertType = "security_insights_alert"
 	PolicyNewParamsAlertTypeSentinelAlert                                 PolicyNewParamsAlertType = "sentinel_alert"
+	PolicyNewParamsAlertTypeStakeoutCredentialLeakAlert                   PolicyNewParamsAlertType = "stakeout_credential_leak_alert"
+	PolicyNewParamsAlertTypeStakeoutSavedQueryDailyDigestAlert            PolicyNewParamsAlertType = "stakeout_saved_query_daily_digest_alert"
+	PolicyNewParamsAlertTypeStakeoutSavedQueryImmediateAlert              PolicyNewParamsAlertType = "stakeout_saved_query_immediate_alert"
 	PolicyNewParamsAlertTypeStreamLiveNotifications                       PolicyNewParamsAlertType = "stream_live_notifications"
 	PolicyNewParamsAlertTypeSyntheticTestLatencyAlert                     PolicyNewParamsAlertType = "synthetic_test_latency_alert"
 	PolicyNewParamsAlertTypeSyntheticTestLowAvailabilityAlert             PolicyNewParamsAlertType = "synthetic_test_low_availability_alert"
@@ -956,12 +1236,15 @@ const (
 	PolicyNewParamsAlertTypeTunnelUpdateEvent                             PolicyNewParamsAlertType = "tunnel_update_event"
 	PolicyNewParamsAlertTypeUniversalSSLEventType                         PolicyNewParamsAlertType = "universal_ssl_event_type"
 	PolicyNewParamsAlertTypeWebAnalyticsMetricsUpdate                     PolicyNewParamsAlertType = "web_analytics_metrics_update"
+	PolicyNewParamsAlertTypeWorkersForPlatformsSecurityAlert              PolicyNewParamsAlertType = "workers_for_platforms_security_alert"
+	PolicyNewParamsAlertTypeWorkersObservabilityAlert                     PolicyNewParamsAlertType = "workers_observability_alert"
+	PolicyNewParamsAlertTypeWorkersObservabilityRealTimeIssue             PolicyNewParamsAlertType = "workers_observability_real_time_issue"
 	PolicyNewParamsAlertTypeZoneAopCustomCertificateExpirationType        PolicyNewParamsAlertType = "zone_aop_custom_certificate_expiration_type"
 )
 
 func (r PolicyNewParamsAlertType) IsKnown() bool {
 	switch r {
-	case PolicyNewParamsAlertTypeAbuseReportAlert, PolicyNewParamsAlertTypeAccessCustomCertificateExpirationType, PolicyNewParamsAlertTypeAdvancedDDoSAttackL4Alert, PolicyNewParamsAlertTypeAdvancedDDoSAttackL7Alert, PolicyNewParamsAlertTypeAdvancedHTTPAlertError, PolicyNewParamsAlertTypeBGPHijackNotification, PolicyNewParamsAlertTypeBillingUsageAlert, PolicyNewParamsAlertTypeBlockNotificationBlockRemoved, PolicyNewParamsAlertTypeBlockNotificationNewBlock, PolicyNewParamsAlertTypeBlockNotificationReviewRejected, PolicyNewParamsAlertTypeBotTrafficBasicAlert, PolicyNewParamsAlertTypeBrandProtectionAlert, PolicyNewParamsAlertTypeBrandProtectionDigest, PolicyNewParamsAlertTypeClickhouseAlertFwAnomaly, PolicyNewParamsAlertTypeClickhouseAlertFwEntAnomaly, PolicyNewParamsAlertTypeCloudforceOneRequestNotification, PolicyNewParamsAlertTypeCNIMaintenanceNotification, PolicyNewParamsAlertTypeCustomAnalytics, PolicyNewParamsAlertTypeCustomBotDetectionAlert, PolicyNewParamsAlertTypeCustomSSLCertificateEventType, PolicyNewParamsAlertTypeDedicatedSSLCertificateEventType, PolicyNewParamsAlertTypeDeviceConnectivityAnomalyAlert, PolicyNewParamsAlertTypeDosAttackL4, PolicyNewParamsAlertTypeDosAttackL7, PolicyNewParamsAlertTypeExpiringServiceTokenAlert, PolicyNewParamsAlertTypeFailingLogpushJobDisabledAlert, PolicyNewParamsAlertTypeFbmAutoAdvertisement, PolicyNewParamsAlertTypeFbmDosdAttack, PolicyNewParamsAlertTypeFbmVolumetricAttack, PolicyNewParamsAlertTypeHealthCheckStatusNotification, PolicyNewParamsAlertTypeHostnameAopCustomCertificateExpirationType, PolicyNewParamsAlertTypeHTTPAlertEdgeError, PolicyNewParamsAlertTypeHTTPAlertOriginError, PolicyNewParamsAlertTypeImageNotification, PolicyNewParamsAlertTypeImageResizingNotification, PolicyNewParamsAlertTypeIncidentAlert, PolicyNewParamsAlertTypeLoadBalancingHealthAlert, PolicyNewParamsAlertTypeLoadBalancingPoolEnablementAlert, PolicyNewParamsAlertTypeLogoMatchAlert, PolicyNewParamsAlertTypeMagicTunnelHealthCheckEvent, PolicyNewParamsAlertTypeMagicWANTunnelHealth, PolicyNewParamsAlertTypeMaintenanceEventNotification, PolicyNewParamsAlertTypeMTLSCertificateStoreCertificateExpirationType, PolicyNewParamsAlertTypePagesEventAlert, PolicyNewParamsAlertTypeRadarNotification, PolicyNewParamsAlertTypeRealOriginMonitoring, PolicyNewParamsAlertTypeScriptmonitorAlertNewCodeChangeDetections, PolicyNewParamsAlertTypeScriptmonitorAlertNewHosts, PolicyNewParamsAlertTypeScriptmonitorAlertNewMaliciousHosts, PolicyNewParamsAlertTypeScriptmonitorAlertNewMaliciousScripts, PolicyNewParamsAlertTypeScriptmonitorAlertNewMaliciousURL, PolicyNewParamsAlertTypeScriptmonitorAlertNewMaxLengthResourceURL, PolicyNewParamsAlertTypeScriptmonitorAlertNewResources, PolicyNewParamsAlertTypeSecondaryDNSAllPrimariesFailing, PolicyNewParamsAlertTypeSecondaryDNSPrimariesFailing, PolicyNewParamsAlertTypeSecondaryDNSWarning, PolicyNewParamsAlertTypeSecondaryDNSZoneSuccessfullyUpdated, PolicyNewParamsAlertTypeSecondaryDNSZoneValidationWarning, PolicyNewParamsAlertTypeSecurityInsightsAlert, PolicyNewParamsAlertTypeSentinelAlert, PolicyNewParamsAlertTypeStreamLiveNotifications, PolicyNewParamsAlertTypeSyntheticTestLatencyAlert, PolicyNewParamsAlertTypeSyntheticTestLowAvailabilityAlert, PolicyNewParamsAlertTypeTrafficAnomaliesAlert, PolicyNewParamsAlertTypeTunnelHealthEvent, PolicyNewParamsAlertTypeTunnelUpdateEvent, PolicyNewParamsAlertTypeUniversalSSLEventType, PolicyNewParamsAlertTypeWebAnalyticsMetricsUpdate, PolicyNewParamsAlertTypeZoneAopCustomCertificateExpirationType:
+	case PolicyNewParamsAlertTypeAbuseReportAlert, PolicyNewParamsAlertTypeAccessCustomCertificateExpirationType, PolicyNewParamsAlertTypeAdvancedDDoSAttackL4Alert, PolicyNewParamsAlertTypeAdvancedDDoSAttackL7Alert, PolicyNewParamsAlertTypeAdvancedHTTPAlertError, PolicyNewParamsAlertTypeAttackLifecycle, PolicyNewParamsAlertTypeBGPAdvertisementChange, PolicyNewParamsAlertTypeBGPHijackNotification, PolicyNewParamsAlertTypeBillingBudgetAlert, PolicyNewParamsAlertTypeBillingUsageAlert, PolicyNewParamsAlertTypeBlockNotificationBlockRemoved, PolicyNewParamsAlertTypeBlockNotificationNewBlock, PolicyNewParamsAlertTypeBlockNotificationReviewRejected, PolicyNewParamsAlertTypeBotTrafficBasicAlert, PolicyNewParamsAlertTypeBrandProtectionAlert, PolicyNewParamsAlertTypeBrandProtectionDigest, PolicyNewParamsAlertTypeCasbWeeklyDigest, PolicyNewParamsAlertTypeClickhouseAlertFwAnomaly, PolicyNewParamsAlertTypeClickhouseAlertFwEntAnomaly, PolicyNewParamsAlertTypeClosedPortScanAlert, PolicyNewParamsAlertTypeCloudforceOneRequestNotification, PolicyNewParamsAlertTypeCmdManagedDefenseNotification, PolicyNewParamsAlertTypeCNIMaintenanceNotification, PolicyNewParamsAlertTypeContainersSecurityAlert, PolicyNewParamsAlertTypeCustomAnalytics, PolicyNewParamsAlertTypeCustomBotDetectionAlert, PolicyNewParamsAlertTypeCustomSSLCertificateEventType, PolicyNewParamsAlertTypeDedicatedSSLCertificateEventType, PolicyNewParamsAlertTypeDeviceConnectivityAnomalyAlert, PolicyNewParamsAlertTypeDEXDeviceConnectivityAlert, PolicyNewParamsAlertTypeDEXSyntheticTestAvailabilityAlert, PolicyNewParamsAlertTypeDEXSyntheticTestLatencyAlert, PolicyNewParamsAlertTypeDosAttackL4, PolicyNewParamsAlertTypeDosAttackL7, PolicyNewParamsAlertTypeExecutiveCommunications, PolicyNewParamsAlertTypeExpiringServiceTokenAlert, PolicyNewParamsAlertTypeFailingLogpushJobDisabledAlert, PolicyNewParamsAlertTypeFbmAutoAdvertisement, PolicyNewParamsAlertTypeFbmDosdAttack, PolicyNewParamsAlertTypeFbmVolumetricAttack, PolicyNewParamsAlertTypeHealthCheckStatusNotification, PolicyNewParamsAlertTypeHostnameAopCustomCertificateExpirationType, PolicyNewParamsAlertTypeHTTPAlertEdgeError, PolicyNewParamsAlertTypeHTTPAlertOriginError, PolicyNewParamsAlertTypeImageNotification, PolicyNewParamsAlertTypeImageResizingNotification, PolicyNewParamsAlertTypeIncidentAlert, PolicyNewParamsAlertTypeLeakedServiceTokenAlert, PolicyNewParamsAlertTypeLoadBalancingHealthAlert, PolicyNewParamsAlertTypeLoadBalancingPoolEnablementAlert, PolicyNewParamsAlertTypeLogExplorerIngestRateLimit, PolicyNewParamsAlertTypeLogExplorerScheduledQueryResultsAlert, PolicyNewParamsAlertTypeLogoMatchAlert, PolicyNewParamsAlertTypeMagicEndpointHealthcheckAlert, PolicyNewParamsAlertTypeMagicTunnelHealthCheckEvent, PolicyNewParamsAlertTypeMagicWANTunnelHealth, PolicyNewParamsAlertTypeMaintenanceEventNotification, PolicyNewParamsAlertTypeMTLSCertificateStoreCertificateExpirationType, PolicyNewParamsAlertTypeOpenPortScanAlert, PolicyNewParamsAlertTypePagesEventAlert, PolicyNewParamsAlertTypeRadarNotification, PolicyNewParamsAlertTypeRealOriginMonitoring, PolicyNewParamsAlertTypeScriptmonitorAlertNewCodeChangeDetections, PolicyNewParamsAlertTypeScriptmonitorAlertNewHosts, PolicyNewParamsAlertTypeScriptmonitorAlertNewMaliciousHosts, PolicyNewParamsAlertTypeScriptmonitorAlertNewMaliciousScripts, PolicyNewParamsAlertTypeScriptmonitorAlertNewMaliciousURL, PolicyNewParamsAlertTypeScriptmonitorAlertNewMaxLengthResourceURL, PolicyNewParamsAlertTypeScriptmonitorAlertNewResources, PolicyNewParamsAlertTypeSecondaryDNSAllPrimariesFailing, PolicyNewParamsAlertTypeSecondaryDNSPrimariesFailing, PolicyNewParamsAlertTypeSecondaryDNSWarning, PolicyNewParamsAlertTypeSecondaryDNSZoneSuccessfullyUpdated, PolicyNewParamsAlertTypeSecondaryDNSZoneValidationWarning, PolicyNewParamsAlertTypeSecurityInsightsAlert, PolicyNewParamsAlertTypeSentinelAlert, PolicyNewParamsAlertTypeStakeoutCredentialLeakAlert, PolicyNewParamsAlertTypeStakeoutSavedQueryDailyDigestAlert, PolicyNewParamsAlertTypeStakeoutSavedQueryImmediateAlert, PolicyNewParamsAlertTypeStreamLiveNotifications, PolicyNewParamsAlertTypeSyntheticTestLatencyAlert, PolicyNewParamsAlertTypeSyntheticTestLowAvailabilityAlert, PolicyNewParamsAlertTypeTrafficAnomaliesAlert, PolicyNewParamsAlertTypeTunnelHealthEvent, PolicyNewParamsAlertTypeTunnelUpdateEvent, PolicyNewParamsAlertTypeUniversalSSLEventType, PolicyNewParamsAlertTypeWebAnalyticsMetricsUpdate, PolicyNewParamsAlertTypeWorkersForPlatformsSecurityAlert, PolicyNewParamsAlertTypeWorkersObservabilityAlert, PolicyNewParamsAlertTypeWorkersObservabilityRealTimeIssue, PolicyNewParamsAlertTypeZoneAopCustomCertificateExpirationType:
 		return true
 	}
 	return false
@@ -1064,7 +1347,10 @@ type PolicyUpdateParams struct {
 	AlertInterval param.Field[string] `json:"alert_interval"`
 	// Refers to which event will trigger a Notification dispatch. You can use the
 	// endpoint to get available alert types which then will give you a list of
-	// possible values.
+	// possible values. This enum lists every alert type, not the ones a given account
+	// can create, since some types depend on entitlements or account type. To get the
+	// alert types an account can create, call
+	// `GET /accounts/{account_id}/alerting/v3/available_alerts`.
 	AlertType param.Field[PolicyUpdateParamsAlertType] `json:"alert_type"`
 	// Optional description for the Notification policy.
 	Description param.Field[string] `json:"description"`
@@ -1087,7 +1373,10 @@ func (r PolicyUpdateParams) MarshalJSON() (data []byte, err error) {
 
 // Refers to which event will trigger a Notification dispatch. You can use the
 // endpoint to get available alert types which then will give you a list of
-// possible values.
+// possible values. This enum lists every alert type, not the ones a given account
+// can create, since some types depend on entitlements or account type. To get the
+// alert types an account can create, call
+// `GET /accounts/{account_id}/alerting/v3/available_alerts`.
 type PolicyUpdateParamsAlertType string
 
 const (
@@ -1096,7 +1385,10 @@ const (
 	PolicyUpdateParamsAlertTypeAdvancedDDoSAttackL4Alert                     PolicyUpdateParamsAlertType = "advanced_ddos_attack_l4_alert"
 	PolicyUpdateParamsAlertTypeAdvancedDDoSAttackL7Alert                     PolicyUpdateParamsAlertType = "advanced_ddos_attack_l7_alert"
 	PolicyUpdateParamsAlertTypeAdvancedHTTPAlertError                        PolicyUpdateParamsAlertType = "advanced_http_alert_error"
+	PolicyUpdateParamsAlertTypeAttackLifecycle                               PolicyUpdateParamsAlertType = "attack_lifecycle"
+	PolicyUpdateParamsAlertTypeBGPAdvertisementChange                        PolicyUpdateParamsAlertType = "bgp_advertisement_change"
 	PolicyUpdateParamsAlertTypeBGPHijackNotification                         PolicyUpdateParamsAlertType = "bgp_hijack_notification"
+	PolicyUpdateParamsAlertTypeBillingBudgetAlert                            PolicyUpdateParamsAlertType = "billing_budget_alert"
 	PolicyUpdateParamsAlertTypeBillingUsageAlert                             PolicyUpdateParamsAlertType = "billing_usage_alert"
 	PolicyUpdateParamsAlertTypeBlockNotificationBlockRemoved                 PolicyUpdateParamsAlertType = "block_notification_block_removed"
 	PolicyUpdateParamsAlertTypeBlockNotificationNewBlock                     PolicyUpdateParamsAlertType = "block_notification_new_block"
@@ -1104,17 +1396,25 @@ const (
 	PolicyUpdateParamsAlertTypeBotTrafficBasicAlert                          PolicyUpdateParamsAlertType = "bot_traffic_basic_alert"
 	PolicyUpdateParamsAlertTypeBrandProtectionAlert                          PolicyUpdateParamsAlertType = "brand_protection_alert"
 	PolicyUpdateParamsAlertTypeBrandProtectionDigest                         PolicyUpdateParamsAlertType = "brand_protection_digest"
+	PolicyUpdateParamsAlertTypeCasbWeeklyDigest                              PolicyUpdateParamsAlertType = "casb_weekly_digest"
 	PolicyUpdateParamsAlertTypeClickhouseAlertFwAnomaly                      PolicyUpdateParamsAlertType = "clickhouse_alert_fw_anomaly"
 	PolicyUpdateParamsAlertTypeClickhouseAlertFwEntAnomaly                   PolicyUpdateParamsAlertType = "clickhouse_alert_fw_ent_anomaly"
+	PolicyUpdateParamsAlertTypeClosedPortScanAlert                           PolicyUpdateParamsAlertType = "closed_port_scan_alert"
 	PolicyUpdateParamsAlertTypeCloudforceOneRequestNotification              PolicyUpdateParamsAlertType = "cloudforce_one_request_notification"
+	PolicyUpdateParamsAlertTypeCmdManagedDefenseNotification                 PolicyUpdateParamsAlertType = "cmd_managed_defense_notification"
 	PolicyUpdateParamsAlertTypeCNIMaintenanceNotification                    PolicyUpdateParamsAlertType = "cni_maintenance_notification"
+	PolicyUpdateParamsAlertTypeContainersSecurityAlert                       PolicyUpdateParamsAlertType = "containers_security_alert"
 	PolicyUpdateParamsAlertTypeCustomAnalytics                               PolicyUpdateParamsAlertType = "custom_analytics"
 	PolicyUpdateParamsAlertTypeCustomBotDetectionAlert                       PolicyUpdateParamsAlertType = "custom_bot_detection_alert"
 	PolicyUpdateParamsAlertTypeCustomSSLCertificateEventType                 PolicyUpdateParamsAlertType = "custom_ssl_certificate_event_type"
 	PolicyUpdateParamsAlertTypeDedicatedSSLCertificateEventType              PolicyUpdateParamsAlertType = "dedicated_ssl_certificate_event_type"
 	PolicyUpdateParamsAlertTypeDeviceConnectivityAnomalyAlert                PolicyUpdateParamsAlertType = "device_connectivity_anomaly_alert"
+	PolicyUpdateParamsAlertTypeDEXDeviceConnectivityAlert                    PolicyUpdateParamsAlertType = "dex_device_connectivity_alert"
+	PolicyUpdateParamsAlertTypeDEXSyntheticTestAvailabilityAlert             PolicyUpdateParamsAlertType = "dex_synthetic_test_availability_alert"
+	PolicyUpdateParamsAlertTypeDEXSyntheticTestLatencyAlert                  PolicyUpdateParamsAlertType = "dex_synthetic_test_latency_alert"
 	PolicyUpdateParamsAlertTypeDosAttackL4                                   PolicyUpdateParamsAlertType = "dos_attack_l4"
 	PolicyUpdateParamsAlertTypeDosAttackL7                                   PolicyUpdateParamsAlertType = "dos_attack_l7"
+	PolicyUpdateParamsAlertTypeExecutiveCommunications                       PolicyUpdateParamsAlertType = "executive_communications"
 	PolicyUpdateParamsAlertTypeExpiringServiceTokenAlert                     PolicyUpdateParamsAlertType = "expiring_service_token_alert"
 	PolicyUpdateParamsAlertTypeFailingLogpushJobDisabledAlert                PolicyUpdateParamsAlertType = "failing_logpush_job_disabled_alert"
 	PolicyUpdateParamsAlertTypeFbmAutoAdvertisement                          PolicyUpdateParamsAlertType = "fbm_auto_advertisement"
@@ -1127,13 +1427,18 @@ const (
 	PolicyUpdateParamsAlertTypeImageNotification                             PolicyUpdateParamsAlertType = "image_notification"
 	PolicyUpdateParamsAlertTypeImageResizingNotification                     PolicyUpdateParamsAlertType = "image_resizing_notification"
 	PolicyUpdateParamsAlertTypeIncidentAlert                                 PolicyUpdateParamsAlertType = "incident_alert"
+	PolicyUpdateParamsAlertTypeLeakedServiceTokenAlert                       PolicyUpdateParamsAlertType = "leaked_service_token_alert"
 	PolicyUpdateParamsAlertTypeLoadBalancingHealthAlert                      PolicyUpdateParamsAlertType = "load_balancing_health_alert"
 	PolicyUpdateParamsAlertTypeLoadBalancingPoolEnablementAlert              PolicyUpdateParamsAlertType = "load_balancing_pool_enablement_alert"
+	PolicyUpdateParamsAlertTypeLogExplorerIngestRateLimit                    PolicyUpdateParamsAlertType = "log_explorer_ingest_rate_limit"
+	PolicyUpdateParamsAlertTypeLogExplorerScheduledQueryResultsAlert         PolicyUpdateParamsAlertType = "log_explorer_scheduled_query_results_alert"
 	PolicyUpdateParamsAlertTypeLogoMatchAlert                                PolicyUpdateParamsAlertType = "logo_match_alert"
+	PolicyUpdateParamsAlertTypeMagicEndpointHealthcheckAlert                 PolicyUpdateParamsAlertType = "magic_endpoint_healthcheck_alert"
 	PolicyUpdateParamsAlertTypeMagicTunnelHealthCheckEvent                   PolicyUpdateParamsAlertType = "magic_tunnel_health_check_event"
 	PolicyUpdateParamsAlertTypeMagicWANTunnelHealth                          PolicyUpdateParamsAlertType = "magic_wan_tunnel_health"
 	PolicyUpdateParamsAlertTypeMaintenanceEventNotification                  PolicyUpdateParamsAlertType = "maintenance_event_notification"
 	PolicyUpdateParamsAlertTypeMTLSCertificateStoreCertificateExpirationType PolicyUpdateParamsAlertType = "mtls_certificate_store_certificate_expiration_type"
+	PolicyUpdateParamsAlertTypeOpenPortScanAlert                             PolicyUpdateParamsAlertType = "open_port_scan_alert"
 	PolicyUpdateParamsAlertTypePagesEventAlert                               PolicyUpdateParamsAlertType = "pages_event_alert"
 	PolicyUpdateParamsAlertTypeRadarNotification                             PolicyUpdateParamsAlertType = "radar_notification"
 	PolicyUpdateParamsAlertTypeRealOriginMonitoring                          PolicyUpdateParamsAlertType = "real_origin_monitoring"
@@ -1151,6 +1456,9 @@ const (
 	PolicyUpdateParamsAlertTypeSecondaryDNSZoneValidationWarning             PolicyUpdateParamsAlertType = "secondary_dns_zone_validation_warning"
 	PolicyUpdateParamsAlertTypeSecurityInsightsAlert                         PolicyUpdateParamsAlertType = "security_insights_alert"
 	PolicyUpdateParamsAlertTypeSentinelAlert                                 PolicyUpdateParamsAlertType = "sentinel_alert"
+	PolicyUpdateParamsAlertTypeStakeoutCredentialLeakAlert                   PolicyUpdateParamsAlertType = "stakeout_credential_leak_alert"
+	PolicyUpdateParamsAlertTypeStakeoutSavedQueryDailyDigestAlert            PolicyUpdateParamsAlertType = "stakeout_saved_query_daily_digest_alert"
+	PolicyUpdateParamsAlertTypeStakeoutSavedQueryImmediateAlert              PolicyUpdateParamsAlertType = "stakeout_saved_query_immediate_alert"
 	PolicyUpdateParamsAlertTypeStreamLiveNotifications                       PolicyUpdateParamsAlertType = "stream_live_notifications"
 	PolicyUpdateParamsAlertTypeSyntheticTestLatencyAlert                     PolicyUpdateParamsAlertType = "synthetic_test_latency_alert"
 	PolicyUpdateParamsAlertTypeSyntheticTestLowAvailabilityAlert             PolicyUpdateParamsAlertType = "synthetic_test_low_availability_alert"
@@ -1159,12 +1467,15 @@ const (
 	PolicyUpdateParamsAlertTypeTunnelUpdateEvent                             PolicyUpdateParamsAlertType = "tunnel_update_event"
 	PolicyUpdateParamsAlertTypeUniversalSSLEventType                         PolicyUpdateParamsAlertType = "universal_ssl_event_type"
 	PolicyUpdateParamsAlertTypeWebAnalyticsMetricsUpdate                     PolicyUpdateParamsAlertType = "web_analytics_metrics_update"
+	PolicyUpdateParamsAlertTypeWorkersForPlatformsSecurityAlert              PolicyUpdateParamsAlertType = "workers_for_platforms_security_alert"
+	PolicyUpdateParamsAlertTypeWorkersObservabilityAlert                     PolicyUpdateParamsAlertType = "workers_observability_alert"
+	PolicyUpdateParamsAlertTypeWorkersObservabilityRealTimeIssue             PolicyUpdateParamsAlertType = "workers_observability_real_time_issue"
 	PolicyUpdateParamsAlertTypeZoneAopCustomCertificateExpirationType        PolicyUpdateParamsAlertType = "zone_aop_custom_certificate_expiration_type"
 )
 
 func (r PolicyUpdateParamsAlertType) IsKnown() bool {
 	switch r {
-	case PolicyUpdateParamsAlertTypeAbuseReportAlert, PolicyUpdateParamsAlertTypeAccessCustomCertificateExpirationType, PolicyUpdateParamsAlertTypeAdvancedDDoSAttackL4Alert, PolicyUpdateParamsAlertTypeAdvancedDDoSAttackL7Alert, PolicyUpdateParamsAlertTypeAdvancedHTTPAlertError, PolicyUpdateParamsAlertTypeBGPHijackNotification, PolicyUpdateParamsAlertTypeBillingUsageAlert, PolicyUpdateParamsAlertTypeBlockNotificationBlockRemoved, PolicyUpdateParamsAlertTypeBlockNotificationNewBlock, PolicyUpdateParamsAlertTypeBlockNotificationReviewRejected, PolicyUpdateParamsAlertTypeBotTrafficBasicAlert, PolicyUpdateParamsAlertTypeBrandProtectionAlert, PolicyUpdateParamsAlertTypeBrandProtectionDigest, PolicyUpdateParamsAlertTypeClickhouseAlertFwAnomaly, PolicyUpdateParamsAlertTypeClickhouseAlertFwEntAnomaly, PolicyUpdateParamsAlertTypeCloudforceOneRequestNotification, PolicyUpdateParamsAlertTypeCNIMaintenanceNotification, PolicyUpdateParamsAlertTypeCustomAnalytics, PolicyUpdateParamsAlertTypeCustomBotDetectionAlert, PolicyUpdateParamsAlertTypeCustomSSLCertificateEventType, PolicyUpdateParamsAlertTypeDedicatedSSLCertificateEventType, PolicyUpdateParamsAlertTypeDeviceConnectivityAnomalyAlert, PolicyUpdateParamsAlertTypeDosAttackL4, PolicyUpdateParamsAlertTypeDosAttackL7, PolicyUpdateParamsAlertTypeExpiringServiceTokenAlert, PolicyUpdateParamsAlertTypeFailingLogpushJobDisabledAlert, PolicyUpdateParamsAlertTypeFbmAutoAdvertisement, PolicyUpdateParamsAlertTypeFbmDosdAttack, PolicyUpdateParamsAlertTypeFbmVolumetricAttack, PolicyUpdateParamsAlertTypeHealthCheckStatusNotification, PolicyUpdateParamsAlertTypeHostnameAopCustomCertificateExpirationType, PolicyUpdateParamsAlertTypeHTTPAlertEdgeError, PolicyUpdateParamsAlertTypeHTTPAlertOriginError, PolicyUpdateParamsAlertTypeImageNotification, PolicyUpdateParamsAlertTypeImageResizingNotification, PolicyUpdateParamsAlertTypeIncidentAlert, PolicyUpdateParamsAlertTypeLoadBalancingHealthAlert, PolicyUpdateParamsAlertTypeLoadBalancingPoolEnablementAlert, PolicyUpdateParamsAlertTypeLogoMatchAlert, PolicyUpdateParamsAlertTypeMagicTunnelHealthCheckEvent, PolicyUpdateParamsAlertTypeMagicWANTunnelHealth, PolicyUpdateParamsAlertTypeMaintenanceEventNotification, PolicyUpdateParamsAlertTypeMTLSCertificateStoreCertificateExpirationType, PolicyUpdateParamsAlertTypePagesEventAlert, PolicyUpdateParamsAlertTypeRadarNotification, PolicyUpdateParamsAlertTypeRealOriginMonitoring, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewCodeChangeDetections, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewHosts, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewMaliciousHosts, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewMaliciousScripts, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewMaliciousURL, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewMaxLengthResourceURL, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewResources, PolicyUpdateParamsAlertTypeSecondaryDNSAllPrimariesFailing, PolicyUpdateParamsAlertTypeSecondaryDNSPrimariesFailing, PolicyUpdateParamsAlertTypeSecondaryDNSWarning, PolicyUpdateParamsAlertTypeSecondaryDNSZoneSuccessfullyUpdated, PolicyUpdateParamsAlertTypeSecondaryDNSZoneValidationWarning, PolicyUpdateParamsAlertTypeSecurityInsightsAlert, PolicyUpdateParamsAlertTypeSentinelAlert, PolicyUpdateParamsAlertTypeStreamLiveNotifications, PolicyUpdateParamsAlertTypeSyntheticTestLatencyAlert, PolicyUpdateParamsAlertTypeSyntheticTestLowAvailabilityAlert, PolicyUpdateParamsAlertTypeTrafficAnomaliesAlert, PolicyUpdateParamsAlertTypeTunnelHealthEvent, PolicyUpdateParamsAlertTypeTunnelUpdateEvent, PolicyUpdateParamsAlertTypeUniversalSSLEventType, PolicyUpdateParamsAlertTypeWebAnalyticsMetricsUpdate, PolicyUpdateParamsAlertTypeZoneAopCustomCertificateExpirationType:
+	case PolicyUpdateParamsAlertTypeAbuseReportAlert, PolicyUpdateParamsAlertTypeAccessCustomCertificateExpirationType, PolicyUpdateParamsAlertTypeAdvancedDDoSAttackL4Alert, PolicyUpdateParamsAlertTypeAdvancedDDoSAttackL7Alert, PolicyUpdateParamsAlertTypeAdvancedHTTPAlertError, PolicyUpdateParamsAlertTypeAttackLifecycle, PolicyUpdateParamsAlertTypeBGPAdvertisementChange, PolicyUpdateParamsAlertTypeBGPHijackNotification, PolicyUpdateParamsAlertTypeBillingBudgetAlert, PolicyUpdateParamsAlertTypeBillingUsageAlert, PolicyUpdateParamsAlertTypeBlockNotificationBlockRemoved, PolicyUpdateParamsAlertTypeBlockNotificationNewBlock, PolicyUpdateParamsAlertTypeBlockNotificationReviewRejected, PolicyUpdateParamsAlertTypeBotTrafficBasicAlert, PolicyUpdateParamsAlertTypeBrandProtectionAlert, PolicyUpdateParamsAlertTypeBrandProtectionDigest, PolicyUpdateParamsAlertTypeCasbWeeklyDigest, PolicyUpdateParamsAlertTypeClickhouseAlertFwAnomaly, PolicyUpdateParamsAlertTypeClickhouseAlertFwEntAnomaly, PolicyUpdateParamsAlertTypeClosedPortScanAlert, PolicyUpdateParamsAlertTypeCloudforceOneRequestNotification, PolicyUpdateParamsAlertTypeCmdManagedDefenseNotification, PolicyUpdateParamsAlertTypeCNIMaintenanceNotification, PolicyUpdateParamsAlertTypeContainersSecurityAlert, PolicyUpdateParamsAlertTypeCustomAnalytics, PolicyUpdateParamsAlertTypeCustomBotDetectionAlert, PolicyUpdateParamsAlertTypeCustomSSLCertificateEventType, PolicyUpdateParamsAlertTypeDedicatedSSLCertificateEventType, PolicyUpdateParamsAlertTypeDeviceConnectivityAnomalyAlert, PolicyUpdateParamsAlertTypeDEXDeviceConnectivityAlert, PolicyUpdateParamsAlertTypeDEXSyntheticTestAvailabilityAlert, PolicyUpdateParamsAlertTypeDEXSyntheticTestLatencyAlert, PolicyUpdateParamsAlertTypeDosAttackL4, PolicyUpdateParamsAlertTypeDosAttackL7, PolicyUpdateParamsAlertTypeExecutiveCommunications, PolicyUpdateParamsAlertTypeExpiringServiceTokenAlert, PolicyUpdateParamsAlertTypeFailingLogpushJobDisabledAlert, PolicyUpdateParamsAlertTypeFbmAutoAdvertisement, PolicyUpdateParamsAlertTypeFbmDosdAttack, PolicyUpdateParamsAlertTypeFbmVolumetricAttack, PolicyUpdateParamsAlertTypeHealthCheckStatusNotification, PolicyUpdateParamsAlertTypeHostnameAopCustomCertificateExpirationType, PolicyUpdateParamsAlertTypeHTTPAlertEdgeError, PolicyUpdateParamsAlertTypeHTTPAlertOriginError, PolicyUpdateParamsAlertTypeImageNotification, PolicyUpdateParamsAlertTypeImageResizingNotification, PolicyUpdateParamsAlertTypeIncidentAlert, PolicyUpdateParamsAlertTypeLeakedServiceTokenAlert, PolicyUpdateParamsAlertTypeLoadBalancingHealthAlert, PolicyUpdateParamsAlertTypeLoadBalancingPoolEnablementAlert, PolicyUpdateParamsAlertTypeLogExplorerIngestRateLimit, PolicyUpdateParamsAlertTypeLogExplorerScheduledQueryResultsAlert, PolicyUpdateParamsAlertTypeLogoMatchAlert, PolicyUpdateParamsAlertTypeMagicEndpointHealthcheckAlert, PolicyUpdateParamsAlertTypeMagicTunnelHealthCheckEvent, PolicyUpdateParamsAlertTypeMagicWANTunnelHealth, PolicyUpdateParamsAlertTypeMaintenanceEventNotification, PolicyUpdateParamsAlertTypeMTLSCertificateStoreCertificateExpirationType, PolicyUpdateParamsAlertTypeOpenPortScanAlert, PolicyUpdateParamsAlertTypePagesEventAlert, PolicyUpdateParamsAlertTypeRadarNotification, PolicyUpdateParamsAlertTypeRealOriginMonitoring, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewCodeChangeDetections, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewHosts, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewMaliciousHosts, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewMaliciousScripts, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewMaliciousURL, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewMaxLengthResourceURL, PolicyUpdateParamsAlertTypeScriptmonitorAlertNewResources, PolicyUpdateParamsAlertTypeSecondaryDNSAllPrimariesFailing, PolicyUpdateParamsAlertTypeSecondaryDNSPrimariesFailing, PolicyUpdateParamsAlertTypeSecondaryDNSWarning, PolicyUpdateParamsAlertTypeSecondaryDNSZoneSuccessfullyUpdated, PolicyUpdateParamsAlertTypeSecondaryDNSZoneValidationWarning, PolicyUpdateParamsAlertTypeSecurityInsightsAlert, PolicyUpdateParamsAlertTypeSentinelAlert, PolicyUpdateParamsAlertTypeStakeoutCredentialLeakAlert, PolicyUpdateParamsAlertTypeStakeoutSavedQueryDailyDigestAlert, PolicyUpdateParamsAlertTypeStakeoutSavedQueryImmediateAlert, PolicyUpdateParamsAlertTypeStreamLiveNotifications, PolicyUpdateParamsAlertTypeSyntheticTestLatencyAlert, PolicyUpdateParamsAlertTypeSyntheticTestLowAvailabilityAlert, PolicyUpdateParamsAlertTypeTrafficAnomaliesAlert, PolicyUpdateParamsAlertTypeTunnelHealthEvent, PolicyUpdateParamsAlertTypeTunnelUpdateEvent, PolicyUpdateParamsAlertTypeUniversalSSLEventType, PolicyUpdateParamsAlertTypeWebAnalyticsMetricsUpdate, PolicyUpdateParamsAlertTypeWorkersForPlatformsSecurityAlert, PolicyUpdateParamsAlertTypeWorkersObservabilityAlert, PolicyUpdateParamsAlertTypeWorkersObservabilityRealTimeIssue, PolicyUpdateParamsAlertTypeZoneAopCustomCertificateExpirationType:
 		return true
 	}
 	return false
@@ -1358,6 +1669,59 @@ const (
 func (r PolicyGetResponseEnvelopeSuccess) IsKnown() bool {
 	switch r {
 	case PolicyGetResponseEnvelopeSuccessTrue:
+		return true
+	}
+	return false
+}
+
+type PolicyTestParams struct {
+	// The account id
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Severity level for the test alert. Defaults to INFO (1) if omitted.
+	Severity param.Field[PolicyTestParamsSeverity] `json:"severity"`
+	// Source identifier for the test alert.
+	Source param.Field[string] `json:"source"`
+	// Correlation ID for stateful test alerts. Required when state_event is set.
+	StateCorrelationID param.Field[string] `json:"state_correlation_id"`
+	// State event type for stateful test alerts. Use with state_correlation_id.
+	StateEvent param.Field[PolicyTestParamsStateEvent] `json:"state_event"`
+}
+
+func (r PolicyTestParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Severity level for the test alert. Defaults to INFO (1) if omitted.
+type PolicyTestParamsSeverity int64
+
+const (
+	PolicyTestParamsSeverity0 PolicyTestParamsSeverity = 0
+	PolicyTestParamsSeverity1 PolicyTestParamsSeverity = 1
+	PolicyTestParamsSeverity2 PolicyTestParamsSeverity = 2
+	PolicyTestParamsSeverity3 PolicyTestParamsSeverity = 3
+	PolicyTestParamsSeverity4 PolicyTestParamsSeverity = 4
+)
+
+func (r PolicyTestParamsSeverity) IsKnown() bool {
+	switch r {
+	case PolicyTestParamsSeverity0, PolicyTestParamsSeverity1, PolicyTestParamsSeverity2, PolicyTestParamsSeverity3, PolicyTestParamsSeverity4:
+		return true
+	}
+	return false
+}
+
+// State event type for stateful test alerts. Use with state_correlation_id.
+type PolicyTestParamsStateEvent int64
+
+const (
+	PolicyTestParamsStateEvent0 PolicyTestParamsStateEvent = 0
+	PolicyTestParamsStateEvent1 PolicyTestParamsStateEvent = 1
+	PolicyTestParamsStateEvent2 PolicyTestParamsStateEvent = 2
+)
+
+func (r PolicyTestParamsStateEvent) IsKnown() bool {
+	switch r {
+	case PolicyTestParamsStateEvent0, PolicyTestParamsStateEvent1, PolicyTestParamsStateEvent2:
 		return true
 	}
 	return false

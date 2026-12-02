@@ -37,7 +37,7 @@ func TestSubscriptionActionAppendWithOptionalParams(t *testing.T) {
 			Subscription: shared.SubscriptionParam{
 				Frequency: cloudflare.F(shared.SubscriptionFrequencyMonthly),
 				RatePlan: cloudflare.F(shared.RatePlanParam{
-					ID:                cloudflare.F(shared.RatePlanIDFree),
+					ID:                cloudflare.F(shared.RatePlanIDBusiness),
 					Currency:          cloudflare.F("USD"),
 					ExternallyManaged: cloudflare.F(false),
 					IsContract:        cloudflare.F(false),

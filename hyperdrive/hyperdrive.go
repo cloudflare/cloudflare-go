@@ -17,6 +17,7 @@ import (
 type HyperdriveService struct {
 	Options []option.RequestOption
 	Configs *ConfigService
+	MTLS    *MTLSService
 }
 
 // NewHyperdriveService generates a new service that applies the given options to
@@ -26,6 +27,7 @@ func NewHyperdriveService(opts ...option.RequestOption) (r *HyperdriveService) {
 	r = &HyperdriveService{}
 	r.Options = opts
 	r.Configs = NewConfigService(opts...)
+	r.MTLS = NewMTLSService(opts...)
 	return
 }
 

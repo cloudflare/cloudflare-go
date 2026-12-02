@@ -19,9 +19,10 @@ type FirewallService struct {
 	// Engine. See
 	// https://developers.cloudflare.com/fundamentals/api/reference/deprecations/#firewall-rules-api-and-filters-api
 	// for full details.
-	Rules       *RuleService
-	AccessRules *AccessRuleService
-	UARules     *UARuleService
+	Rules          *RuleService
+	AccessRules    *AccessRuleService
+	UARules        *UARuleService
+	PayloadLogging *PayloadLoggingService
 	// Deprecated: WAF managed rules API is deprecated in favour of using the Ruleset
 	// Engine. See
 	// https://developers.cloudflare.com/fundamentals/api/reference/deprecations/#waf-managed-rules-apis-previous-version
@@ -39,6 +40,7 @@ func NewFirewallService(opts ...option.RequestOption) (r *FirewallService) {
 	r.Rules = NewRuleService(opts...)
 	r.AccessRules = NewAccessRuleService(opts...)
 	r.UARules = NewUARuleService(opts...)
+	r.PayloadLogging = NewPayloadLoggingService(opts...)
 	r.WAF = NewWAFService(opts...)
 	return
 }

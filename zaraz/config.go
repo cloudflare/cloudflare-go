@@ -130,6 +130,8 @@ func (r configurationJSON) RawJSON() string {
 type ConfigurationSettings struct {
 	// Automatic injection of Zaraz scripts enabled.
 	AutoInjectScript bool `json:"autoInjectScript" api:"required"`
+	// Minimum bot score required to load Zaraz.
+	BotScoreThreshold int64 `json:"botScoreThreshold"`
 	// Details of the worker that receives and edits Zaraz Context object.
 	ContextEnricher ConfigurationSettingsContextEnricher `json:"contextEnricher"`
 	// The domain Zaraz will use for writing and reading its cookies.
@@ -163,6 +165,7 @@ type ConfigurationSettings struct {
 // [ConfigurationSettings]
 type configurationSettingsJSON struct {
 	AutoInjectScript    apijson.Field
+	BotScoreThreshold   apijson.Field
 	ContextEnricher     apijson.Field
 	CookieDomain        apijson.Field
 	Ecommerce           apijson.Field
@@ -215,7 +218,7 @@ func (r configurationSettingsContextEnricherJSON) RawJSON() string {
 type ConfigurationTool struct {
 	// This field can have the runtime type of [[]string].
 	BlockingTriggers interface{} `json:"blockingTriggers" api:"required"`
-	// Tool's internal name.
+	// Name of the Managed Component the tool runs, for example `google-analytics_v4`.
 	Component string `json:"component" api:"required"`
 	// This field can have the runtime type of
 	// [map[string]ConfigurationToolsZarazManagedComponentDefaultFieldsUnion],
@@ -317,7 +320,7 @@ func init() {
 type ConfigurationToolsZarazManagedComponent struct {
 	// List of blocking trigger IDs.
 	BlockingTriggers []string `json:"blockingTriggers" api:"required"`
-	// Tool's internal name.
+	// Name of the Managed Component the tool runs, for example `google-analytics_v4`.
 	Component string `json:"component" api:"required"`
 	// Default fields for tool's actions.
 	DefaultFields map[string]ConfigurationToolsZarazManagedComponentDefaultFieldsUnion `json:"defaultFields" api:"required"`
@@ -336,6 +339,8 @@ type ConfigurationToolsZarazManagedComponent struct {
 	DefaultPurpose string `json:"defaultPurpose"`
 	// DEPRECATED - List of actions configured on a tool. Either this or actions field
 	// is required. If both are present, actions field will take precedence.
+	//
+	// Deprecated: deprecated
 	NeoEvents []NeoEvent `json:"neoEvents"`
 	// Vendor name for TCF compliant consent modal, required for Custom Managed
 	// Components and Custom HTML tool with a defaultPurpose assigned.
@@ -441,7 +446,7 @@ func (r ConfigurationToolsZarazManagedComponentType) IsKnown() bool {
 type ConfigurationToolsWorker struct {
 	// List of blocking trigger IDs.
 	BlockingTriggers []string `json:"blockingTriggers" api:"required"`
-	// Tool's internal name.
+	// Name of the Managed Component the tool runs, for example `google-analytics_v4`.
 	Component string `json:"component" api:"required"`
 	// Default fields for tool's actions.
 	DefaultFields map[string]ConfigurationToolsWorkerDefaultFieldsUnion `json:"defaultFields" api:"required"`
@@ -454,7 +459,7 @@ type ConfigurationToolsWorker struct {
 	// Tool's settings.
 	Settings map[string]ConfigurationToolsWorkerSettingsUnion `json:"settings" api:"required"`
 	Type     ConfigurationToolsWorkerType                     `json:"type" api:"required"`
-	// Cloudflare worker that acts as a managed component.
+	// Cloudflare Worker that acts as a Managed Component.
 	Worker ConfigurationToolsWorkerWorker `json:"worker" api:"required"`
 	// Actions configured on a tool. Either this or neoEvents field is required.
 	Actions map[string]NeoEvent `json:"actions"`
@@ -462,6 +467,8 @@ type ConfigurationToolsWorker struct {
 	DefaultPurpose string `json:"defaultPurpose"`
 	// DEPRECATED - List of actions configured on a tool. Either this or actions field
 	// is required. If both are present, actions field will take precedence.
+	//
+	// Deprecated: deprecated
 	NeoEvents []NeoEvent `json:"neoEvents"`
 	// Vendor name for TCF compliant consent modal, required for Custom Managed
 	// Components and Custom HTML tool with a defaultPurpose assigned.
@@ -565,11 +572,15 @@ func (r ConfigurationToolsWorkerType) IsKnown() bool {
 	return false
 }
 
-// Cloudflare worker that acts as a managed component.
+// Cloudflare Worker that acts as a Managed Component.
 type ConfigurationToolsWorkerWorker struct {
-	EscapedWorkerName string                             `json:"escapedWorkerName" api:"required"`
-	WorkerTag         string                             `json:"workerTag" api:"required"`
-	JSON              configurationToolsWorkerWorkerJSON `json:"-"`
+	// Name of the Worker script.
+	EscapedWorkerName string `json:"escapedWorkerName" api:"required"`
+	// Tag of the Worker script.
+	WorkerTag string `json:"workerTag" api:"required"`
+	// Set by Cloudflare when the config is saved. Do not set or change it.
+	MutableID string                             `json:"mutableId"`
+	JSON      configurationToolsWorkerWorkerJSON `json:"-"`
 }
 
 // configurationToolsWorkerWorkerJSON contains the JSON metadata for the struct
@@ -577,6 +588,7 @@ type ConfigurationToolsWorkerWorker struct {
 type configurationToolsWorkerWorkerJSON struct {
 	EscapedWorkerName apijson.Field
 	WorkerTag         apijson.Field
+	MutableID         apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
 }
@@ -2275,6 +2287,8 @@ func (r ConfigUpdateParams) MarshalJSON() (data []byte, err error) {
 type ConfigUpdateParamsSettings struct {
 	// Automatic injection of Zaraz scripts enabled.
 	AutoInjectScript param.Field[bool] `json:"autoInjectScript" api:"required"`
+	// Minimum bot score required to load Zaraz.
+	BotScoreThreshold param.Field[int64] `json:"botScoreThreshold"`
 	// Details of the worker that receives and edits Zaraz Context object.
 	ContextEnricher param.Field[ConfigUpdateParamsSettingsContextEnricher] `json:"contextEnricher"`
 	// The domain Zaraz will use for writing and reading its cookies.
@@ -2319,7 +2333,7 @@ func (r ConfigUpdateParamsSettingsContextEnricher) MarshalJSON() (data []byte, e
 
 type ConfigUpdateParamsTools struct {
 	BlockingTriggers param.Field[interface{}] `json:"blockingTriggers" api:"required"`
-	// Tool's internal name.
+	// Name of the Managed Component the tool runs, for example `google-analytics_v4`.
 	Component     param.Field[string]      `json:"component" api:"required"`
 	DefaultFields param.Field[interface{}] `json:"defaultFields" api:"required"`
 	// Whether tool is enabled.
@@ -2357,7 +2371,7 @@ type ConfigUpdateParamsToolsUnion interface {
 type ConfigUpdateParamsToolsZarazManagedComponent struct {
 	// List of blocking trigger IDs.
 	BlockingTriggers param.Field[[]string] `json:"blockingTriggers" api:"required"`
-	// Tool's internal name.
+	// Name of the Managed Component the tool runs, for example `google-analytics_v4`.
 	Component param.Field[string] `json:"component" api:"required"`
 	// Default fields for tool's actions.
 	DefaultFields param.Field[map[string]ConfigUpdateParamsToolsZarazManagedComponentDefaultFieldsUnion] `json:"defaultFields" api:"required"`
@@ -2376,6 +2390,8 @@ type ConfigUpdateParamsToolsZarazManagedComponent struct {
 	DefaultPurpose param.Field[string] `json:"defaultPurpose"`
 	// DEPRECATED - List of actions configured on a tool. Either this or actions field
 	// is required. If both are present, actions field will take precedence.
+	//
+	// Deprecated: deprecated
 	NeoEvents param.Field[[]NeoEventParam] `json:"neoEvents"`
 	// Vendor name for TCF compliant consent modal, required for Custom Managed
 	// Components and Custom HTML tool with a defaultPurpose assigned.
@@ -2418,7 +2434,7 @@ func (r ConfigUpdateParamsToolsZarazManagedComponentType) IsKnown() bool {
 type ConfigUpdateParamsToolsWorker struct {
 	// List of blocking trigger IDs.
 	BlockingTriggers param.Field[[]string] `json:"blockingTriggers" api:"required"`
-	// Tool's internal name.
+	// Name of the Managed Component the tool runs, for example `google-analytics_v4`.
 	Component param.Field[string] `json:"component" api:"required"`
 	// Default fields for tool's actions.
 	DefaultFields param.Field[map[string]ConfigUpdateParamsToolsWorkerDefaultFieldsUnion] `json:"defaultFields" api:"required"`
@@ -2431,7 +2447,7 @@ type ConfigUpdateParamsToolsWorker struct {
 	// Tool's settings.
 	Settings param.Field[map[string]ConfigUpdateParamsToolsWorkerSettingsUnion] `json:"settings" api:"required"`
 	Type     param.Field[ConfigUpdateParamsToolsWorkerType]                     `json:"type" api:"required"`
-	// Cloudflare worker that acts as a managed component.
+	// Cloudflare Worker that acts as a Managed Component.
 	Worker param.Field[ConfigUpdateParamsToolsWorkerWorker] `json:"worker" api:"required"`
 	// Actions configured on a tool. Either this or neoEvents field is required.
 	Actions param.Field[map[string]NeoEventParam] `json:"actions"`
@@ -2439,6 +2455,8 @@ type ConfigUpdateParamsToolsWorker struct {
 	DefaultPurpose param.Field[string] `json:"defaultPurpose"`
 	// DEPRECATED - List of actions configured on a tool. Either this or actions field
 	// is required. If both are present, actions field will take precedence.
+	//
+	// Deprecated: deprecated
 	NeoEvents param.Field[[]NeoEventParam] `json:"neoEvents"`
 	// Vendor name for TCF compliant consent modal, required for Custom Managed
 	// Components and Custom HTML tool with a defaultPurpose assigned.
@@ -2478,10 +2496,12 @@ func (r ConfigUpdateParamsToolsWorkerType) IsKnown() bool {
 	return false
 }
 
-// Cloudflare worker that acts as a managed component.
+// Cloudflare Worker that acts as a Managed Component.
 type ConfigUpdateParamsToolsWorkerWorker struct {
+	// Name of the Worker script.
 	EscapedWorkerName param.Field[string] `json:"escapedWorkerName" api:"required"`
-	WorkerTag         param.Field[string] `json:"workerTag" api:"required"`
+	// Tag of the Worker script.
+	WorkerTag param.Field[string] `json:"workerTag" api:"required"`
 }
 
 func (r ConfigUpdateParamsToolsWorkerWorker) MarshalJSON() (data []byte, err error) {

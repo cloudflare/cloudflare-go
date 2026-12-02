@@ -1317,6 +1317,13 @@ func (r netFlowsSummaryResponseEnvelopeJSON) RawJSON() string {
 }
 
 type NetFlowsSummaryV2Params struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]NetFlowsSummaryV2ParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1385,15 +1392,33 @@ func (r NetFlowsSummaryV2Params) URLQuery() (v url.Values) {
 type NetFlowsSummaryV2ParamsDimension string
 
 const (
-	NetFlowsSummaryV2ParamsDimensionAdm1     NetFlowsSummaryV2ParamsDimension = "ADM1"
-	NetFlowsSummaryV2ParamsDimensionAs       NetFlowsSummaryV2ParamsDimension = "AS"
-	NetFlowsSummaryV2ParamsDimensionLocation NetFlowsSummaryV2ParamsDimension = "LOCATION"
-	NetFlowsSummaryV2ParamsDimensionProduct  NetFlowsSummaryV2ParamsDimension = "PRODUCT"
+	NetFlowsSummaryV2ParamsDimensionAdm1       NetFlowsSummaryV2ParamsDimension = "ADM1"
+	NetFlowsSummaryV2ParamsDimensionAs         NetFlowsSummaryV2ParamsDimension = "AS"
+	NetFlowsSummaryV2ParamsDimensionAsCategory NetFlowsSummaryV2ParamsDimension = "AS_CATEGORY"
+	NetFlowsSummaryV2ParamsDimensionLocation   NetFlowsSummaryV2ParamsDimension = "LOCATION"
+	NetFlowsSummaryV2ParamsDimensionProduct    NetFlowsSummaryV2ParamsDimension = "PRODUCT"
 )
 
 func (r NetFlowsSummaryV2ParamsDimension) IsKnown() bool {
 	switch r {
-	case NetFlowsSummaryV2ParamsDimensionAdm1, NetFlowsSummaryV2ParamsDimensionAs, NetFlowsSummaryV2ParamsDimensionLocation, NetFlowsSummaryV2ParamsDimensionProduct:
+	case NetFlowsSummaryV2ParamsDimensionAdm1, NetFlowsSummaryV2ParamsDimensionAs, NetFlowsSummaryV2ParamsDimensionAsCategory, NetFlowsSummaryV2ParamsDimensionLocation, NetFlowsSummaryV2ParamsDimensionProduct:
+		return true
+	}
+	return false
+}
+
+type NetFlowsSummaryV2ParamsAsCategory string
+
+const (
+	NetFlowsSummaryV2ParamsAsCategoryAccessISP           NetFlowsSummaryV2ParamsAsCategory = "ACCESS_ISP"
+	NetFlowsSummaryV2ParamsAsCategoryHostingCloudContent NetFlowsSummaryV2ParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	NetFlowsSummaryV2ParamsAsCategoryOrganization        NetFlowsSummaryV2ParamsAsCategory = "ORGANIZATION"
+	NetFlowsSummaryV2ParamsAsCategoryUnclassified        NetFlowsSummaryV2ParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r NetFlowsSummaryV2ParamsAsCategory) IsKnown() bool {
+	switch r {
+	case NetFlowsSummaryV2ParamsAsCategoryAccessISP, NetFlowsSummaryV2ParamsAsCategoryHostingCloudContent, NetFlowsSummaryV2ParamsAsCategoryOrganization, NetFlowsSummaryV2ParamsAsCategoryUnclassified:
 		return true
 	}
 	return false
@@ -1461,6 +1486,13 @@ type NetFlowsTimeseriesParams struct {
 	// intervals are only available for shorter ranges. If the requested interval is
 	// too granular for the date range, the request is rejected.
 	AggInterval param.Field[NetFlowsTimeseriesParamsAggInterval] `query:"aggInterval"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]NetFlowsTimeseriesParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1548,6 +1580,23 @@ func (r NetFlowsTimeseriesParamsAggInterval) IsKnown() bool {
 	return false
 }
 
+type NetFlowsTimeseriesParamsAsCategory string
+
+const (
+	NetFlowsTimeseriesParamsAsCategoryAccessISP           NetFlowsTimeseriesParamsAsCategory = "ACCESS_ISP"
+	NetFlowsTimeseriesParamsAsCategoryHostingCloudContent NetFlowsTimeseriesParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	NetFlowsTimeseriesParamsAsCategoryOrganization        NetFlowsTimeseriesParamsAsCategory = "ORGANIZATION"
+	NetFlowsTimeseriesParamsAsCategoryUnclassified        NetFlowsTimeseriesParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r NetFlowsTimeseriesParamsAsCategory) IsKnown() bool {
+	switch r {
+	case NetFlowsTimeseriesParamsAsCategoryAccessISP, NetFlowsTimeseriesParamsAsCategoryHostingCloudContent, NetFlowsTimeseriesParamsAsCategoryOrganization, NetFlowsTimeseriesParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
+}
+
 // Format in which results will be returned.
 type NetFlowsTimeseriesParamsFormat string
 
@@ -1629,6 +1678,13 @@ type NetFlowsTimeseriesGroupsParams struct {
 	// intervals are only available for shorter ranges. If the requested interval is
 	// too granular for the date range, the request is rejected.
 	AggInterval param.Field[NetFlowsTimeseriesGroupsParamsAggInterval] `query:"aggInterval"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]NetFlowsTimeseriesGroupsParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1702,15 +1758,16 @@ func (r NetFlowsTimeseriesGroupsParams) URLQuery() (v url.Values) {
 type NetFlowsTimeseriesGroupsParamsDimension string
 
 const (
-	NetFlowsTimeseriesGroupsParamsDimensionAdm1     NetFlowsTimeseriesGroupsParamsDimension = "ADM1"
-	NetFlowsTimeseriesGroupsParamsDimensionAs       NetFlowsTimeseriesGroupsParamsDimension = "AS"
-	NetFlowsTimeseriesGroupsParamsDimensionLocation NetFlowsTimeseriesGroupsParamsDimension = "LOCATION"
-	NetFlowsTimeseriesGroupsParamsDimensionProduct  NetFlowsTimeseriesGroupsParamsDimension = "PRODUCT"
+	NetFlowsTimeseriesGroupsParamsDimensionAdm1       NetFlowsTimeseriesGroupsParamsDimension = "ADM1"
+	NetFlowsTimeseriesGroupsParamsDimensionAs         NetFlowsTimeseriesGroupsParamsDimension = "AS"
+	NetFlowsTimeseriesGroupsParamsDimensionAsCategory NetFlowsTimeseriesGroupsParamsDimension = "AS_CATEGORY"
+	NetFlowsTimeseriesGroupsParamsDimensionLocation   NetFlowsTimeseriesGroupsParamsDimension = "LOCATION"
+	NetFlowsTimeseriesGroupsParamsDimensionProduct    NetFlowsTimeseriesGroupsParamsDimension = "PRODUCT"
 )
 
 func (r NetFlowsTimeseriesGroupsParamsDimension) IsKnown() bool {
 	switch r {
-	case NetFlowsTimeseriesGroupsParamsDimensionAdm1, NetFlowsTimeseriesGroupsParamsDimensionAs, NetFlowsTimeseriesGroupsParamsDimensionLocation, NetFlowsTimeseriesGroupsParamsDimensionProduct:
+	case NetFlowsTimeseriesGroupsParamsDimensionAdm1, NetFlowsTimeseriesGroupsParamsDimensionAs, NetFlowsTimeseriesGroupsParamsDimensionAsCategory, NetFlowsTimeseriesGroupsParamsDimensionLocation, NetFlowsTimeseriesGroupsParamsDimensionProduct:
 		return true
 	}
 	return false
@@ -1734,6 +1791,23 @@ const (
 func (r NetFlowsTimeseriesGroupsParamsAggInterval) IsKnown() bool {
 	switch r {
 	case NetFlowsTimeseriesGroupsParamsAggInterval15m, NetFlowsTimeseriesGroupsParamsAggInterval1h, NetFlowsTimeseriesGroupsParamsAggInterval1d, NetFlowsTimeseriesGroupsParamsAggInterval1w:
+		return true
+	}
+	return false
+}
+
+type NetFlowsTimeseriesGroupsParamsAsCategory string
+
+const (
+	NetFlowsTimeseriesGroupsParamsAsCategoryAccessISP           NetFlowsTimeseriesGroupsParamsAsCategory = "ACCESS_ISP"
+	NetFlowsTimeseriesGroupsParamsAsCategoryHostingCloudContent NetFlowsTimeseriesGroupsParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	NetFlowsTimeseriesGroupsParamsAsCategoryOrganization        NetFlowsTimeseriesGroupsParamsAsCategory = "ORGANIZATION"
+	NetFlowsTimeseriesGroupsParamsAsCategoryUnclassified        NetFlowsTimeseriesGroupsParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r NetFlowsTimeseriesGroupsParamsAsCategory) IsKnown() bool {
+	switch r {
+	case NetFlowsTimeseriesGroupsParamsAsCategoryAccessISP, NetFlowsTimeseriesGroupsParamsAsCategoryHostingCloudContent, NetFlowsTimeseriesGroupsParamsAsCategoryOrganization, NetFlowsTimeseriesGroupsParamsAsCategoryUnclassified:
 		return true
 	}
 	return false

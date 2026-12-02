@@ -38,7 +38,7 @@ func TestMitigationListWithOptionalParams(t *testing.T) {
 			EffectiveBefore: cloudflare.F("2009-11-10T23:00:00Z"),
 			EntityType:      cloudflare.F(abuse_reports.MitigationListParamsEntityTypeURLPattern),
 			Page:            cloudflare.F(int64(0)),
-			PerPage:         cloudflare.F(int64(0)),
+			PerPage:         cloudflare.F(int64(1)),
 			Sort:            cloudflare.F(abuse_reports.MitigationListParamsSortTypeAsc),
 			Status:          cloudflare.F(abuse_reports.MitigationListParamsStatusPending),
 			Type:            cloudflare.F("type"),

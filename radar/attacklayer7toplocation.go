@@ -624,6 +624,13 @@ func (r attackLayer7TopLocationTargetResponseTop0JSON) RawJSON() string {
 }
 
 type AttackLayer7TopLocationOriginParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]AttackLayer7TopLocationOriginParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -680,6 +687,23 @@ func (r AttackLayer7TopLocationOriginParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type AttackLayer7TopLocationOriginParamsAsCategory string
+
+const (
+	AttackLayer7TopLocationOriginParamsAsCategoryAccessISP           AttackLayer7TopLocationOriginParamsAsCategory = "ACCESS_ISP"
+	AttackLayer7TopLocationOriginParamsAsCategoryHostingCloudContent AttackLayer7TopLocationOriginParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	AttackLayer7TopLocationOriginParamsAsCategoryOrganization        AttackLayer7TopLocationOriginParamsAsCategory = "ORGANIZATION"
+	AttackLayer7TopLocationOriginParamsAsCategoryUnclassified        AttackLayer7TopLocationOriginParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r AttackLayer7TopLocationOriginParamsAsCategory) IsKnown() bool {
+	switch r {
+	case AttackLayer7TopLocationOriginParamsAsCategoryAccessISP, AttackLayer7TopLocationOriginParamsAsCategoryHostingCloudContent, AttackLayer7TopLocationOriginParamsAsCategoryOrganization, AttackLayer7TopLocationOriginParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
 }
 
 // Format in which results will be returned.

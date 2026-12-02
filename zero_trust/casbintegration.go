@@ -38,9 +38,8 @@ func NewCasbIntegrationService(opts ...option.RequestOption) (r *CasbIntegration
 	return
 }
 
-// Creates a new integration for the specified application. Integration creation
-// with OAuth is not supported by API at the moment. For other auth methods, use
-// `GET /v2/applications/{application_id}/credential-guide` to see the required
+// Creates a new integration for the specified application. For other auth methods,
+// use `GET /v2/applications/{application_id}/credential-guide` to see the required
 // credential structure and example payloads for each vendor.
 func (r *CasbIntegrationService) New(ctx context.Context, params CasbIntegrationNewParams, opts ...option.RequestOption) (res *CasbIntegrationNewResponse, err error) {
 	var env CasbIntegrationNewResponseEnvelope
@@ -58,8 +57,8 @@ func (r *CasbIntegrationService) New(ctx context.Context, params CasbIntegration
 	return res, nil
 }
 
-// Updates an integration's name, permissions, DLP profiles, use cases, or
-// credentials.
+// Updates an integration's name, permissions, DLP profiles, use cases,
+// credentials, or GitLab resources.
 func (r *CasbIntegrationService) Update(ctx context.Context, id string, params CasbIntegrationUpdateParams, opts ...option.RequestOption) (res *CasbIntegrationUpdateResponse, err error) {
 	var env CasbIntegrationUpdateResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -196,6 +195,8 @@ type CasbIntegrationNewResponse struct {
 	AuthMethod map[string]string `json:"auth_method" api:"required,nullable"`
 	// Authorization link for the integration.
 	AuthorizationLink CasbIntegrationNewResponseAuthorizationLink `json:"authorization_link" api:"required,nullable"`
+	// Vendor-specific integration configuration.
+	Config CasbIntegrationNewResponseConfig `json:"config" api:"required"`
 	// When the integration was created.
 	Created time.Time `json:"created" api:"required" format:"date-time"`
 	// Credentials expiry time.
@@ -226,6 +227,7 @@ type casbIntegrationNewResponseJSON struct {
 	Application       apijson.Field
 	AuthMethod        apijson.Field
 	AuthorizationLink apijson.Field
+	Config            apijson.Field
 	Created           apijson.Field
 	CredentialsExpiry apijson.Field
 	DLPProfiles       apijson.Field
@@ -272,6 +274,111 @@ func (r casbIntegrationNewResponseAuthorizationLinkJSON) RawJSON() string {
 	return r.raw
 }
 
+// Vendor-specific integration configuration.
+type CasbIntegrationNewResponseConfig struct {
+	// GitLab-specific configuration. Present only for GitLab integrations.
+	Gitlab CasbIntegrationNewResponseConfigGitlab `json:"gitlab"`
+	JSON   casbIntegrationNewResponseConfigJSON   `json:"-"`
+}
+
+// casbIntegrationNewResponseConfigJSON contains the JSON metadata for the struct
+// [CasbIntegrationNewResponseConfig]
+type casbIntegrationNewResponseConfigJSON struct {
+	Gitlab      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationNewResponseConfig) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationNewResponseConfigJSON) RawJSON() string {
+	return r.raw
+}
+
+// GitLab-specific configuration. Present only for GitLab integrations.
+type CasbIntegrationNewResponseConfigGitlab struct {
+	// Selected top-level GitLab groups.
+	Groups []CasbIntegrationNewResponseConfigGitlabGroup `json:"groups" api:"required"`
+	// Selected GitLab projects.
+	Projects []CasbIntegrationNewResponseConfigGitlabProject `json:"projects" api:"required"`
+	JSON     casbIntegrationNewResponseConfigGitlabJSON      `json:"-"`
+}
+
+// casbIntegrationNewResponseConfigGitlabJSON contains the JSON metadata for the
+// struct [CasbIntegrationNewResponseConfigGitlab]
+type casbIntegrationNewResponseConfigGitlabJSON struct {
+	Groups      apijson.Field
+	Projects    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationNewResponseConfigGitlab) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationNewResponseConfigGitlabJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationNewResponseConfigGitlabGroup struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                          `json:"path" api:"required"`
+	JSON casbIntegrationNewResponseConfigGitlabGroupJSON `json:"-"`
+}
+
+// casbIntegrationNewResponseConfigGitlabGroupJSON contains the JSON metadata for
+// the struct [CasbIntegrationNewResponseConfigGitlabGroup]
+type casbIntegrationNewResponseConfigGitlabGroupJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationNewResponseConfigGitlabGroup) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationNewResponseConfigGitlabGroupJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationNewResponseConfigGitlabProject struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                            `json:"path" api:"required"`
+	JSON casbIntegrationNewResponseConfigGitlabProjectJSON `json:"-"`
+}
+
+// casbIntegrationNewResponseConfigGitlabProjectJSON contains the JSON metadata for
+// the struct [CasbIntegrationNewResponseConfigGitlabProject]
+type casbIntegrationNewResponseConfigGitlabProjectJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationNewResponseConfigGitlabProject) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationNewResponseConfigGitlabProjectJSON) RawJSON() string {
+	return r.raw
+}
+
 // The requested item.
 type CasbIntegrationUpdateResponse struct {
 	// Integration ID.
@@ -281,6 +388,8 @@ type CasbIntegrationUpdateResponse struct {
 	AuthMethod map[string]string `json:"auth_method" api:"required,nullable"`
 	// Authorization link for the integration.
 	AuthorizationLink CasbIntegrationUpdateResponseAuthorizationLink `json:"authorization_link" api:"required,nullable"`
+	// Vendor-specific integration configuration.
+	Config CasbIntegrationUpdateResponseConfig `json:"config" api:"required"`
 	// When the integration was created.
 	Created time.Time `json:"created" api:"required" format:"date-time"`
 	// Credentials expiry time.
@@ -311,6 +420,7 @@ type casbIntegrationUpdateResponseJSON struct {
 	Application       apijson.Field
 	AuthMethod        apijson.Field
 	AuthorizationLink apijson.Field
+	Config            apijson.Field
 	Created           apijson.Field
 	CredentialsExpiry apijson.Field
 	DLPProfiles       apijson.Field
@@ -357,6 +467,111 @@ func (r casbIntegrationUpdateResponseAuthorizationLinkJSON) RawJSON() string {
 	return r.raw
 }
 
+// Vendor-specific integration configuration.
+type CasbIntegrationUpdateResponseConfig struct {
+	// GitLab-specific configuration. Present only for GitLab integrations.
+	Gitlab CasbIntegrationUpdateResponseConfigGitlab `json:"gitlab"`
+	JSON   casbIntegrationUpdateResponseConfigJSON   `json:"-"`
+}
+
+// casbIntegrationUpdateResponseConfigJSON contains the JSON metadata for the
+// struct [CasbIntegrationUpdateResponseConfig]
+type casbIntegrationUpdateResponseConfigJSON struct {
+	Gitlab      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationUpdateResponseConfig) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationUpdateResponseConfigJSON) RawJSON() string {
+	return r.raw
+}
+
+// GitLab-specific configuration. Present only for GitLab integrations.
+type CasbIntegrationUpdateResponseConfigGitlab struct {
+	// Selected top-level GitLab groups.
+	Groups []CasbIntegrationUpdateResponseConfigGitlabGroup `json:"groups" api:"required"`
+	// Selected GitLab projects.
+	Projects []CasbIntegrationUpdateResponseConfigGitlabProject `json:"projects" api:"required"`
+	JSON     casbIntegrationUpdateResponseConfigGitlabJSON      `json:"-"`
+}
+
+// casbIntegrationUpdateResponseConfigGitlabJSON contains the JSON metadata for the
+// struct [CasbIntegrationUpdateResponseConfigGitlab]
+type casbIntegrationUpdateResponseConfigGitlabJSON struct {
+	Groups      apijson.Field
+	Projects    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationUpdateResponseConfigGitlab) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationUpdateResponseConfigGitlabJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationUpdateResponseConfigGitlabGroup struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                             `json:"path" api:"required"`
+	JSON casbIntegrationUpdateResponseConfigGitlabGroupJSON `json:"-"`
+}
+
+// casbIntegrationUpdateResponseConfigGitlabGroupJSON contains the JSON metadata
+// for the struct [CasbIntegrationUpdateResponseConfigGitlabGroup]
+type casbIntegrationUpdateResponseConfigGitlabGroupJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationUpdateResponseConfigGitlabGroup) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationUpdateResponseConfigGitlabGroupJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationUpdateResponseConfigGitlabProject struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                               `json:"path" api:"required"`
+	JSON casbIntegrationUpdateResponseConfigGitlabProjectJSON `json:"-"`
+}
+
+// casbIntegrationUpdateResponseConfigGitlabProjectJSON contains the JSON metadata
+// for the struct [CasbIntegrationUpdateResponseConfigGitlabProject]
+type casbIntegrationUpdateResponseConfigGitlabProjectJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationUpdateResponseConfigGitlabProject) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationUpdateResponseConfigGitlabProjectJSON) RawJSON() string {
+	return r.raw
+}
+
 // Serializer for v2 integration list responses.
 type CasbIntegrationListResponse struct {
 	// Integration ID.
@@ -364,6 +579,8 @@ type CasbIntegrationListResponse struct {
 	Application map[string]string `json:"application" api:"required"`
 	// The integration's authentication method.
 	AuthMethod CasbIntegrationListResponseAuthMethod `json:"auth_method" api:"required,nullable"`
+	// Vendor-specific integration configuration.
+	Config CasbIntegrationListResponseConfig `json:"config" api:"required"`
 	// When the integration was created.
 	Created time.Time `json:"created" api:"required" format:"date-time"`
 	// Whether the user paused the integration.
@@ -385,6 +602,7 @@ type casbIntegrationListResponseJSON struct {
 	ID          apijson.Field
 	Application apijson.Field
 	AuthMethod  apijson.Field
+	Config      apijson.Field
 	Created     apijson.Field
 	IsPaused    apijson.Field
 	Name        apijson.Field
@@ -427,6 +645,111 @@ func (r casbIntegrationListResponseAuthMethodJSON) RawJSON() string {
 	return r.raw
 }
 
+// Vendor-specific integration configuration.
+type CasbIntegrationListResponseConfig struct {
+	// GitLab-specific configuration. Present only for GitLab integrations.
+	Gitlab CasbIntegrationListResponseConfigGitlab `json:"gitlab"`
+	JSON   casbIntegrationListResponseConfigJSON   `json:"-"`
+}
+
+// casbIntegrationListResponseConfigJSON contains the JSON metadata for the struct
+// [CasbIntegrationListResponseConfig]
+type casbIntegrationListResponseConfigJSON struct {
+	Gitlab      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationListResponseConfig) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationListResponseConfigJSON) RawJSON() string {
+	return r.raw
+}
+
+// GitLab-specific configuration. Present only for GitLab integrations.
+type CasbIntegrationListResponseConfigGitlab struct {
+	// Selected top-level GitLab groups.
+	Groups []CasbIntegrationListResponseConfigGitlabGroup `json:"groups" api:"required"`
+	// Selected GitLab projects.
+	Projects []CasbIntegrationListResponseConfigGitlabProject `json:"projects" api:"required"`
+	JSON     casbIntegrationListResponseConfigGitlabJSON      `json:"-"`
+}
+
+// casbIntegrationListResponseConfigGitlabJSON contains the JSON metadata for the
+// struct [CasbIntegrationListResponseConfigGitlab]
+type casbIntegrationListResponseConfigGitlabJSON struct {
+	Groups      apijson.Field
+	Projects    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationListResponseConfigGitlab) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationListResponseConfigGitlabJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationListResponseConfigGitlabGroup struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                           `json:"path" api:"required"`
+	JSON casbIntegrationListResponseConfigGitlabGroupJSON `json:"-"`
+}
+
+// casbIntegrationListResponseConfigGitlabGroupJSON contains the JSON metadata for
+// the struct [CasbIntegrationListResponseConfigGitlabGroup]
+type casbIntegrationListResponseConfigGitlabGroupJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationListResponseConfigGitlabGroup) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationListResponseConfigGitlabGroupJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationListResponseConfigGitlabProject struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                             `json:"path" api:"required"`
+	JSON casbIntegrationListResponseConfigGitlabProjectJSON `json:"-"`
+}
+
+// casbIntegrationListResponseConfigGitlabProjectJSON contains the JSON metadata
+// for the struct [CasbIntegrationListResponseConfigGitlabProject]
+type casbIntegrationListResponseConfigGitlabProjectJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationListResponseConfigGitlabProject) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationListResponseConfigGitlabProjectJSON) RawJSON() string {
+	return r.raw
+}
+
 // The requested item.
 type CasbIntegrationGetResponse struct {
 	// Integration ID.
@@ -436,6 +759,8 @@ type CasbIntegrationGetResponse struct {
 	AuthMethod map[string]string `json:"auth_method" api:"required,nullable"`
 	// Authorization link for the integration.
 	AuthorizationLink CasbIntegrationGetResponseAuthorizationLink `json:"authorization_link" api:"required,nullable"`
+	// Vendor-specific integration configuration.
+	Config CasbIntegrationGetResponseConfig `json:"config" api:"required"`
 	// When the integration was created.
 	Created time.Time `json:"created" api:"required" format:"date-time"`
 	// Credentials expiry time.
@@ -466,6 +791,7 @@ type casbIntegrationGetResponseJSON struct {
 	Application       apijson.Field
 	AuthMethod        apijson.Field
 	AuthorizationLink apijson.Field
+	Config            apijson.Field
 	Created           apijson.Field
 	CredentialsExpiry apijson.Field
 	DLPProfiles       apijson.Field
@@ -512,6 +838,111 @@ func (r casbIntegrationGetResponseAuthorizationLinkJSON) RawJSON() string {
 	return r.raw
 }
 
+// Vendor-specific integration configuration.
+type CasbIntegrationGetResponseConfig struct {
+	// GitLab-specific configuration. Present only for GitLab integrations.
+	Gitlab CasbIntegrationGetResponseConfigGitlab `json:"gitlab"`
+	JSON   casbIntegrationGetResponseConfigJSON   `json:"-"`
+}
+
+// casbIntegrationGetResponseConfigJSON contains the JSON metadata for the struct
+// [CasbIntegrationGetResponseConfig]
+type casbIntegrationGetResponseConfigJSON struct {
+	Gitlab      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationGetResponseConfig) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationGetResponseConfigJSON) RawJSON() string {
+	return r.raw
+}
+
+// GitLab-specific configuration. Present only for GitLab integrations.
+type CasbIntegrationGetResponseConfigGitlab struct {
+	// Selected top-level GitLab groups.
+	Groups []CasbIntegrationGetResponseConfigGitlabGroup `json:"groups" api:"required"`
+	// Selected GitLab projects.
+	Projects []CasbIntegrationGetResponseConfigGitlabProject `json:"projects" api:"required"`
+	JSON     casbIntegrationGetResponseConfigGitlabJSON      `json:"-"`
+}
+
+// casbIntegrationGetResponseConfigGitlabJSON contains the JSON metadata for the
+// struct [CasbIntegrationGetResponseConfigGitlab]
+type casbIntegrationGetResponseConfigGitlabJSON struct {
+	Groups      apijson.Field
+	Projects    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationGetResponseConfigGitlab) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationGetResponseConfigGitlabJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationGetResponseConfigGitlabGroup struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                          `json:"path" api:"required"`
+	JSON casbIntegrationGetResponseConfigGitlabGroupJSON `json:"-"`
+}
+
+// casbIntegrationGetResponseConfigGitlabGroupJSON contains the JSON metadata for
+// the struct [CasbIntegrationGetResponseConfigGitlabGroup]
+type casbIntegrationGetResponseConfigGitlabGroupJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationGetResponseConfigGitlabGroup) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationGetResponseConfigGitlabGroupJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationGetResponseConfigGitlabProject struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                            `json:"path" api:"required"`
+	JSON casbIntegrationGetResponseConfigGitlabProjectJSON `json:"-"`
+}
+
+// casbIntegrationGetResponseConfigGitlabProjectJSON contains the JSON metadata for
+// the struct [CasbIntegrationGetResponseConfigGitlabProject]
+type casbIntegrationGetResponseConfigGitlabProjectJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationGetResponseConfigGitlabProject) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationGetResponseConfigGitlabProjectJSON) RawJSON() string {
+	return r.raw
+}
+
 // The requested item.
 type CasbIntegrationPauseResponse struct {
 	// Integration ID.
@@ -521,6 +952,8 @@ type CasbIntegrationPauseResponse struct {
 	AuthMethod map[string]string `json:"auth_method" api:"required,nullable"`
 	// Authorization link for the integration.
 	AuthorizationLink CasbIntegrationPauseResponseAuthorizationLink `json:"authorization_link" api:"required,nullable"`
+	// Vendor-specific integration configuration.
+	Config CasbIntegrationPauseResponseConfig `json:"config" api:"required"`
 	// When the integration was created.
 	Created time.Time `json:"created" api:"required" format:"date-time"`
 	// Credentials expiry time.
@@ -551,6 +984,7 @@ type casbIntegrationPauseResponseJSON struct {
 	Application       apijson.Field
 	AuthMethod        apijson.Field
 	AuthorizationLink apijson.Field
+	Config            apijson.Field
 	Created           apijson.Field
 	CredentialsExpiry apijson.Field
 	DLPProfiles       apijson.Field
@@ -597,6 +1031,111 @@ func (r casbIntegrationPauseResponseAuthorizationLinkJSON) RawJSON() string {
 	return r.raw
 }
 
+// Vendor-specific integration configuration.
+type CasbIntegrationPauseResponseConfig struct {
+	// GitLab-specific configuration. Present only for GitLab integrations.
+	Gitlab CasbIntegrationPauseResponseConfigGitlab `json:"gitlab"`
+	JSON   casbIntegrationPauseResponseConfigJSON   `json:"-"`
+}
+
+// casbIntegrationPauseResponseConfigJSON contains the JSON metadata for the struct
+// [CasbIntegrationPauseResponseConfig]
+type casbIntegrationPauseResponseConfigJSON struct {
+	Gitlab      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationPauseResponseConfig) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationPauseResponseConfigJSON) RawJSON() string {
+	return r.raw
+}
+
+// GitLab-specific configuration. Present only for GitLab integrations.
+type CasbIntegrationPauseResponseConfigGitlab struct {
+	// Selected top-level GitLab groups.
+	Groups []CasbIntegrationPauseResponseConfigGitlabGroup `json:"groups" api:"required"`
+	// Selected GitLab projects.
+	Projects []CasbIntegrationPauseResponseConfigGitlabProject `json:"projects" api:"required"`
+	JSON     casbIntegrationPauseResponseConfigGitlabJSON      `json:"-"`
+}
+
+// casbIntegrationPauseResponseConfigGitlabJSON contains the JSON metadata for the
+// struct [CasbIntegrationPauseResponseConfigGitlab]
+type casbIntegrationPauseResponseConfigGitlabJSON struct {
+	Groups      apijson.Field
+	Projects    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationPauseResponseConfigGitlab) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationPauseResponseConfigGitlabJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationPauseResponseConfigGitlabGroup struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                            `json:"path" api:"required"`
+	JSON casbIntegrationPauseResponseConfigGitlabGroupJSON `json:"-"`
+}
+
+// casbIntegrationPauseResponseConfigGitlabGroupJSON contains the JSON metadata for
+// the struct [CasbIntegrationPauseResponseConfigGitlabGroup]
+type casbIntegrationPauseResponseConfigGitlabGroupJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationPauseResponseConfigGitlabGroup) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationPauseResponseConfigGitlabGroupJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationPauseResponseConfigGitlabProject struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                              `json:"path" api:"required"`
+	JSON casbIntegrationPauseResponseConfigGitlabProjectJSON `json:"-"`
+}
+
+// casbIntegrationPauseResponseConfigGitlabProjectJSON contains the JSON metadata
+// for the struct [CasbIntegrationPauseResponseConfigGitlabProject]
+type casbIntegrationPauseResponseConfigGitlabProjectJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationPauseResponseConfigGitlabProject) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationPauseResponseConfigGitlabProjectJSON) RawJSON() string {
+	return r.raw
+}
+
 // The requested item.
 type CasbIntegrationResumeResponse struct {
 	// Integration ID.
@@ -606,6 +1145,8 @@ type CasbIntegrationResumeResponse struct {
 	AuthMethod map[string]string `json:"auth_method" api:"required,nullable"`
 	// Authorization link for the integration.
 	AuthorizationLink CasbIntegrationResumeResponseAuthorizationLink `json:"authorization_link" api:"required,nullable"`
+	// Vendor-specific integration configuration.
+	Config CasbIntegrationResumeResponseConfig `json:"config" api:"required"`
 	// When the integration was created.
 	Created time.Time `json:"created" api:"required" format:"date-time"`
 	// Credentials expiry time.
@@ -636,6 +1177,7 @@ type casbIntegrationResumeResponseJSON struct {
 	Application       apijson.Field
 	AuthMethod        apijson.Field
 	AuthorizationLink apijson.Field
+	Config            apijson.Field
 	Created           apijson.Field
 	CredentialsExpiry apijson.Field
 	DLPProfiles       apijson.Field
@@ -679,6 +1221,111 @@ func (r *CasbIntegrationResumeResponseAuthorizationLink) UnmarshalJSON(data []by
 }
 
 func (r casbIntegrationResumeResponseAuthorizationLinkJSON) RawJSON() string {
+	return r.raw
+}
+
+// Vendor-specific integration configuration.
+type CasbIntegrationResumeResponseConfig struct {
+	// GitLab-specific configuration. Present only for GitLab integrations.
+	Gitlab CasbIntegrationResumeResponseConfigGitlab `json:"gitlab"`
+	JSON   casbIntegrationResumeResponseConfigJSON   `json:"-"`
+}
+
+// casbIntegrationResumeResponseConfigJSON contains the JSON metadata for the
+// struct [CasbIntegrationResumeResponseConfig]
+type casbIntegrationResumeResponseConfigJSON struct {
+	Gitlab      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationResumeResponseConfig) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationResumeResponseConfigJSON) RawJSON() string {
+	return r.raw
+}
+
+// GitLab-specific configuration. Present only for GitLab integrations.
+type CasbIntegrationResumeResponseConfigGitlab struct {
+	// Selected top-level GitLab groups.
+	Groups []CasbIntegrationResumeResponseConfigGitlabGroup `json:"groups" api:"required"`
+	// Selected GitLab projects.
+	Projects []CasbIntegrationResumeResponseConfigGitlabProject `json:"projects" api:"required"`
+	JSON     casbIntegrationResumeResponseConfigGitlabJSON      `json:"-"`
+}
+
+// casbIntegrationResumeResponseConfigGitlabJSON contains the JSON metadata for the
+// struct [CasbIntegrationResumeResponseConfigGitlab]
+type casbIntegrationResumeResponseConfigGitlabJSON struct {
+	Groups      apijson.Field
+	Projects    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationResumeResponseConfigGitlab) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationResumeResponseConfigGitlabJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationResumeResponseConfigGitlabGroup struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                             `json:"path" api:"required"`
+	JSON casbIntegrationResumeResponseConfigGitlabGroupJSON `json:"-"`
+}
+
+// casbIntegrationResumeResponseConfigGitlabGroupJSON contains the JSON metadata
+// for the struct [CasbIntegrationResumeResponseConfigGitlabGroup]
+type casbIntegrationResumeResponseConfigGitlabGroupJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationResumeResponseConfigGitlabGroup) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationResumeResponseConfigGitlabGroupJSON) RawJSON() string {
+	return r.raw
+}
+
+type CasbIntegrationResumeResponseConfigGitlabProject struct {
+	// GitLab resource ID as a string-encoded positive integer.
+	ID string `json:"id" api:"required"`
+	// Human-readable GitLab resource name.
+	DisplayName string `json:"display_name" api:"required"`
+	// Full GitLab resource path.
+	Path string                                               `json:"path" api:"required"`
+	JSON casbIntegrationResumeResponseConfigGitlabProjectJSON `json:"-"`
+}
+
+// casbIntegrationResumeResponseConfigGitlabProjectJSON contains the JSON metadata
+// for the struct [CasbIntegrationResumeResponseConfigGitlabProject]
+type casbIntegrationResumeResponseConfigGitlabProjectJSON struct {
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CasbIntegrationResumeResponseConfigGitlabProject) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r casbIntegrationResumeResponseConfigGitlabProjectJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -822,6 +1469,8 @@ func (r casbIntegrationNewResponseEnvelopeJSON) RawJSON() string {
 
 type CasbIntegrationUpdateParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Vendor-specific integration configuration.
+	Config param.Field[CasbIntegrationUpdateParamsConfig] `json:"config"`
 	// Partial credential fields to merge with existing.
 	Credentials param.Field[map[string]interface{}] `json:"credentials"`
 	// List of DLP profile IDs to associate with the integration.
@@ -836,6 +1485,28 @@ type CasbIntegrationUpdateParams struct {
 }
 
 func (r CasbIntegrationUpdateParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Vendor-specific integration configuration.
+type CasbIntegrationUpdateParamsConfig struct {
+	// GitLab-specific configuration. Accepted only for GitLab integrations.
+	Gitlab param.Field[CasbIntegrationUpdateParamsConfigGitlab] `json:"gitlab"`
+}
+
+func (r CasbIntegrationUpdateParamsConfig) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// GitLab-specific configuration. Accepted only for GitLab integrations.
+type CasbIntegrationUpdateParamsConfigGitlab struct {
+	// Selected top-level GitLab group IDs as string-encoded positive integers.
+	GroupIDs param.Field[[]string] `json:"group_ids"`
+	// Selected GitLab project IDs as string-encoded positive integers.
+	ProjectIDs param.Field[[]string] `json:"project_ids"`
+}
+
+func (r CasbIntegrationUpdateParamsConfigGitlab) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 

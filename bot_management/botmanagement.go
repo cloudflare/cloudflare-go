@@ -175,6 +175,10 @@ type BotFightModeConfiguration struct {
 	// Whether to use JavaScript Detection results submitted through the API for this
 	// zone.
 	JsdAPIResultsEnabled bool `json:"jsd_api_results_enabled"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled bool `json:"site_insights_sharing_enabled"`
 	// A read-only field that shows which unauthorized settings are currently active on
 	// the zone. These settings typically result from upgrades or downgrades.
 	StaleZoneConfiguration BotFightModeConfigurationStaleZoneConfiguration `json:"stale_zone_configuration"`
@@ -187,24 +191,25 @@ type BotFightModeConfiguration struct {
 // botFightModeConfigurationJSON contains the JSON metadata for the struct
 // [BotFightModeConfiguration]
 type botFightModeConfigurationJSON struct {
-	AIAgents                 apijson.Field
-	AIBotsMigrationOptOut    apijson.Field
-	AIBotsProtection         apijson.Field
-	AISearch                 apijson.Field
-	AITraining               apijson.Field
-	AIUser                   apijson.Field
-	BotPreferenceSyncEnabled apijson.Field
-	CfRobotsVariant          apijson.Field
-	ContentBotsProtection    apijson.Field
-	CrawlerProtection        apijson.Field
-	EnableJS                 apijson.Field
-	FightMode                apijson.Field
-	IsRobotsTXTManaged       apijson.Field
-	JsdAPIResultsEnabled     apijson.Field
-	StaleZoneConfiguration   apijson.Field
-	UsingLatestModel         apijson.Field
-	raw                      string
-	ExtraFields              map[string]apijson.Field
+	AIAgents                   apijson.Field
+	AIBotsMigrationOptOut      apijson.Field
+	AIBotsProtection           apijson.Field
+	AISearch                   apijson.Field
+	AITraining                 apijson.Field
+	AIUser                     apijson.Field
+	BotPreferenceSyncEnabled   apijson.Field
+	CfRobotsVariant            apijson.Field
+	ContentBotsProtection      apijson.Field
+	CrawlerProtection          apijson.Field
+	EnableJS                   apijson.Field
+	FightMode                  apijson.Field
+	IsRobotsTXTManaged         apijson.Field
+	JsdAPIResultsEnabled       apijson.Field
+	SiteInsightsSharingEnabled apijson.Field
+	StaleZoneConfiguration     apijson.Field
+	UsingLatestModel           apijson.Field
+	raw                        string
+	ExtraFields                map[string]apijson.Field
 }
 
 func (r *BotFightModeConfiguration) UnmarshalJSON(data []byte) (err error) {
@@ -536,6 +541,10 @@ type BotFightModeConfigurationParam struct {
 	// Whether to use JavaScript Detection results submitted through the API for this
 	// zone.
 	JsdAPIResultsEnabled param.Field[bool] `json:"jsd_api_results_enabled"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled param.Field[bool] `json:"site_insights_sharing_enabled"`
 }
 
 func (r BotFightModeConfigurationParam) MarshalJSON() (data []byte, err error) {
@@ -627,6 +636,10 @@ type SubscriptionConfiguration struct {
 	// Whether to use JavaScript Detection results submitted through the API for this
 	// zone.
 	JsdAPIResultsEnabled bool `json:"jsd_api_results_enabled"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled bool `json:"site_insights_sharing_enabled"`
 	// A read-only field that shows which unauthorized settings are currently active on
 	// the zone. These settings typically result from upgrades or downgrades.
 	StaleZoneConfiguration SubscriptionConfigurationStaleZoneConfiguration `json:"stale_zone_configuration"`
@@ -642,26 +655,27 @@ type SubscriptionConfiguration struct {
 // subscriptionConfigurationJSON contains the JSON metadata for the struct
 // [SubscriptionConfiguration]
 type subscriptionConfigurationJSON struct {
-	AIAgents                 apijson.Field
-	AIBotsMigrationOptOut    apijson.Field
-	AIBotsProtection         apijson.Field
-	AISearch                 apijson.Field
-	AITraining               apijson.Field
-	AIUser                   apijson.Field
-	AutoUpdateModel          apijson.Field
-	BmCookieEnabled          apijson.Field
-	BotPreferenceSyncEnabled apijson.Field
-	CfRobotsVariant          apijson.Field
-	ContentBotsProtection    apijson.Field
-	CrawlerProtection        apijson.Field
-	EnableJS                 apijson.Field
-	IsRobotsTXTManaged       apijson.Field
-	JsdAPIResultsEnabled     apijson.Field
-	StaleZoneConfiguration   apijson.Field
-	SuppressSessionScore     apijson.Field
-	UsingLatestModel         apijson.Field
-	raw                      string
-	ExtraFields              map[string]apijson.Field
+	AIAgents                   apijson.Field
+	AIBotsMigrationOptOut      apijson.Field
+	AIBotsProtection           apijson.Field
+	AISearch                   apijson.Field
+	AITraining                 apijson.Field
+	AIUser                     apijson.Field
+	AutoUpdateModel            apijson.Field
+	BmCookieEnabled            apijson.Field
+	BotPreferenceSyncEnabled   apijson.Field
+	CfRobotsVariant            apijson.Field
+	ContentBotsProtection      apijson.Field
+	CrawlerProtection          apijson.Field
+	EnableJS                   apijson.Field
+	IsRobotsTXTManaged         apijson.Field
+	JsdAPIResultsEnabled       apijson.Field
+	SiteInsightsSharingEnabled apijson.Field
+	StaleZoneConfiguration     apijson.Field
+	SuppressSessionScore       apijson.Field
+	UsingLatestModel           apijson.Field
+	raw                        string
+	ExtraFields                map[string]apijson.Field
 }
 
 func (r *SubscriptionConfiguration) UnmarshalJSON(data []byte) (err error) {
@@ -998,6 +1012,10 @@ type SubscriptionConfigurationParam struct {
 	// Whether to use JavaScript Detection results submitted through the API for this
 	// zone.
 	JsdAPIResultsEnabled param.Field[bool] `json:"jsd_api_results_enabled"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled param.Field[bool] `json:"site_insights_sharing_enabled"`
 	// Whether to disable tracking the highest bot score for a session in the Bot
 	// Management cookie.
 	SuppressSessionScore param.Field[bool] `json:"suppress_session_score"`
@@ -1095,6 +1113,10 @@ type SuperBotFightModeDefinitelyConfiguration struct {
 	SBFMStaticResourceProtection bool `json:"sbfm_static_resource_protection"`
 	// Super Bot Fight Mode (SBFM) action to take on verified bots requests.
 	SBFMVerifiedBots SuperBotFightModeDefinitelyConfigurationSBFMVerifiedBots `json:"sbfm_verified_bots"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled bool `json:"site_insights_sharing_enabled"`
 	// A read-only field that shows which unauthorized settings are currently active on
 	// the zone. These settings typically result from upgrades or downgrades.
 	StaleZoneConfiguration SuperBotFightModeDefinitelyConfigurationStaleZoneConfiguration `json:"stale_zone_configuration"`
@@ -1124,6 +1146,7 @@ type superBotFightModeDefinitelyConfigurationJSON struct {
 	SBFMDefinitelyAutomated      apijson.Field
 	SBFMStaticResourceProtection apijson.Field
 	SBFMVerifiedBots             apijson.Field
+	SiteInsightsSharingEnabled   apijson.Field
 	StaleZoneConfiguration       apijson.Field
 	UsingLatestModel             apijson.Field
 	raw                          string
@@ -1488,6 +1511,10 @@ type SuperBotFightModeDefinitelyConfigurationParam struct {
 	SBFMStaticResourceProtection param.Field[bool] `json:"sbfm_static_resource_protection"`
 	// Super Bot Fight Mode (SBFM) action to take on verified bots requests.
 	SBFMVerifiedBots param.Field[SuperBotFightModeDefinitelyConfigurationSBFMVerifiedBots] `json:"sbfm_verified_bots"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled param.Field[bool] `json:"site_insights_sharing_enabled"`
 }
 
 func (r SuperBotFightModeDefinitelyConfigurationParam) MarshalJSON() (data []byte, err error) {
@@ -1576,6 +1603,10 @@ type SuperBotFightModeLikelyConfiguration struct {
 	SBFMStaticResourceProtection bool `json:"sbfm_static_resource_protection"`
 	// Super Bot Fight Mode (SBFM) action to take on verified bots requests.
 	SBFMVerifiedBots SuperBotFightModeLikelyConfigurationSBFMVerifiedBots `json:"sbfm_verified_bots"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled bool `json:"site_insights_sharing_enabled"`
 	// A read-only field that shows which unauthorized settings are currently active on
 	// the zone. These settings typically result from upgrades or downgrades.
 	StaleZoneConfiguration SuperBotFightModeLikelyConfigurationStaleZoneConfiguration `json:"stale_zone_configuration"`
@@ -1606,6 +1637,7 @@ type superBotFightModeLikelyConfigurationJSON struct {
 	SBFMLikelyAutomated          apijson.Field
 	SBFMStaticResourceProtection apijson.Field
 	SBFMVerifiedBots             apijson.Field
+	SiteInsightsSharingEnabled   apijson.Field
 	StaleZoneConfiguration       apijson.Field
 	UsingLatestModel             apijson.Field
 	raw                          string
@@ -1985,6 +2017,10 @@ type SuperBotFightModeLikelyConfigurationParam struct {
 	SBFMStaticResourceProtection param.Field[bool] `json:"sbfm_static_resource_protection"`
 	// Super Bot Fight Mode (SBFM) action to take on verified bots requests.
 	SBFMVerifiedBots param.Field[SuperBotFightModeLikelyConfigurationSBFMVerifiedBots] `json:"sbfm_verified_bots"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled param.Field[bool] `json:"site_insights_sharing_enabled"`
 }
 
 func (r SuperBotFightModeLikelyConfigurationParam) MarshalJSON() (data []byte, err error) {
@@ -2081,6 +2117,10 @@ type BotManagementUpdateResponse struct {
 	SBFMStaticResourceProtection bool `json:"sbfm_static_resource_protection"`
 	// Super Bot Fight Mode (SBFM) action to take on verified bots requests.
 	SBFMVerifiedBots BotManagementUpdateResponseSBFMVerifiedBots `json:"sbfm_verified_bots"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled bool `json:"site_insights_sharing_enabled"`
 	// This field can have the runtime type of
 	// [BotFightModeConfigurationStaleZoneConfiguration],
 	// [SuperBotFightModeDefinitelyConfigurationStaleZoneConfiguration],
@@ -2121,6 +2161,7 @@ type botManagementUpdateResponseJSON struct {
 	SBFMLikelyAutomated          apijson.Field
 	SBFMStaticResourceProtection apijson.Field
 	SBFMVerifiedBots             apijson.Field
+	SiteInsightsSharingEnabled   apijson.Field
 	StaleZoneConfiguration       apijson.Field
 	SuppressSessionScore         apijson.Field
 	UsingLatestModel             apijson.Field
@@ -2409,6 +2450,10 @@ type BotManagementGetResponse struct {
 	SBFMStaticResourceProtection bool `json:"sbfm_static_resource_protection"`
 	// Super Bot Fight Mode (SBFM) action to take on verified bots requests.
 	SBFMVerifiedBots BotManagementGetResponseSBFMVerifiedBots `json:"sbfm_verified_bots"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled bool `json:"site_insights_sharing_enabled"`
 	// This field can have the runtime type of
 	// [BotFightModeConfigurationStaleZoneConfiguration],
 	// [SuperBotFightModeDefinitelyConfigurationStaleZoneConfiguration],
@@ -2449,6 +2494,7 @@ type botManagementGetResponseJSON struct {
 	SBFMLikelyAutomated          apijson.Field
 	SBFMStaticResourceProtection apijson.Field
 	SBFMVerifiedBots             apijson.Field
+	SiteInsightsSharingEnabled   apijson.Field
 	StaleZoneConfiguration       apijson.Field
 	SuppressSessionScore         apijson.Field
 	UsingLatestModel             apijson.Field
@@ -2742,8 +2788,12 @@ type BotManagementUpdateParamsBody struct {
 	// protection can also result in legitimate traffic being blocked.
 	SBFMStaticResourceProtection param.Field[bool] `json:"sbfm_static_resource_protection"`
 	// Super Bot Fight Mode (SBFM) action to take on verified bots requests.
-	SBFMVerifiedBots       param.Field[BotManagementUpdateParamsBodySBFMVerifiedBots] `json:"sbfm_verified_bots"`
-	StaleZoneConfiguration param.Field[interface{}]                                   `json:"stale_zone_configuration"`
+	SBFMVerifiedBots param.Field[BotManagementUpdateParamsBodySBFMVerifiedBots] `json:"sbfm_verified_bots"`
+	// Whether Cloudflare can collect and share site and page insights for this zone to
+	// help search and AI services discover your pages and keep up as they change.
+	// Omitted when no explicit choice is stored.
+	SiteInsightsSharingEnabled param.Field[bool]        `json:"site_insights_sharing_enabled"`
+	StaleZoneConfiguration     param.Field[interface{}] `json:"stale_zone_configuration"`
 	// Whether to disable tracking the highest bot score for a session in the Bot
 	// Management cookie.
 	SuppressSessionScore param.Field[bool] `json:"suppress_session_score"`

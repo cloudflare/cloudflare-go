@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"reflect"
 	"slices"
 
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
@@ -15,6 +16,8 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
+	"github.com/cloudflare/cloudflare-go/v7/shared"
+	"github.com/tidwall/gjson"
 )
 
 // CrawlService contains methods and other services that help with interacting with
@@ -174,12 +177,13 @@ type CrawlGetResponseRecord struct {
 	Status CrawlGetResponseRecordsStatus `json:"status" api:"required"`
 	// Crawled URL.
 	URL string `json:"url" api:"required"`
-	// HTML content of the crawled URL.
-	HTML string `json:"html"`
-	// JSON of the content of the crawled URL.
-	Json map[string]interface{} `json:"json"`
-	// Markdown of the content of the crawled URL.
-	Markdown string `json:"markdown"`
+	// HTML content of the crawled URL. Null if unreadable.
+	HTML string `json:"html" api:"nullable"`
+	// JSON of the content of the crawled URL, or the raw text if it is not an object
+	// or array. Null if unreadable.
+	Json CrawlGetResponseRecordsJsonUnion `json:"json"`
+	// Markdown of the content of the crawled URL. Null if unreadable.
+	Markdown string `json:"markdown" api:"nullable"`
 	// Absent for urls that never reached a fetch.
 	Metadata CrawlGetResponseRecordsMetadata `json:"metadata"`
 	// Result of processing the URL. Absent for older records.
@@ -228,6 +232,135 @@ func (r CrawlGetResponseRecordsStatus) IsKnown() bool {
 	}
 	return false
 }
+
+// JSON of the content of the crawled URL, or the raw text if it is not an object
+// or array. Null if unreadable.
+//
+// Union satisfied by [CrawlGetResponseRecordsJsonMap],
+// [CrawlGetResponseRecordsJsonArray] or [shared.UnionString].
+type CrawlGetResponseRecordsJsonUnion interface {
+	ImplementsCrawlGetResponseRecordsJsonUnion()
+}
+
+func init() {
+	apijson.RegisterUnion(
+		reflect.TypeOf((*CrawlGetResponseRecordsJsonUnion)(nil)).Elem(),
+		"",
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(CrawlGetResponseRecordsJsonMap{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(CrawlGetResponseRecordsJsonArray{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.String,
+			Type:       reflect.TypeOf(shared.UnionString("")),
+		},
+	)
+}
+
+type CrawlGetResponseRecordsJsonMap map[string]CrawlGetResponseRecordsJsonMapUnionItem
+
+func (r CrawlGetResponseRecordsJsonMap) ImplementsCrawlGetResponseRecordsJsonUnion() {}
+
+// Union satisfied by [shared.UnionString], [shared.UnionFloat],
+// [shared.UnionBool], [CrawlGetResponseRecordsJsonMapArray] or
+// [CrawlGetResponseRecordsJsonMapMap].
+type CrawlGetResponseRecordsJsonMapUnionItem interface {
+	ImplementsCrawlGetResponseRecordsJsonMapUnionItem()
+}
+
+func init() {
+	apijson.RegisterUnion(
+		reflect.TypeOf((*CrawlGetResponseRecordsJsonMapUnionItem)(nil)).Elem(),
+		"",
+		apijson.UnionVariant{
+			TypeFilter: gjson.String,
+			Type:       reflect.TypeOf(shared.UnionString("")),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.Number,
+			Type:       reflect.TypeOf(shared.UnionFloat(0)),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.True,
+			Type:       reflect.TypeOf(shared.UnionBool(false)),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.False,
+			Type:       reflect.TypeOf(shared.UnionBool(false)),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(CrawlGetResponseRecordsJsonMapArray{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(CrawlGetResponseRecordsJsonMapMap{}),
+		},
+	)
+}
+
+type CrawlGetResponseRecordsJsonMapArray []interface{}
+
+func (r CrawlGetResponseRecordsJsonMapArray) ImplementsCrawlGetResponseRecordsJsonMapUnionItem() {}
+
+type CrawlGetResponseRecordsJsonMapMap map[string]interface{}
+
+func (r CrawlGetResponseRecordsJsonMapMap) ImplementsCrawlGetResponseRecordsJsonMapUnionItem() {}
+
+type CrawlGetResponseRecordsJsonArray []CrawlGetResponseRecordsJsonArrayUnionItem
+
+func (r CrawlGetResponseRecordsJsonArray) ImplementsCrawlGetResponseRecordsJsonUnion() {}
+
+// Union satisfied by [shared.UnionString], [shared.UnionFloat],
+// [shared.UnionBool], [CrawlGetResponseRecordsJsonArrayArray] or
+// [CrawlGetResponseRecordsJsonArrayMap].
+type CrawlGetResponseRecordsJsonArrayUnionItem interface {
+	ImplementsCrawlGetResponseRecordsJsonArrayUnionItem()
+}
+
+func init() {
+	apijson.RegisterUnion(
+		reflect.TypeOf((*CrawlGetResponseRecordsJsonArrayUnionItem)(nil)).Elem(),
+		"",
+		apijson.UnionVariant{
+			TypeFilter: gjson.String,
+			Type:       reflect.TypeOf(shared.UnionString("")),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.Number,
+			Type:       reflect.TypeOf(shared.UnionFloat(0)),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.True,
+			Type:       reflect.TypeOf(shared.UnionBool(false)),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.False,
+			Type:       reflect.TypeOf(shared.UnionBool(false)),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(CrawlGetResponseRecordsJsonArrayArray{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(CrawlGetResponseRecordsJsonArrayMap{}),
+		},
+	)
+}
+
+type CrawlGetResponseRecordsJsonArrayArray []interface{}
+
+func (r CrawlGetResponseRecordsJsonArrayArray) ImplementsCrawlGetResponseRecordsJsonArrayUnionItem() {
+}
+
+type CrawlGetResponseRecordsJsonArrayMap map[string]interface{}
+
+func (r CrawlGetResponseRecordsJsonArrayMap) ImplementsCrawlGetResponseRecordsJsonArrayUnionItem() {}
 
 // Absent for urls that never reached a fetch.
 type CrawlGetResponseRecordsMetadata struct {

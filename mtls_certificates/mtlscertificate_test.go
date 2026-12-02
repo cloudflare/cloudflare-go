@@ -60,6 +60,10 @@ func TestMTLSCertificateListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.MTLSCertificates.List(context.TODO(), mtls_certificates.MTLSCertificateListParams{
 		AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		Limit:     cloudflare.F(int64(0)),
+		Offset:    cloudflare.F(int64(0)),
+		Page:      cloudflare.F(int64(1)),
+		PerPage:   cloudflare.F(int64(0)),
 		Type:      cloudflare.F([]mtls_certificates.MTLSCertificateListParamsType{mtls_certificates.MTLSCertificateListParamsTypeCustom}),
 	})
 	if err != nil {

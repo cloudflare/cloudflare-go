@@ -33,11 +33,6 @@ func TestWidgetNewWithOptionalParams(t *testing.T) {
 		Domains:        cloudflare.F([]turnstile.WidgetDomainParam{"203.0.113.1", "cloudflare.com", "blog.example.com"}),
 		Mode:           cloudflare.F(turnstile.WidgetNewParamsModeInvisible),
 		Name:           cloudflare.F("blog.cloudflare.com login form"),
-		Direction:      cloudflare.F(turnstile.WidgetNewParamsDirectionAsc),
-		Filter:         cloudflare.F("name:my-widget"),
-		Order:          cloudflare.F(turnstile.WidgetNewParamsOrderID),
-		Page:           cloudflare.F(1.000000),
-		PerPage:        cloudflare.F(5.000000),
 		BotFightMode:   cloudflare.F(false),
 		ClearanceLevel: cloudflare.F(turnstile.WidgetNewParamsClearanceLevelInteractive),
 		EphemeralID:    cloudflare.F(false),
@@ -79,7 +74,6 @@ func TestWidgetUpdateWithOptionalParams(t *testing.T) {
 			ClearanceLevel: cloudflare.F(turnstile.WidgetUpdateParamsClearanceLevelInteractive),
 			EphemeralID:    cloudflare.F(false),
 			Offlabel:       cloudflare.F(false),
-			Region:         cloudflare.F(turnstile.WidgetUpdateParamsRegionWorld),
 		},
 	)
 	if err != nil {

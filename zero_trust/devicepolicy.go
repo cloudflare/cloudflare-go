@@ -94,19 +94,6 @@ func (r fallbackDomainJSON) RawJSON() string {
 	return r.raw
 }
 
-type FallbackDomainParam struct {
-	// The domain suffix to match when resolving locally.
-	Suffix param.Field[string] `json:"suffix" api:"required"`
-	// A description of the fallback domain, displayed in the client UI.
-	Description param.Field[string] `json:"description"`
-	// A list of IP addresses to handle domain resolution.
-	DNSServer param.Field[[]string] `json:"dns_server"`
-}
-
-func (r FallbackDomainParam) MarshalJSON() (data []byte, err error) {
-	return apijson.MarshalRoot(r)
-}
-
 type SettingsPolicy struct {
 	// Whether to allow the user to switch WARP between modes.
 	AllowModeSwitch bool `json:"allow_mode_switch"`
@@ -125,7 +112,7 @@ type SettingsPolicy struct {
 	// Whether the policy is the account default. WARP group profiles cannot set this
 	// field.
 	Default bool `json:"default"`
-	// A description of the policy.
+	// A description of the profile.
 	Description string `json:"description"`
 	// If the `dns_server` field of a fallback domain is not present, the client will
 	// fall back to a best guess of the default/system DNS resolvers unless this policy
@@ -138,6 +125,9 @@ type SettingsPolicy struct {
 	// device credentials (Microsoft Entra) instead of prompting for browser-based
 	// reauthentication.
 	EnableDeviceCredentialAuthentication bool `json:"enable_device_credential_authentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel
+	// interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt bool `json:"enable_netbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled bool `json:"enabled"`
 	// List of routes excluded in the WARP client's tunnel.
@@ -173,7 +163,7 @@ type SettingsPolicy struct {
 	// will be evaluated in ascending order of this field.
 	Precedence float64 `json:"precedence"`
 	// The client type to which the device settings profile applies. This field is set
-	// when the profile is created and cannot be changed.
+	// when the profile is created, cannot be changed, and is ignored on updates.
 	ProfileType SettingsPolicyProfileType `json:"profile_type"`
 	// Determines if the operating system will register WARP's local interface IP with
 	// your on-premises DNS server.
@@ -211,6 +201,7 @@ type settingsPolicyJSON struct {
 	DisableAutoFallback                  apijson.Field
 	DNSSearchSuffixes                    apijson.Field
 	EnableDeviceCredentialAuthentication apijson.Field
+	EnableNetbt                          apijson.Field
 	Enabled                              apijson.Field
 	Exclude                              apijson.Field
 	ExcludeOfficeIPs                     apijson.Field
@@ -360,7 +351,7 @@ func (r settingsPolicyGlobalAccelerationJSON) RawJSON() string {
 }
 
 // The client type to which the device settings profile applies. This field is set
-// when the profile is created and cannot be changed.
+// when the profile is created, cannot be changed, and is ignored on updates.
 type SettingsPolicyProfileType string
 
 const (

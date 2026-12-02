@@ -3635,6 +3635,8 @@ type SubscriptionListParams struct {
 	Page param.Field[int64] `query:"page"`
 	// Number of items per page
 	PerPage param.Field[int64] `query:"per_page"`
+	// Filter event subscriptions by destination queue ID.
+	QueueID param.Field[string] `query:"queue_id"`
 }
 
 // URLQuery serializes [SubscriptionListParams]'s query parameters as `url.Values`.

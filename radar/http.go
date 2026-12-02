@@ -917,6 +917,13 @@ type HTTPSummaryV2Params struct {
 	// results can only be further filtered by location, continent, or Autonomous
 	// System.
 	APITraffic param.Field[[]HTTPSummaryV2ParamsAPITraffic] `query:"apiTraffic"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPSummaryV2ParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1003,6 +1010,7 @@ const (
 	HTTPSummaryV2ParamsDimensionAdm1          HTTPSummaryV2ParamsDimension = "ADM1"
 	HTTPSummaryV2ParamsDimensionAPITraffic    HTTPSummaryV2ParamsDimension = "API_TRAFFIC"
 	HTTPSummaryV2ParamsDimensionAs            HTTPSummaryV2ParamsDimension = "AS"
+	HTTPSummaryV2ParamsDimensionAsCategory    HTTPSummaryV2ParamsDimension = "AS_CATEGORY"
 	HTTPSummaryV2ParamsDimensionBotClass      HTTPSummaryV2ParamsDimension = "BOT_CLASS"
 	HTTPSummaryV2ParamsDimensionBrowser       HTTPSummaryV2ParamsDimension = "BROWSER"
 	HTTPSummaryV2ParamsDimensionBrowserFamily HTTPSummaryV2ParamsDimension = "BROWSER_FAMILY"
@@ -1019,7 +1027,7 @@ const (
 
 func (r HTTPSummaryV2ParamsDimension) IsKnown() bool {
 	switch r {
-	case HTTPSummaryV2ParamsDimensionAdm1, HTTPSummaryV2ParamsDimensionAPITraffic, HTTPSummaryV2ParamsDimensionAs, HTTPSummaryV2ParamsDimensionBotClass, HTTPSummaryV2ParamsDimensionBrowser, HTTPSummaryV2ParamsDimensionBrowserFamily, HTTPSummaryV2ParamsDimensionContentType, HTTPSummaryV2ParamsDimensionDeviceType, HTTPSummaryV2ParamsDimensionHTTPProtocol, HTTPSummaryV2ParamsDimensionHTTPVersion, HTTPSummaryV2ParamsDimensionIPVersion, HTTPSummaryV2ParamsDimensionLocation, HTTPSummaryV2ParamsDimensionOS, HTTPSummaryV2ParamsDimensionPostQuantum, HTTPSummaryV2ParamsDimensionTLSVersion:
+	case HTTPSummaryV2ParamsDimensionAdm1, HTTPSummaryV2ParamsDimensionAPITraffic, HTTPSummaryV2ParamsDimensionAs, HTTPSummaryV2ParamsDimensionAsCategory, HTTPSummaryV2ParamsDimensionBotClass, HTTPSummaryV2ParamsDimensionBrowser, HTTPSummaryV2ParamsDimensionBrowserFamily, HTTPSummaryV2ParamsDimensionContentType, HTTPSummaryV2ParamsDimensionDeviceType, HTTPSummaryV2ParamsDimensionHTTPProtocol, HTTPSummaryV2ParamsDimensionHTTPVersion, HTTPSummaryV2ParamsDimensionIPVersion, HTTPSummaryV2ParamsDimensionLocation, HTTPSummaryV2ParamsDimensionOS, HTTPSummaryV2ParamsDimensionPostQuantum, HTTPSummaryV2ParamsDimensionTLSVersion:
 		return true
 	}
 	return false
@@ -1035,6 +1043,23 @@ const (
 func (r HTTPSummaryV2ParamsAPITraffic) IsKnown() bool {
 	switch r {
 	case HTTPSummaryV2ParamsAPITrafficAPI, HTTPSummaryV2ParamsAPITrafficNonAPI:
+		return true
+	}
+	return false
+}
+
+type HTTPSummaryV2ParamsAsCategory string
+
+const (
+	HTTPSummaryV2ParamsAsCategoryAccessISP           HTTPSummaryV2ParamsAsCategory = "ACCESS_ISP"
+	HTTPSummaryV2ParamsAsCategoryHostingCloudContent HTTPSummaryV2ParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPSummaryV2ParamsAsCategoryOrganization        HTTPSummaryV2ParamsAsCategory = "ORGANIZATION"
+	HTTPSummaryV2ParamsAsCategoryUnclassified        HTTPSummaryV2ParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPSummaryV2ParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPSummaryV2ParamsAsCategoryAccessISP, HTTPSummaryV2ParamsAsCategoryHostingCloudContent, HTTPSummaryV2ParamsAsCategoryOrganization, HTTPSummaryV2ParamsAsCategoryUnclassified:
 		return true
 	}
 	return false
@@ -1238,6 +1263,13 @@ type HTTPTimeseriesParams struct {
 	// results can only be further filtered by location, continent, or Autonomous
 	// System.
 	APITraffic param.Field[[]HTTPTimeseriesParamsAPITraffic] `query:"apiTraffic"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPTimeseriesParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1352,6 +1384,23 @@ const (
 func (r HTTPTimeseriesParamsAPITraffic) IsKnown() bool {
 	switch r {
 	case HTTPTimeseriesParamsAPITrafficAPI, HTTPTimeseriesParamsAPITrafficNonAPI:
+		return true
+	}
+	return false
+}
+
+type HTTPTimeseriesParamsAsCategory string
+
+const (
+	HTTPTimeseriesParamsAsCategoryAccessISP           HTTPTimeseriesParamsAsCategory = "ACCESS_ISP"
+	HTTPTimeseriesParamsAsCategoryHostingCloudContent HTTPTimeseriesParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPTimeseriesParamsAsCategoryOrganization        HTTPTimeseriesParamsAsCategory = "ORGANIZATION"
+	HTTPTimeseriesParamsAsCategoryUnclassified        HTTPTimeseriesParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPTimeseriesParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPTimeseriesParamsAsCategoryAccessISP, HTTPTimeseriesParamsAsCategoryHostingCloudContent, HTTPTimeseriesParamsAsCategoryOrganization, HTTPTimeseriesParamsAsCategoryUnclassified:
 		return true
 	}
 	return false
@@ -1591,6 +1640,13 @@ type HTTPTimeseriesGroupsV2Params struct {
 	// results can only be further filtered by location, continent, or Autonomous
 	// System.
 	APITraffic param.Field[[]HTTPTimeseriesGroupsV2ParamsAPITraffic] `query:"apiTraffic"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPTimeseriesGroupsV2ParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1681,6 +1737,7 @@ const (
 	HTTPTimeseriesGroupsV2ParamsDimensionAdm1          HTTPTimeseriesGroupsV2ParamsDimension = "ADM1"
 	HTTPTimeseriesGroupsV2ParamsDimensionAPITraffic    HTTPTimeseriesGroupsV2ParamsDimension = "API_TRAFFIC"
 	HTTPTimeseriesGroupsV2ParamsDimensionAs            HTTPTimeseriesGroupsV2ParamsDimension = "AS"
+	HTTPTimeseriesGroupsV2ParamsDimensionAsCategory    HTTPTimeseriesGroupsV2ParamsDimension = "AS_CATEGORY"
 	HTTPTimeseriesGroupsV2ParamsDimensionBotClass      HTTPTimeseriesGroupsV2ParamsDimension = "BOT_CLASS"
 	HTTPTimeseriesGroupsV2ParamsDimensionBrowser       HTTPTimeseriesGroupsV2ParamsDimension = "BROWSER"
 	HTTPTimeseriesGroupsV2ParamsDimensionBrowserFamily HTTPTimeseriesGroupsV2ParamsDimension = "BROWSER_FAMILY"
@@ -1697,7 +1754,7 @@ const (
 
 func (r HTTPTimeseriesGroupsV2ParamsDimension) IsKnown() bool {
 	switch r {
-	case HTTPTimeseriesGroupsV2ParamsDimensionAdm1, HTTPTimeseriesGroupsV2ParamsDimensionAPITraffic, HTTPTimeseriesGroupsV2ParamsDimensionAs, HTTPTimeseriesGroupsV2ParamsDimensionBotClass, HTTPTimeseriesGroupsV2ParamsDimensionBrowser, HTTPTimeseriesGroupsV2ParamsDimensionBrowserFamily, HTTPTimeseriesGroupsV2ParamsDimensionContentType, HTTPTimeseriesGroupsV2ParamsDimensionDeviceType, HTTPTimeseriesGroupsV2ParamsDimensionHTTPProtocol, HTTPTimeseriesGroupsV2ParamsDimensionHTTPVersion, HTTPTimeseriesGroupsV2ParamsDimensionIPVersion, HTTPTimeseriesGroupsV2ParamsDimensionLocation, HTTPTimeseriesGroupsV2ParamsDimensionOS, HTTPTimeseriesGroupsV2ParamsDimensionPostQuantum, HTTPTimeseriesGroupsV2ParamsDimensionTLSVersion:
+	case HTTPTimeseriesGroupsV2ParamsDimensionAdm1, HTTPTimeseriesGroupsV2ParamsDimensionAPITraffic, HTTPTimeseriesGroupsV2ParamsDimensionAs, HTTPTimeseriesGroupsV2ParamsDimensionAsCategory, HTTPTimeseriesGroupsV2ParamsDimensionBotClass, HTTPTimeseriesGroupsV2ParamsDimensionBrowser, HTTPTimeseriesGroupsV2ParamsDimensionBrowserFamily, HTTPTimeseriesGroupsV2ParamsDimensionContentType, HTTPTimeseriesGroupsV2ParamsDimensionDeviceType, HTTPTimeseriesGroupsV2ParamsDimensionHTTPProtocol, HTTPTimeseriesGroupsV2ParamsDimensionHTTPVersion, HTTPTimeseriesGroupsV2ParamsDimensionIPVersion, HTTPTimeseriesGroupsV2ParamsDimensionLocation, HTTPTimeseriesGroupsV2ParamsDimensionOS, HTTPTimeseriesGroupsV2ParamsDimensionPostQuantum, HTTPTimeseriesGroupsV2ParamsDimensionTLSVersion:
 		return true
 	}
 	return false
@@ -1736,6 +1793,23 @@ const (
 func (r HTTPTimeseriesGroupsV2ParamsAPITraffic) IsKnown() bool {
 	switch r {
 	case HTTPTimeseriesGroupsV2ParamsAPITrafficAPI, HTTPTimeseriesGroupsV2ParamsAPITrafficNonAPI:
+		return true
+	}
+	return false
+}
+
+type HTTPTimeseriesGroupsV2ParamsAsCategory string
+
+const (
+	HTTPTimeseriesGroupsV2ParamsAsCategoryAccessISP           HTTPTimeseriesGroupsV2ParamsAsCategory = "ACCESS_ISP"
+	HTTPTimeseriesGroupsV2ParamsAsCategoryHostingCloudContent HTTPTimeseriesGroupsV2ParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPTimeseriesGroupsV2ParamsAsCategoryOrganization        HTTPTimeseriesGroupsV2ParamsAsCategory = "ORGANIZATION"
+	HTTPTimeseriesGroupsV2ParamsAsCategoryUnclassified        HTTPTimeseriesGroupsV2ParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPTimeseriesGroupsV2ParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPTimeseriesGroupsV2ParamsAsCategoryAccessISP, HTTPTimeseriesGroupsV2ParamsAsCategoryHostingCloudContent, HTTPTimeseriesGroupsV2ParamsAsCategoryOrganization, HTTPTimeseriesGroupsV2ParamsAsCategoryUnclassified:
 		return true
 	}
 	return false

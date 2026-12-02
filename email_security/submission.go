@@ -38,6 +38,23 @@ func NewSubmissionService(opts ...option.RequestOption) (r *SubmissionService) {
 	return
 }
 
+// Submits messages for reclassification or to report missed detections.
+func (r *SubmissionService) New(ctx context.Context, params SubmissionNewParams, opts ...option.RequestOption) (res *SubmissionNewResponse, err error) {
+	var env SubmissionNewResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/email-security/submissions", params.AccountID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
 // Returns information for submissions made to reclassify emails. Shows the status,
 // outcome, and disposition changes for reclassification requests made by users or
 // the security team. Useful for tracking false positive/negative reports.
@@ -67,6 +84,52 @@ func (r *SubmissionService) List(ctx context.Context, params SubmissionListParam
 // the security team. Useful for tracking false positive/negative reports.
 func (r *SubmissionService) ListAutoPaging(ctx context.Context, params SubmissionListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[SubmissionListResponse] {
 	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
+}
+
+type SubmissionNewResponse struct {
+	Results []SubmissionNewResponseResult `json:"results" api:"required"`
+	JSON    submissionNewResponseJSON     `json:"-"`
+}
+
+// submissionNewResponseJSON contains the JSON metadata for the struct
+// [SubmissionNewResponse]
+type submissionNewResponseJSON struct {
+	Results     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SubmissionNewResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r submissionNewResponseJSON) RawJSON() string {
+	return r.raw
+}
+
+type SubmissionNewResponseResult struct {
+	ID       string                          `json:"id" api:"required"`
+	Accepted bool                            `json:"accepted" api:"required"`
+	Error    string                          `json:"error" api:"nullable"`
+	JSON     submissionNewResponseResultJSON `json:"-"`
+}
+
+// submissionNewResponseResultJSON contains the JSON metadata for the struct
+// [SubmissionNewResponseResult]
+type submissionNewResponseResultJSON struct {
+	ID          apijson.Field
+	Accepted    apijson.Field
+	Error       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SubmissionNewResponseResult) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r submissionNewResponseResultJSON) RawJSON() string {
+	return r.raw
 }
 
 type SubmissionListResponse struct {
@@ -250,6 +313,312 @@ const (
 func (r SubmissionListResponseType) IsKnown() bool {
 	switch r {
 	case SubmissionListResponseTypeTeam, SubmissionListResponseTypeUser:
+		return true
+	}
+	return false
+}
+
+type SubmissionNewParams struct {
+	// Identifier.
+	AccountID param.Field[string]          `path:"account_id" api:"required"`
+	Body      SubmissionNewParamsBodyUnion `json:"body" api:"required"`
+}
+
+func (r SubmissionNewParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r.Body)
+}
+
+type SubmissionNewParamsBody struct {
+	Messages param.Field[interface{}]                 `json:"messages" api:"required"`
+	Type     param.Field[SubmissionNewParamsBodyType] `json:"type" api:"required"`
+}
+
+func (r SubmissionNewParamsBody) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+func (r SubmissionNewParamsBody) implementsSubmissionNewParamsBodyUnion() {}
+
+// Satisfied by [email_security.SubmissionNewParamsBodyReclassification],
+// [email_security.SubmissionNewParamsBodyMissedDetection],
+// [SubmissionNewParamsBody].
+type SubmissionNewParamsBodyUnion interface {
+	implementsSubmissionNewParamsBodyUnion()
+}
+
+type SubmissionNewParamsBodyReclassification struct {
+	Messages param.Field[[]SubmissionNewParamsBodyReclassificationMessage] `json:"messages" api:"required"`
+	Type     param.Field[SubmissionNewParamsBodyReclassificationType]      `json:"type" api:"required"`
+}
+
+func (r SubmissionNewParamsBodyReclassification) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+func (r SubmissionNewParamsBodyReclassification) implementsSubmissionNewParamsBodyUnion() {}
+
+type SubmissionNewParamsBodyReclassificationMessage struct {
+	// Alert ID of the detection to reclassify.
+	AlertID param.Field[string] `json:"alert_id" api:"required"`
+	// The disposition a message is submitted to have.
+	ExpectedDisposition param.Field[SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition] `json:"expected_disposition" api:"required"`
+	// Submission ID of the original user submission, when reclassifying an escalated
+	// user report.
+	EscalatedSubmissionID param.Field[string] `json:"escalated_submission_id"`
+}
+
+func (r SubmissionNewParamsBodyReclassificationMessage) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// The disposition a message is submitted to have.
+type SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition string
+
+const (
+	SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionMalicious  SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition = "MALICIOUS"
+	SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionSuspicious SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition = "SUSPICIOUS"
+	SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionSpoof      SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition = "SPOOF"
+	SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionSpam       SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition = "SPAM"
+	SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionBulk       SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition = "BULK"
+	SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionNone       SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition = "NONE"
+)
+
+func (r SubmissionNewParamsBodyReclassificationMessagesExpectedDisposition) IsKnown() bool {
+	switch r {
+	case SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionMalicious, SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionSuspicious, SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionSpoof, SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionSpam, SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionBulk, SubmissionNewParamsBodyReclassificationMessagesExpectedDispositionNone:
+		return true
+	}
+	return false
+}
+
+type SubmissionNewParamsBodyReclassificationType string
+
+const (
+	SubmissionNewParamsBodyReclassificationTypeReclassification SubmissionNewParamsBodyReclassificationType = "reclassification"
+)
+
+func (r SubmissionNewParamsBodyReclassificationType) IsKnown() bool {
+	switch r {
+	case SubmissionNewParamsBodyReclassificationTypeReclassification:
+		return true
+	}
+	return false
+}
+
+type SubmissionNewParamsBodyMissedDetection struct {
+	Messages param.Field[[]SubmissionNewParamsBodyMissedDetectionMessage] `json:"messages" api:"required"`
+	Type     param.Field[SubmissionNewParamsBodyMissedDetectionType]      `json:"type" api:"required"`
+}
+
+func (r SubmissionNewParamsBodyMissedDetection) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+func (r SubmissionNewParamsBodyMissedDetection) implementsSubmissionNewParamsBodyUnion() {}
+
+type SubmissionNewParamsBodyMissedDetectionMessage struct {
+	// The disposition a message is submitted to have.
+	ExpectedDisposition param.Field[SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition] `json:"expected_disposition" api:"required"`
+	// Message-ID header value of the reported message.
+	MessageID param.Field[string] `json:"message_id" api:"required"`
+	// The identifier of the message.
+	PostfixID param.Field[string] `json:"postfix_id" api:"required"`
+	// Recipient email addresses of the reported message.
+	RecipientEmails param.Field[[]string] `json:"recipient_emails" api:"required"`
+	// Base64 encoded content of the EML file.
+	EmlContent param.Field[string] `json:"eml_content"`
+	// Submission ID of the original user submission, when escalating an escalated user
+	// report.
+	EscalatedSubmissionID param.Field[string] `json:"escalated_submission_id"`
+}
+
+func (r SubmissionNewParamsBodyMissedDetectionMessage) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// The disposition a message is submitted to have.
+type SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition string
+
+const (
+	SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionMalicious  SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition = "MALICIOUS"
+	SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionSuspicious SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition = "SUSPICIOUS"
+	SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionSpoof      SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition = "SPOOF"
+	SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionSpam       SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition = "SPAM"
+	SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionBulk       SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition = "BULK"
+	SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionNone       SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition = "NONE"
+)
+
+func (r SubmissionNewParamsBodyMissedDetectionMessagesExpectedDisposition) IsKnown() bool {
+	switch r {
+	case SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionMalicious, SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionSuspicious, SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionSpoof, SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionSpam, SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionBulk, SubmissionNewParamsBodyMissedDetectionMessagesExpectedDispositionNone:
+		return true
+	}
+	return false
+}
+
+type SubmissionNewParamsBodyMissedDetectionType string
+
+const (
+	SubmissionNewParamsBodyMissedDetectionTypeMissedDetection SubmissionNewParamsBodyMissedDetectionType = "missed_detection"
+)
+
+func (r SubmissionNewParamsBodyMissedDetectionType) IsKnown() bool {
+	switch r {
+	case SubmissionNewParamsBodyMissedDetectionTypeMissedDetection:
+		return true
+	}
+	return false
+}
+
+type SubmissionNewParamsBodyType string
+
+const (
+	SubmissionNewParamsBodyTypeReclassification SubmissionNewParamsBodyType = "reclassification"
+	SubmissionNewParamsBodyTypeMissedDetection  SubmissionNewParamsBodyType = "missed_detection"
+)
+
+func (r SubmissionNewParamsBodyType) IsKnown() bool {
+	switch r {
+	case SubmissionNewParamsBodyTypeReclassification, SubmissionNewParamsBodyTypeMissedDetection:
+		return true
+	}
+	return false
+}
+
+type SubmissionNewResponseEnvelope struct {
+	Errors   []SubmissionNewResponseEnvelopeErrors   `json:"errors" api:"required"`
+	Messages []SubmissionNewResponseEnvelopeMessages `json:"messages" api:"required"`
+	Result   SubmissionNewResponse                   `json:"result" api:"required"`
+	// Whether the API call was successful.
+	Success SubmissionNewResponseEnvelopeSuccess `json:"success" api:"required"`
+	JSON    submissionNewResponseEnvelopeJSON    `json:"-"`
+}
+
+// submissionNewResponseEnvelopeJSON contains the JSON metadata for the struct
+// [SubmissionNewResponseEnvelope]
+type submissionNewResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Result      apijson.Field
+	Success     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SubmissionNewResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r submissionNewResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type SubmissionNewResponseEnvelopeErrors struct {
+	Code             int64                                     `json:"code" api:"required"`
+	Message          string                                    `json:"message" api:"required"`
+	DocumentationURL string                                    `json:"documentation_url"`
+	Source           SubmissionNewResponseEnvelopeErrorsSource `json:"source"`
+	JSON             submissionNewResponseEnvelopeErrorsJSON   `json:"-"`
+}
+
+// submissionNewResponseEnvelopeErrorsJSON contains the JSON metadata for the
+// struct [SubmissionNewResponseEnvelopeErrors]
+type submissionNewResponseEnvelopeErrorsJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *SubmissionNewResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r submissionNewResponseEnvelopeErrorsJSON) RawJSON() string {
+	return r.raw
+}
+
+type SubmissionNewResponseEnvelopeErrorsSource struct {
+	Pointer string                                        `json:"pointer"`
+	JSON    submissionNewResponseEnvelopeErrorsSourceJSON `json:"-"`
+}
+
+// submissionNewResponseEnvelopeErrorsSourceJSON contains the JSON metadata for the
+// struct [SubmissionNewResponseEnvelopeErrorsSource]
+type submissionNewResponseEnvelopeErrorsSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SubmissionNewResponseEnvelopeErrorsSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r submissionNewResponseEnvelopeErrorsSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+type SubmissionNewResponseEnvelopeMessages struct {
+	Code             int64                                       `json:"code" api:"required"`
+	Message          string                                      `json:"message" api:"required"`
+	DocumentationURL string                                      `json:"documentation_url"`
+	Source           SubmissionNewResponseEnvelopeMessagesSource `json:"source"`
+	JSON             submissionNewResponseEnvelopeMessagesJSON   `json:"-"`
+}
+
+// submissionNewResponseEnvelopeMessagesJSON contains the JSON metadata for the
+// struct [SubmissionNewResponseEnvelopeMessages]
+type submissionNewResponseEnvelopeMessagesJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *SubmissionNewResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r submissionNewResponseEnvelopeMessagesJSON) RawJSON() string {
+	return r.raw
+}
+
+type SubmissionNewResponseEnvelopeMessagesSource struct {
+	Pointer string                                          `json:"pointer"`
+	JSON    submissionNewResponseEnvelopeMessagesSourceJSON `json:"-"`
+}
+
+// submissionNewResponseEnvelopeMessagesSourceJSON contains the JSON metadata for
+// the struct [SubmissionNewResponseEnvelopeMessagesSource]
+type submissionNewResponseEnvelopeMessagesSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SubmissionNewResponseEnvelopeMessagesSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r submissionNewResponseEnvelopeMessagesSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+// Whether the API call was successful.
+type SubmissionNewResponseEnvelopeSuccess bool
+
+const (
+	SubmissionNewResponseEnvelopeSuccessTrue SubmissionNewResponseEnvelopeSuccess = true
+)
+
+func (r SubmissionNewResponseEnvelopeSuccess) IsKnown() bool {
+	switch r {
+	case SubmissionNewResponseEnvelopeSuccessTrue:
 		return true
 	}
 	return false

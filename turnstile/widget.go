@@ -506,25 +506,6 @@ type WidgetNewParams struct {
 	// a meaningful string to make it easier to identify your widget, and where it is
 	// used.
 	Name param.Field[string] `json:"name" api:"required"`
-	// Direction to order widgets.
-	Direction param.Field[WidgetNewParamsDirection] `query:"direction"`
-	// Filter widgets by field. The `name` field uses case-insensitive substring
-	// matching; `sitekey` uses exact matching. Format: `field:value`
-	//
-	// Supported fields:
-	//
-	// - `name` - Filter by widget name (e.g., `filter=name:login-form`)
-	// - `sitekey` - Filter by sitekey (e.g., `filter=sitekey:0x4AAA`)
-	//
-	// Returns 400 Bad Request if the field is unsupported or format is invalid. An
-	// empty filter value returns all results.
-	Filter param.Field[string] `query:"filter"`
-	// Field to order widgets by.
-	Order param.Field[WidgetNewParamsOrder] `query:"order"`
-	// Page number of paginated results.
-	Page param.Field[float64] `query:"page"`
-	// Number of items per page.
-	PerPage param.Field[float64] `query:"per_page"`
 	// If bot_fight_mode is set to `true`, Cloudflare issues computationally expensive
 	// challenges in response to malicious bots (ENT only).
 	BotFightMode param.Field[bool] `json:"bot_fight_mode"`
@@ -543,14 +524,6 @@ func (r WidgetNewParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
-// URLQuery serializes [WidgetNewParams]'s query parameters as `url.Values`.
-func (r WidgetNewParams) URLQuery() (v url.Values) {
-	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
-		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
-		NestedFormat: apiquery.NestedQueryFormatDots,
-	})
-}
-
 // Widget Mode
 type WidgetNewParamsMode string
 
@@ -563,41 +536,6 @@ const (
 func (r WidgetNewParamsMode) IsKnown() bool {
 	switch r {
 	case WidgetNewParamsModeNonInteractive, WidgetNewParamsModeInvisible, WidgetNewParamsModeManaged:
-		return true
-	}
-	return false
-}
-
-// Direction to order widgets.
-type WidgetNewParamsDirection string
-
-const (
-	WidgetNewParamsDirectionAsc  WidgetNewParamsDirection = "asc"
-	WidgetNewParamsDirectionDesc WidgetNewParamsDirection = "desc"
-)
-
-func (r WidgetNewParamsDirection) IsKnown() bool {
-	switch r {
-	case WidgetNewParamsDirectionAsc, WidgetNewParamsDirectionDesc:
-		return true
-	}
-	return false
-}
-
-// Field to order widgets by.
-type WidgetNewParamsOrder string
-
-const (
-	WidgetNewParamsOrderID         WidgetNewParamsOrder = "id"
-	WidgetNewParamsOrderSitekey    WidgetNewParamsOrder = "sitekey"
-	WidgetNewParamsOrderName       WidgetNewParamsOrder = "name"
-	WidgetNewParamsOrderCreatedOn  WidgetNewParamsOrder = "created_on"
-	WidgetNewParamsOrderModifiedOn WidgetNewParamsOrder = "modified_on"
-)
-
-func (r WidgetNewParamsOrder) IsKnown() bool {
-	switch r {
-	case WidgetNewParamsOrderID, WidgetNewParamsOrderSitekey, WidgetNewParamsOrderName, WidgetNewParamsOrderCreatedOn, WidgetNewParamsOrderModifiedOn:
 		return true
 	}
 	return false
@@ -720,8 +658,6 @@ type WidgetUpdateParams struct {
 	EphemeralID param.Field[bool] `json:"ephemeral_id"`
 	// Do not show any Cloudflare branding on the widget (ENT only).
 	Offlabel param.Field[bool] `json:"offlabel"`
-	// Region where this widget can be used. This cannot be changed after creation.
-	Region param.Field[WidgetUpdateParamsRegion] `json:"region"`
 }
 
 func (r WidgetUpdateParams) MarshalJSON() (data []byte, err error) {
@@ -759,22 +695,6 @@ const (
 func (r WidgetUpdateParamsClearanceLevel) IsKnown() bool {
 	switch r {
 	case WidgetUpdateParamsClearanceLevelNoClearance, WidgetUpdateParamsClearanceLevelJschallenge, WidgetUpdateParamsClearanceLevelManaged, WidgetUpdateParamsClearanceLevelInteractive:
-		return true
-	}
-	return false
-}
-
-// Region where this widget can be used. This cannot be changed after creation.
-type WidgetUpdateParamsRegion string
-
-const (
-	WidgetUpdateParamsRegionWorld WidgetUpdateParamsRegion = "world"
-	WidgetUpdateParamsRegionChina WidgetUpdateParamsRegion = "china"
-)
-
-func (r WidgetUpdateParamsRegion) IsKnown() bool {
-	switch r {
-	case WidgetUpdateParamsRegionWorld, WidgetUpdateParamsRegionChina:
 		return true
 	}
 	return false

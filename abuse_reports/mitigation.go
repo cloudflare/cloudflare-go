@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"time"
 
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
 	"github.com/cloudflare/cloudflare-go/v7/internal/apiquery"
@@ -150,21 +151,26 @@ type MitigationListResponseMitigation struct {
 	// The status of a mitigation
 	Status MitigationListResponseMitigationsStatus `json:"status" api:"required"`
 	// The type of mitigation applied to a reported entity.
-	Type string                               `json:"type" api:"required"`
-	JSON mitigationListResponseMitigationJSON `json:"-"`
+	Type string `json:"type" api:"required"`
+	// Date when the mitigation is scheduled to be removed. Present only when a removal
+	// is scheduled, for example after an approved counter notice. Time in RFC 3339
+	// format (https://www.rfc-editor.org/rfc/rfc3339.html)
+	ScheduledRemovalDate time.Time                            `json:"scheduled_removal_date" format:"date-time"`
+	JSON                 mitigationListResponseMitigationJSON `json:"-"`
 }
 
 // mitigationListResponseMitigationJSON contains the JSON metadata for the struct
 // [MitigationListResponseMitigation]
 type mitigationListResponseMitigationJSON struct {
-	ID            apijson.Field
-	EffectiveDate apijson.Field
-	EntityID      apijson.Field
-	EntityType    apijson.Field
-	Status        apijson.Field
-	Type          apijson.Field
-	raw           string
-	ExtraFields   map[string]apijson.Field
+	ID                   apijson.Field
+	EffectiveDate        apijson.Field
+	EntityID             apijson.Field
+	EntityType           apijson.Field
+	Status               apijson.Field
+	Type                 apijson.Field
+	ScheduledRemovalDate apijson.Field
+	raw                  string
+	ExtraFields          map[string]apijson.Field
 }
 
 func (r *MitigationListResponseMitigation) UnmarshalJSON(data []byte) (err error) {
@@ -182,12 +188,13 @@ const (
 	MitigationListResponseMitigationsEntityTypeURLPattern       MitigationListResponseMitigationsEntityType = "url_pattern"
 	MitigationListResponseMitigationsEntityTypeAccount          MitigationListResponseMitigationsEntityType = "account"
 	MitigationListResponseMitigationsEntityTypeZone             MitigationListResponseMitigationsEntityType = "zone"
+	MitigationListResponseMitigationsEntityTypeDomain           MitigationListResponseMitigationsEntityType = "domain"
 	MitigationListResponseMitigationsEntityTypeCustomExpression MitigationListResponseMitigationsEntityType = "custom_expression"
 )
 
 func (r MitigationListResponseMitigationsEntityType) IsKnown() bool {
 	switch r {
-	case MitigationListResponseMitigationsEntityTypeURLPattern, MitigationListResponseMitigationsEntityTypeAccount, MitigationListResponseMitigationsEntityTypeZone, MitigationListResponseMitigationsEntityTypeCustomExpression:
+	case MitigationListResponseMitigationsEntityTypeURLPattern, MitigationListResponseMitigationsEntityTypeAccount, MitigationListResponseMitigationsEntityTypeZone, MitigationListResponseMitigationsEntityTypeDomain, MitigationListResponseMitigationsEntityTypeCustomExpression:
 		return true
 	}
 	return false
@@ -224,21 +231,26 @@ type MitigationReviewResponse struct {
 	// The status of a mitigation
 	Status MitigationReviewResponseStatus `json:"status" api:"required"`
 	// The type of mitigation applied to a reported entity.
-	Type string                       `json:"type" api:"required"`
-	JSON mitigationReviewResponseJSON `json:"-"`
+	Type string `json:"type" api:"required"`
+	// Date when the mitigation is scheduled to be removed. Present only when a removal
+	// is scheduled, for example after an approved counter notice. Time in RFC 3339
+	// format (https://www.rfc-editor.org/rfc/rfc3339.html)
+	ScheduledRemovalDate time.Time                    `json:"scheduled_removal_date" format:"date-time"`
+	JSON                 mitigationReviewResponseJSON `json:"-"`
 }
 
 // mitigationReviewResponseJSON contains the JSON metadata for the struct
 // [MitigationReviewResponse]
 type mitigationReviewResponseJSON struct {
-	ID            apijson.Field
-	EffectiveDate apijson.Field
-	EntityID      apijson.Field
-	EntityType    apijson.Field
-	Status        apijson.Field
-	Type          apijson.Field
-	raw           string
-	ExtraFields   map[string]apijson.Field
+	ID                   apijson.Field
+	EffectiveDate        apijson.Field
+	EntityID             apijson.Field
+	EntityType           apijson.Field
+	Status               apijson.Field
+	Type                 apijson.Field
+	ScheduledRemovalDate apijson.Field
+	raw                  string
+	ExtraFields          map[string]apijson.Field
 }
 
 func (r *MitigationReviewResponse) UnmarshalJSON(data []byte) (err error) {
@@ -256,12 +268,13 @@ const (
 	MitigationReviewResponseEntityTypeURLPattern       MitigationReviewResponseEntityType = "url_pattern"
 	MitigationReviewResponseEntityTypeAccount          MitigationReviewResponseEntityType = "account"
 	MitigationReviewResponseEntityTypeZone             MitigationReviewResponseEntityType = "zone"
+	MitigationReviewResponseEntityTypeDomain           MitigationReviewResponseEntityType = "domain"
 	MitigationReviewResponseEntityTypeCustomExpression MitigationReviewResponseEntityType = "custom_expression"
 )
 
 func (r MitigationReviewResponseEntityType) IsKnown() bool {
 	switch r {
-	case MitigationReviewResponseEntityTypeURLPattern, MitigationReviewResponseEntityTypeAccount, MitigationReviewResponseEntityTypeZone, MitigationReviewResponseEntityTypeCustomExpression:
+	case MitigationReviewResponseEntityTypeURLPattern, MitigationReviewResponseEntityTypeAccount, MitigationReviewResponseEntityTypeZone, MitigationReviewResponseEntityTypeDomain, MitigationReviewResponseEntityTypeCustomExpression:
 		return true
 	}
 	return false
@@ -322,12 +335,13 @@ const (
 	MitigationListParamsEntityTypeURLPattern       MitigationListParamsEntityType = "url_pattern"
 	MitigationListParamsEntityTypeAccount          MitigationListParamsEntityType = "account"
 	MitigationListParamsEntityTypeZone             MitigationListParamsEntityType = "zone"
+	MitigationListParamsEntityTypeDomain           MitigationListParamsEntityType = "domain"
 	MitigationListParamsEntityTypeCustomExpression MitigationListParamsEntityType = "custom_expression"
 )
 
 func (r MitigationListParamsEntityType) IsKnown() bool {
 	switch r {
-	case MitigationListParamsEntityTypeURLPattern, MitigationListParamsEntityTypeAccount, MitigationListParamsEntityTypeZone, MitigationListParamsEntityTypeCustomExpression:
+	case MitigationListParamsEntityTypeURLPattern, MitigationListParamsEntityTypeAccount, MitigationListParamsEntityTypeZone, MitigationListParamsEntityTypeDomain, MitigationListParamsEntityTypeCustomExpression:
 		return true
 	}
 	return false

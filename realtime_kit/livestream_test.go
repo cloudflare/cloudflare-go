@@ -68,7 +68,7 @@ func TestLivestreamGetAllLivestreamsWithOptionalParams(t *testing.T) {
 			EndTime:         cloudflare.F(time.Now()),
 			ExcludeMeetings: cloudflare.F(true),
 			PageNo:          cloudflare.F(int64(0)),
-			PerPage:         cloudflare.F(int64(0)),
+			PerPage:         cloudflare.F(int64(1)),
 			SortOrder:       cloudflare.F(realtime_kit.LivestreamGetAllLivestreamsParamsSortOrderAsc),
 			StartTime:       cloudflare.F(time.Now()),
 			Status:          cloudflare.F(realtime_kit.LivestreamGetAllLivestreamsParamsStatusLive),
@@ -170,7 +170,7 @@ func TestLivestreamGetLivestreamSessionDetailsForMeetingWithOptionalParams(t *te
 		realtime_kit.LivestreamGetLivestreamSessionDetailsForMeetingParams{
 			AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
 			PageNo:    cloudflare.F(int64(0)),
-			PerPage:   cloudflare.F(int64(0)),
+			PerPage:   cloudflare.F(int64(1)),
 		},
 	)
 	if err != nil {
@@ -234,7 +234,7 @@ func TestLivestreamGetLivestreamSessionForLivestreamIDWithOptionalParams(t *test
 		realtime_kit.LivestreamGetLivestreamSessionForLivestreamIDParams{
 			AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
 			PageNo:    cloudflare.F(int64(0)),
-			PerPage:   cloudflare.F(int64(0)),
+			PerPage:   cloudflare.F(int64(1)),
 		},
 	)
 	if err != nil {
@@ -267,7 +267,7 @@ func TestLivestreamGetLivestreamSessionsForSessionWithOptionalParams(t *testing.
 		realtime_kit.LivestreamGetLivestreamSessionsForSessionParams{
 			AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
 			PageNo:    cloudflare.F(0.000000),
-			PerPage:   cloudflare.F(0.000000),
+			PerPage:   cloudflare.F(1.000000),
 		},
 	)
 	if err != nil {

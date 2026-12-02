@@ -30,6 +30,7 @@ func TestDNSTopAsesWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Radar.DNS.Top.Ases(context.TODO(), radar.DNSTopAsesParams{
+		AsCategory:     cloudflare.F([]radar.DNSTopAsesParamsAsCategory{radar.DNSTopAsesParamsAsCategoryAccessISP}),
 		ASN:            cloudflare.F([]string{"string"}),
 		CacheHit:       cloudflare.F([]bool{true}),
 		Continent:      cloudflare.F([]string{"string"}),
@@ -76,6 +77,7 @@ func TestDNSTopLocationsWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Radar.DNS.Top.Locations(context.TODO(), radar.DNSTopLocationsParams{
+		AsCategory:     cloudflare.F([]radar.DNSTopLocationsParamsAsCategory{radar.DNSTopLocationsParamsAsCategoryAccessISP}),
 		ASN:            cloudflare.F([]string{"string"}),
 		CacheHit:       cloudflare.F([]bool{true}),
 		Continent:      cloudflare.F([]string{"string"}),

@@ -315,30 +315,22 @@ func (r threatSignalArticleTagNewResponseEnvelopeErrorsJSON) RawJSON() string {
 }
 
 type ThreatSignalArticleTagNewResponseEnvelopeMessages struct {
-	Message string  `json:"message" api:"required"`
-	Code    float64 `json:"code"`
-	// The current count of custom feeds for the account.
-	CustomFeedCount int64 `json:"custom_feed_count"`
-	// The custom feed limit for the account.
-	CustomFeedLimit int64                                                   `json:"custom_feed_limit"`
-	Expected        string                                                  `json:"expected"`
-	Path            []string                                                `json:"path"`
-	Reason          ThreatSignalArticleTagNewResponseEnvelopeMessagesReason `json:"reason"`
-	JSON            threatSignalArticleTagNewResponseEnvelopeMessagesJSON   `json:"-"`
+	Message  string                                                `json:"message" api:"required"`
+	Code     float64                                               `json:"code"`
+	Expected string                                                `json:"expected"`
+	Path     []string                                              `json:"path"`
+	JSON     threatSignalArticleTagNewResponseEnvelopeMessagesJSON `json:"-"`
 }
 
 // threatSignalArticleTagNewResponseEnvelopeMessagesJSON contains the JSON metadata
 // for the struct [ThreatSignalArticleTagNewResponseEnvelopeMessages]
 type threatSignalArticleTagNewResponseEnvelopeMessagesJSON struct {
-	Message         apijson.Field
-	Code            apijson.Field
-	CustomFeedCount apijson.Field
-	CustomFeedLimit apijson.Field
-	Expected        apijson.Field
-	Path            apijson.Field
-	Reason          apijson.Field
-	raw             string
-	ExtraFields     map[string]apijson.Field
+	Message     apijson.Field
+	Code        apijson.Field
+	Expected    apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
 }
 
 func (r *ThreatSignalArticleTagNewResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
@@ -347,26 +339,6 @@ func (r *ThreatSignalArticleTagNewResponseEnvelopeMessages) UnmarshalJSON(data [
 
 func (r threatSignalArticleTagNewResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
-}
-
-type ThreatSignalArticleTagNewResponseEnvelopeMessagesReason string
-
-const (
-	ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonThreatSignalsFeedLimit           ThreatSignalArticleTagNewResponseEnvelopeMessagesReason = "threat_signals_feed_limit"
-	ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled         ThreatSignalArticleTagNewResponseEnvelopeMessagesReason = "free_custom_skills_disabled"
-	ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonFreeSkillRunDisabled             ThreatSignalArticleTagNewResponseEnvelopeMessagesReason = "free_skill_run_disabled"
-	ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress ThreatSignalArticleTagNewResponseEnvelopeMessagesReason = "free_tier_reconciliation_in_progress"
-	ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonFreeTierReconciliationFailed     ThreatSignalArticleTagNewResponseEnvelopeMessagesReason = "free_tier_reconciliation_failed"
-	ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonRawContentExpired                ThreatSignalArticleTagNewResponseEnvelopeMessagesReason = "raw_content_expired"
-	ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonCuratedVisibilityChanged         ThreatSignalArticleTagNewResponseEnvelopeMessagesReason = "curated_visibility_changed"
-)
-
-func (r ThreatSignalArticleTagNewResponseEnvelopeMessagesReason) IsKnown() bool {
-	switch r {
-	case ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonThreatSignalsFeedLimit, ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled, ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonFreeSkillRunDisabled, ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress, ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonFreeTierReconciliationFailed, ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonRawContentExpired, ThreatSignalArticleTagNewResponseEnvelopeMessagesReasonCuratedVisibilityChanged:
-		return true
-	}
-	return false
 }
 
 type ThreatSignalArticleTagNewResponseEnvelopeSuccess bool
@@ -436,30 +408,22 @@ func (r threatSignalArticleTagDeleteResponseEnvelopeErrorsJSON) RawJSON() string
 }
 
 type ThreatSignalArticleTagDeleteResponseEnvelopeMessages struct {
-	Message string  `json:"message" api:"required"`
-	Code    float64 `json:"code"`
-	// The current count of custom feeds for the account.
-	CustomFeedCount int64 `json:"custom_feed_count"`
-	// The custom feed limit for the account.
-	CustomFeedLimit int64                                                      `json:"custom_feed_limit"`
-	Expected        string                                                     `json:"expected"`
-	Path            []string                                                   `json:"path"`
-	Reason          ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason `json:"reason"`
-	JSON            threatSignalArticleTagDeleteResponseEnvelopeMessagesJSON   `json:"-"`
+	Message  string                                                   `json:"message" api:"required"`
+	Code     float64                                                  `json:"code"`
+	Expected string                                                   `json:"expected"`
+	Path     []string                                                 `json:"path"`
+	JSON     threatSignalArticleTagDeleteResponseEnvelopeMessagesJSON `json:"-"`
 }
 
 // threatSignalArticleTagDeleteResponseEnvelopeMessagesJSON contains the JSON
 // metadata for the struct [ThreatSignalArticleTagDeleteResponseEnvelopeMessages]
 type threatSignalArticleTagDeleteResponseEnvelopeMessagesJSON struct {
-	Message         apijson.Field
-	Code            apijson.Field
-	CustomFeedCount apijson.Field
-	CustomFeedLimit apijson.Field
-	Expected        apijson.Field
-	Path            apijson.Field
-	Reason          apijson.Field
-	raw             string
-	ExtraFields     map[string]apijson.Field
+	Message     apijson.Field
+	Code        apijson.Field
+	Expected    apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
 }
 
 func (r *ThreatSignalArticleTagDeleteResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
@@ -468,26 +432,6 @@ func (r *ThreatSignalArticleTagDeleteResponseEnvelopeMessages) UnmarshalJSON(dat
 
 func (r threatSignalArticleTagDeleteResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
-}
-
-type ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason string
-
-const (
-	ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonThreatSignalsFeedLimit           ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason = "threat_signals_feed_limit"
-	ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled         ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason = "free_custom_skills_disabled"
-	ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonFreeSkillRunDisabled             ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason = "free_skill_run_disabled"
-	ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason = "free_tier_reconciliation_in_progress"
-	ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonFreeTierReconciliationFailed     ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason = "free_tier_reconciliation_failed"
-	ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonRawContentExpired                ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason = "raw_content_expired"
-	ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonCuratedVisibilityChanged         ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason = "curated_visibility_changed"
-)
-
-func (r ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReason) IsKnown() bool {
-	switch r {
-	case ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonThreatSignalsFeedLimit, ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled, ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonFreeSkillRunDisabled, ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress, ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonFreeTierReconciliationFailed, ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonRawContentExpired, ThreatSignalArticleTagDeleteResponseEnvelopeMessagesReasonCuratedVisibilityChanged:
-		return true
-	}
-	return false
 }
 
 type ThreatSignalArticleTagDeleteResponseEnvelopeSuccess bool
@@ -557,30 +501,22 @@ func (r threatSignalArticleTagGenerateResponseEnvelopeErrorsJSON) RawJSON() stri
 }
 
 type ThreatSignalArticleTagGenerateResponseEnvelopeMessages struct {
-	Message string  `json:"message" api:"required"`
-	Code    float64 `json:"code"`
-	// The current count of custom feeds for the account.
-	CustomFeedCount int64 `json:"custom_feed_count"`
-	// The custom feed limit for the account.
-	CustomFeedLimit int64                                                        `json:"custom_feed_limit"`
-	Expected        string                                                       `json:"expected"`
-	Path            []string                                                     `json:"path"`
-	Reason          ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason `json:"reason"`
-	JSON            threatSignalArticleTagGenerateResponseEnvelopeMessagesJSON   `json:"-"`
+	Message  string                                                     `json:"message" api:"required"`
+	Code     float64                                                    `json:"code"`
+	Expected string                                                     `json:"expected"`
+	Path     []string                                                   `json:"path"`
+	JSON     threatSignalArticleTagGenerateResponseEnvelopeMessagesJSON `json:"-"`
 }
 
 // threatSignalArticleTagGenerateResponseEnvelopeMessagesJSON contains the JSON
 // metadata for the struct [ThreatSignalArticleTagGenerateResponseEnvelopeMessages]
 type threatSignalArticleTagGenerateResponseEnvelopeMessagesJSON struct {
-	Message         apijson.Field
-	Code            apijson.Field
-	CustomFeedCount apijson.Field
-	CustomFeedLimit apijson.Field
-	Expected        apijson.Field
-	Path            apijson.Field
-	Reason          apijson.Field
-	raw             string
-	ExtraFields     map[string]apijson.Field
+	Message     apijson.Field
+	Code        apijson.Field
+	Expected    apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
 }
 
 func (r *ThreatSignalArticleTagGenerateResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
@@ -589,26 +525,6 @@ func (r *ThreatSignalArticleTagGenerateResponseEnvelopeMessages) UnmarshalJSON(d
 
 func (r threatSignalArticleTagGenerateResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
-}
-
-type ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason string
-
-const (
-	ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonThreatSignalsFeedLimit           ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason = "threat_signals_feed_limit"
-	ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled         ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason = "free_custom_skills_disabled"
-	ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonFreeSkillRunDisabled             ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason = "free_skill_run_disabled"
-	ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason = "free_tier_reconciliation_in_progress"
-	ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonFreeTierReconciliationFailed     ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason = "free_tier_reconciliation_failed"
-	ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonRawContentExpired                ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason = "raw_content_expired"
-	ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonCuratedVisibilityChanged         ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason = "curated_visibility_changed"
-)
-
-func (r ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReason) IsKnown() bool {
-	switch r {
-	case ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonThreatSignalsFeedLimit, ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled, ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonFreeSkillRunDisabled, ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress, ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonFreeTierReconciliationFailed, ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonRawContentExpired, ThreatSignalArticleTagGenerateResponseEnvelopeMessagesReasonCuratedVisibilityChanged:
-		return true
-	}
-	return false
 }
 
 type ThreatSignalArticleTagGenerateResponseEnvelopeSuccess bool

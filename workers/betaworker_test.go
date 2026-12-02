@@ -35,6 +35,11 @@ func TestBetaWorkerNewWithOptionalParams(t *testing.T) {
 			Logpush: cloudflare.F(true),
 			Name:    cloudflare.F("my-worker"),
 			Observability: cloudflare.F(workers.WorkerObservabilityParam{
+				Agents: cloudflare.F(workers.WorkerObservabilityAgentsParam{
+					Enabled:          cloudflare.F(true),
+					HeadSamplingRate: cloudflare.F(1.000000),
+					Persist:          cloudflare.F(true),
+				}),
 				Enabled:          cloudflare.F(true),
 				HeadSamplingRate: cloudflare.F(1.000000),
 				Issues: cloudflare.F(workers.WorkerObservabilityIssuesParam{
@@ -80,6 +85,11 @@ func TestBetaWorkerNewWithOptionalParams(t *testing.T) {
 				}),
 				Logpush: cloudflare.F(true),
 				Observability: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityParam{
+					Agents: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityAgentsParam{
+						Enabled:          cloudflare.F(true),
+						HeadSamplingRate: cloudflare.F(1.000000),
+						Persist:          cloudflare.F(true),
+					}),
 					Enabled:          cloudflare.F(true),
 					HeadSamplingRate: cloudflare.F(1.000000),
 					Issues: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityIssuesParam{
@@ -143,6 +153,11 @@ func TestBetaWorkerUpdateWithOptionalParams(t *testing.T) {
 				Logpush: cloudflare.F(true),
 				Name:    cloudflare.F("my-worker"),
 				Observability: cloudflare.F(workers.WorkerObservabilityParam{
+					Agents: cloudflare.F(workers.WorkerObservabilityAgentsParam{
+						Enabled:          cloudflare.F(true),
+						HeadSamplingRate: cloudflare.F(1.000000),
+						Persist:          cloudflare.F(true),
+					}),
 					Enabled:          cloudflare.F(true),
 					HeadSamplingRate: cloudflare.F(1.000000),
 					Issues: cloudflare.F(workers.WorkerObservabilityIssuesParam{
@@ -188,6 +203,11 @@ func TestBetaWorkerUpdateWithOptionalParams(t *testing.T) {
 					}),
 					Logpush: cloudflare.F(true),
 					Observability: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityParam{
+						Agents: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityAgentsParam{
+							Enabled:          cloudflare.F(true),
+							HeadSamplingRate: cloudflare.F(1.000000),
+							Persist:          cloudflare.F(true),
+						}),
 						Enabled:          cloudflare.F(true),
 						HeadSamplingRate: cloudflare.F(1.000000),
 						Issues: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityIssuesParam{
@@ -312,6 +332,11 @@ func TestBetaWorkerEditWithOptionalParams(t *testing.T) {
 				Logpush: cloudflare.F(true),
 				Name:    cloudflare.F("my-worker"),
 				Observability: cloudflare.F(workers.WorkerObservabilityParam{
+					Agents: cloudflare.F(workers.WorkerObservabilityAgentsParam{
+						Enabled:          cloudflare.F(true),
+						HeadSamplingRate: cloudflare.F(1.000000),
+						Persist:          cloudflare.F(true),
+					}),
 					Enabled:          cloudflare.F(true),
 					HeadSamplingRate: cloudflare.F(1.000000),
 					Issues: cloudflare.F(workers.WorkerObservabilityIssuesParam{
@@ -357,6 +382,11 @@ func TestBetaWorkerEditWithOptionalParams(t *testing.T) {
 					}),
 					Logpush: cloudflare.F(true),
 					Observability: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityParam{
+						Agents: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityAgentsParam{
+							Enabled:          cloudflare.F(true),
+							HeadSamplingRate: cloudflare.F(1.000000),
+							Persist:          cloudflare.F(true),
+						}),
 						Enabled:          cloudflare.F(true),
 						HeadSamplingRate: cloudflare.F(1.000000),
 						Issues: cloudflare.F(workers.WorkerPreviewsBaseConfigObservabilityIssuesParam{

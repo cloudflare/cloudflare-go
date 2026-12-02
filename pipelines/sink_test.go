@@ -102,7 +102,7 @@ func TestSinkListWithOptionalParams(t *testing.T) {
 		Name:       cloudflare.F("x"),
 		OrderBy:    cloudflare.F(pipelines.SinkListParamsOrderByName),
 		Page:       cloudflare.F(0.000000),
-		PerPage:    cloudflare.F(0.000000),
+		PerPage:    cloudflare.F(1.000000),
 		PipelineID: cloudflare.F("pipeline_id"),
 	})
 	if err != nil {

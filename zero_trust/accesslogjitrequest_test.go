@@ -32,7 +32,7 @@ func TestAccessLogJitRequestListWithOptionalParams(t *testing.T) {
 	_, err := client.ZeroTrust.Access.Logs.JitRequests.List(context.TODO(), zero_trust.AccessLogJitRequestListParams{
 		AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
 		Page:      cloudflare.F(int64(0)),
-		PerPage:   cloudflare.F(int64(1000)),
+		PerPage:   cloudflare.F(int64(1)),
 		Search:    cloudflare.F("search"),
 		Since:     cloudflare.F(time.Now()),
 		Status:    cloudflare.F(zero_trust.AccessLogJitRequestListParamsStatusPending),

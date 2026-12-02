@@ -89,6 +89,16 @@ func TestGatewayConfigurationUpdateWithOptionalParams(t *testing.T) {
 			ProtocolDetection: cloudflare.F(zero_trust.ProtocolDetectionParam{
 				Enabled: cloudflare.F(true),
 			}),
+			Regions: cloudflare.F(map[string]zero_trust.GatewayConfigurationSettingsRegionParam{
+				"wnam": {
+					TLSDecrypt: cloudflare.F(zero_trust.TLSSettingsParam{
+						Enabled: cloudflare.F(true),
+					}),
+					Certificate: cloudflare.F(zero_trust.GatewayConfigurationSettingsRegionsCertificateParam{
+						ID: cloudflare.F("d1b364c5-1311-466e-a194-f0e943e0799f"),
+					}),
+				},
+			}),
 			Sandbox: cloudflare.F(zero_trust.GatewayConfigurationSettingsSandboxParam{
 				Enabled:        cloudflare.F(true),
 				FallbackAction: cloudflare.F(zero_trust.GatewayConfigurationSettingsSandboxFallbackActionAllow),
@@ -181,6 +191,16 @@ func TestGatewayConfigurationEditWithOptionalParams(t *testing.T) {
 			MaxTTLSecs: cloudflare.F(int64(3600)),
 			ProtocolDetection: cloudflare.F(zero_trust.ProtocolDetectionParam{
 				Enabled: cloudflare.F(true),
+			}),
+			Regions: cloudflare.F(map[string]zero_trust.GatewayConfigurationSettingsRegionParam{
+				"wnam": {
+					TLSDecrypt: cloudflare.F(zero_trust.TLSSettingsParam{
+						Enabled: cloudflare.F(true),
+					}),
+					Certificate: cloudflare.F(zero_trust.GatewayConfigurationSettingsRegionsCertificateParam{
+						ID: cloudflare.F("d1b364c5-1311-466e-a194-f0e943e0799f"),
+					}),
+				},
 			}),
 			Sandbox: cloudflare.F(zero_trust.GatewayConfigurationSettingsSandboxParam{
 				Enabled:        cloudflare.F(true),

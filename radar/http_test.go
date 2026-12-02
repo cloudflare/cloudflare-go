@@ -34,6 +34,7 @@ func TestHTTPSummaryV2WithOptionalParams(t *testing.T) {
 		radar.HTTPSummaryV2ParamsDimensionAdm1,
 		radar.HTTPSummaryV2Params{
 			APITraffic:    cloudflare.F([]radar.HTTPSummaryV2ParamsAPITraffic{radar.HTTPSummaryV2ParamsAPITrafficAPI}),
+			AsCategory:    cloudflare.F([]radar.HTTPSummaryV2ParamsAsCategory{radar.HTTPSummaryV2ParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			BotClass:      cloudflare.F([]radar.HTTPSummaryV2ParamsBotClass{radar.HTTPSummaryV2ParamsBotClassLikelyAutomated}),
 			ContentType:   cloudflare.F([]radar.HTTPSummaryV2ParamsContentType{radar.HTTPSummaryV2ParamsContentTypeHTML}),
@@ -80,6 +81,7 @@ func TestHTTPTimeseriesWithOptionalParams(t *testing.T) {
 	_, err := client.Radar.HTTP.Timeseries(context.TODO(), radar.HTTPTimeseriesParams{
 		AggInterval:   cloudflare.F(radar.HTTPTimeseriesParamsAggInterval1h),
 		APITraffic:    cloudflare.F([]radar.HTTPTimeseriesParamsAPITraffic{radar.HTTPTimeseriesParamsAPITrafficAPI}),
+		AsCategory:    cloudflare.F([]radar.HTTPTimeseriesParamsAsCategory{radar.HTTPTimeseriesParamsAsCategoryAccessISP}),
 		ASN:           cloudflare.F([]string{"string"}),
 		BotClass:      cloudflare.F([]radar.HTTPTimeseriesParamsBotClass{radar.HTTPTimeseriesParamsBotClassLikelyAutomated}),
 		BrowserFamily: cloudflare.F([]radar.HTTPTimeseriesParamsBrowserFamily{radar.HTTPTimeseriesParamsBrowserFamilyChrome}),
@@ -129,6 +131,7 @@ func TestHTTPTimeseriesGroupsV2WithOptionalParams(t *testing.T) {
 		radar.HTTPTimeseriesGroupsV2Params{
 			AggInterval:   cloudflare.F(radar.HTTPTimeseriesGroupsV2ParamsAggInterval1h),
 			APITraffic:    cloudflare.F([]radar.HTTPTimeseriesGroupsV2ParamsAPITraffic{radar.HTTPTimeseriesGroupsV2ParamsAPITrafficAPI}),
+			AsCategory:    cloudflare.F([]radar.HTTPTimeseriesGroupsV2ParamsAsCategory{radar.HTTPTimeseriesGroupsV2ParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			BotClass:      cloudflare.F([]radar.HTTPTimeseriesGroupsV2ParamsBotClass{radar.HTTPTimeseriesGroupsV2ParamsBotClassLikelyAutomated}),
 			ContentType:   cloudflare.F([]radar.HTTPTimeseriesGroupsV2ParamsContentType{radar.HTTPTimeseriesGroupsV2ParamsContentTypeHTML}),

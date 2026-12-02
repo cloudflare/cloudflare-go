@@ -151,7 +151,7 @@ func TestPipelineListWithOptionalParams(t *testing.T) {
 	_, err := client.Pipelines.List(context.TODO(), pipelines.PipelineListParams{
 		AccountID: cloudflare.F("0123105f4ecef8ad9ca31a8372d0c353"),
 		Page:      cloudflare.F("page"),
-		PerPage:   cloudflare.F("per_page"),
+		PerPage:   cloudflare.F(1.000000),
 		Search:    cloudflare.F("search"),
 	})
 	if err != nil {
@@ -328,7 +328,7 @@ func TestPipelineListV1WithOptionalParams(t *testing.T) {
 	_, err := client.Pipelines.ListV1(context.TODO(), pipelines.PipelineListV1Params{
 		AccountID: cloudflare.F("0123105f4ecef8ad9ca31a8372d0c353"),
 		Page:      cloudflare.F(0.000000),
-		PerPage:   cloudflare.F(0.000000),
+		PerPage:   cloudflare.F(1.000000),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

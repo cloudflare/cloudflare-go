@@ -641,7 +641,7 @@ func (r applicationNewResponseCcScheduledApplicationHealthJSON) RawJSON() string
 }
 
 type ApplicationNewResponseCcScheduledApplicationHealthError struct {
-	// An event within a Placement or a Job.
+	// An event within a Placement.
 	Event ApplicationNewResponseCcScheduledApplicationHealthErrorsEvent `json:"event" api:"required"`
 	// An instance ID represents an identifier of an instance configuration that
 	// maintains an underlying placement.
@@ -667,7 +667,7 @@ func (r applicationNewResponseCcScheduledApplicationHealthErrorJSON) RawJSON() s
 	return r.raw
 }
 
-// An event within a Placement or a Job.
+// An event within a Placement.
 type ApplicationNewResponseCcScheduledApplicationHealthErrorsEvent struct {
 	ID      string                 `json:"id" api:"required"`
 	Details map[string]interface{} `json:"details" api:"required"`
@@ -936,6 +936,8 @@ type ApplicationNewResponseCcDurableObjectApplication struct {
 	SchedulingPolicy ApplicationNewResponseCcDurableObjectApplicationSchedulingPolicy `json:"scheduling_policy" api:"required"`
 	// UTC timestamp string in ISO 8601 format.
 	UpdatedAt string `json:"updated_at" api:"required"`
+	// An identifier for a specific rollout within an application.
+	ActiveRolloutID string `json:"active_rollout_id"`
 	// Application-wide settings for a Durable Object-managed application.
 	Configuration ApplicationNewResponseCcDurableObjectApplicationConfiguration `json:"configuration"`
 	// The jurisdiction of a Durable Object-managed application's primary control-plane
@@ -951,7 +953,9 @@ type ApplicationNewResponseCcDurableObjectApplication struct {
 	// application publishes these settings to its runtime metadata. Updating them does
 	// not create a deployment or rollout.
 	Observability ApplicationNewResponseCcDurableObjectApplicationObservability `json:"observability"`
-	JSON          applicationNewResponseCcDurableObjectApplicationJSON          `json:"-"`
+	// The latest application configuration version.
+	Version int64                                                `json:"version"`
+	JSON    applicationNewResponseCcDurableObjectApplicationJSON `json:"-"`
 }
 
 // applicationNewResponseCcDurableObjectApplicationJSON contains the JSON metadata
@@ -964,10 +968,12 @@ type applicationNewResponseCcDurableObjectApplicationJSON struct {
 	Name             apijson.Field
 	SchedulingPolicy apijson.Field
 	UpdatedAt        apijson.Field
+	ActiveRolloutID  apijson.Field
 	Configuration    apijson.Field
 	Constraints      apijson.Field
 	Health           apijson.Field
 	Observability    apijson.Field
+	Version          apijson.Field
 	raw              string
 	ExtraFields      map[string]apijson.Field
 }
@@ -1027,6 +1033,30 @@ func (r ApplicationNewResponseCcDurableObjectApplicationSchedulingPolicy) IsKnow
 // Application-wide settings for a Durable Object-managed application.
 type ApplicationNewResponseCcDurableObjectApplicationConfiguration struct {
 	AuthorizedKeys []ApplicationNewResponseCcDurableObjectApplicationConfigurationAuthorizedKey `json:"authorized_keys"`
+	// The command that runs when the container starts, passed to the entrypoint. You
+	// can override this at run-time. If you override only the command, it gets passed
+	// to the default entrypoint specified in the image.
+	Command []string `json:"command"`
+	// Default disk allocation. Cannot be combined with instance_type.
+	Disk ApplicationNewResponseCcDurableObjectApplicationConfigurationDisk `json:"disk"`
+	// The entry point for the container, specifying the executable to run when the
+	// container starts. You can override this at run-time. If you do, the default
+	// command from the image is ignored. Specify both entrypoint and command at
+	// run-time to completely replace the image defaults.
+	Entrypoint []string `json:"entrypoint"`
+	// Container environment variables. Start options override matching application
+	// variable names.
+	EnvironmentVariables []ApplicationNewResponseCcDurableObjectApplicationConfigurationEnvironmentVariable `json:"environment_variables"`
+	// Default image for a container started without an explicit image or guest
+	// snapshot.
+	Image string `json:"image"`
+	// Default resource allocation for a container started without an explicit
+	// instance.
+	InstanceType ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType `json:"instance_type"`
+	// Default memory allocation, in MiB. Cannot be combined with instance_type.
+	MemoryMib int64 `json:"memory_mib"`
+	// Default vCPU allocation. Cannot be combined with instance_type.
+	Vcpu float64 `json:"vcpu"`
 	// Configuration properties for connecting with SSH to a container using Wrangler.
 	WranglerSSH ApplicationNewResponseCcDurableObjectApplicationConfigurationWranglerSSH `json:"wrangler_ssh"`
 	JSON        applicationNewResponseCcDurableObjectApplicationConfigurationJSON        `json:"-"`
@@ -1036,10 +1066,18 @@ type ApplicationNewResponseCcDurableObjectApplicationConfiguration struct {
 // JSON metadata for the struct
 // [ApplicationNewResponseCcDurableObjectApplicationConfiguration]
 type applicationNewResponseCcDurableObjectApplicationConfigurationJSON struct {
-	AuthorizedKeys apijson.Field
-	WranglerSSH    apijson.Field
-	raw            string
-	ExtraFields    map[string]apijson.Field
+	AuthorizedKeys       apijson.Field
+	Command              apijson.Field
+	Disk                 apijson.Field
+	Entrypoint           apijson.Field
+	EnvironmentVariables apijson.Field
+	Image                apijson.Field
+	InstanceType         apijson.Field
+	MemoryMib            apijson.Field
+	Vcpu                 apijson.Field
+	WranglerSSH          apijson.Field
+	raw                  string
+	ExtraFields          map[string]apijson.Field
 }
 
 func (r *ApplicationNewResponseCcDurableObjectApplicationConfiguration) UnmarshalJSON(data []byte) (err error) {
@@ -1075,6 +1113,77 @@ func (r *ApplicationNewResponseCcDurableObjectApplicationConfigurationAuthorized
 
 func (r applicationNewResponseCcDurableObjectApplicationConfigurationAuthorizedKeyJSON) RawJSON() string {
 	return r.raw
+}
+
+// Default disk allocation. Cannot be combined with instance_type.
+type ApplicationNewResponseCcDurableObjectApplicationConfigurationDisk struct {
+	SizeMB int64                                                                 `json:"size_mb" api:"required"`
+	JSON   applicationNewResponseCcDurableObjectApplicationConfigurationDiskJSON `json:"-"`
+}
+
+// applicationNewResponseCcDurableObjectApplicationConfigurationDiskJSON contains
+// the JSON metadata for the struct
+// [ApplicationNewResponseCcDurableObjectApplicationConfigurationDisk]
+type applicationNewResponseCcDurableObjectApplicationConfigurationDiskJSON struct {
+	SizeMB      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ApplicationNewResponseCcDurableObjectApplicationConfigurationDisk) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r applicationNewResponseCcDurableObjectApplicationConfigurationDiskJSON) RawJSON() string {
+	return r.raw
+}
+
+// An environment variable with a value set.
+type ApplicationNewResponseCcDurableObjectApplicationConfigurationEnvironmentVariable struct {
+	// An environment variable name.
+	Name string `json:"name" api:"required"`
+	// An environment variable value.
+	Value string                                                                               `json:"value" api:"required"`
+	JSON  applicationNewResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON `json:"-"`
+}
+
+// applicationNewResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON
+// contains the JSON metadata for the struct
+// [ApplicationNewResponseCcDurableObjectApplicationConfigurationEnvironmentVariable]
+type applicationNewResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON struct {
+	Name        apijson.Field
+	Value       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ApplicationNewResponseCcDurableObjectApplicationConfigurationEnvironmentVariable) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r applicationNewResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON) RawJSON() string {
+	return r.raw
+}
+
+// Default resource allocation for a container started without an explicit
+// instance.
+type ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType string
+
+const (
+	ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeLite      ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType = "lite"
+	ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeBasic     ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType = "basic"
+	ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard1 ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-1"
+	ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard2 ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-2"
+	ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard3 ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-3"
+	ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard4 ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-4"
+)
+
+func (r ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceType) IsKnown() bool {
+	switch r {
+	case ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeLite, ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeBasic, ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard1, ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard2, ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard3, ApplicationNewResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard4:
+		return true
+	}
+	return false
 }
 
 // Configuration properties for connecting with SSH to a container using Wrangler.
@@ -1752,7 +1861,7 @@ func (r applicationListResponseCcScheduledApplicationHealthJSON) RawJSON() strin
 }
 
 type ApplicationListResponseCcScheduledApplicationHealthError struct {
-	// An event within a Placement or a Job.
+	// An event within a Placement.
 	Event ApplicationListResponseCcScheduledApplicationHealthErrorsEvent `json:"event" api:"required"`
 	// An instance ID represents an identifier of an instance configuration that
 	// maintains an underlying placement.
@@ -1778,7 +1887,7 @@ func (r applicationListResponseCcScheduledApplicationHealthErrorJSON) RawJSON() 
 	return r.raw
 }
 
-// An event within a Placement or a Job.
+// An event within a Placement.
 type ApplicationListResponseCcScheduledApplicationHealthErrorsEvent struct {
 	ID      string                 `json:"id" api:"required"`
 	Details map[string]interface{} `json:"details" api:"required"`
@@ -2047,6 +2156,8 @@ type ApplicationListResponseCcDurableObjectApplication struct {
 	SchedulingPolicy ApplicationListResponseCcDurableObjectApplicationSchedulingPolicy `json:"scheduling_policy" api:"required"`
 	// UTC timestamp string in ISO 8601 format.
 	UpdatedAt string `json:"updated_at" api:"required"`
+	// An identifier for a specific rollout within an application.
+	ActiveRolloutID string `json:"active_rollout_id"`
 	// Application-wide settings for a Durable Object-managed application.
 	Configuration ApplicationListResponseCcDurableObjectApplicationConfiguration `json:"configuration"`
 	// The jurisdiction of a Durable Object-managed application's primary control-plane
@@ -2062,7 +2173,9 @@ type ApplicationListResponseCcDurableObjectApplication struct {
 	// application publishes these settings to its runtime metadata. Updating them does
 	// not create a deployment or rollout.
 	Observability ApplicationListResponseCcDurableObjectApplicationObservability `json:"observability"`
-	JSON          applicationListResponseCcDurableObjectApplicationJSON          `json:"-"`
+	// The latest application configuration version.
+	Version int64                                                 `json:"version"`
+	JSON    applicationListResponseCcDurableObjectApplicationJSON `json:"-"`
 }
 
 // applicationListResponseCcDurableObjectApplicationJSON contains the JSON metadata
@@ -2075,10 +2188,12 @@ type applicationListResponseCcDurableObjectApplicationJSON struct {
 	Name             apijson.Field
 	SchedulingPolicy apijson.Field
 	UpdatedAt        apijson.Field
+	ActiveRolloutID  apijson.Field
 	Configuration    apijson.Field
 	Constraints      apijson.Field
 	Health           apijson.Field
 	Observability    apijson.Field
+	Version          apijson.Field
 	raw              string
 	ExtraFields      map[string]apijson.Field
 }
@@ -2138,6 +2253,30 @@ func (r ApplicationListResponseCcDurableObjectApplicationSchedulingPolicy) IsKno
 // Application-wide settings for a Durable Object-managed application.
 type ApplicationListResponseCcDurableObjectApplicationConfiguration struct {
 	AuthorizedKeys []ApplicationListResponseCcDurableObjectApplicationConfigurationAuthorizedKey `json:"authorized_keys"`
+	// The command that runs when the container starts, passed to the entrypoint. You
+	// can override this at run-time. If you override only the command, it gets passed
+	// to the default entrypoint specified in the image.
+	Command []string `json:"command"`
+	// Default disk allocation. Cannot be combined with instance_type.
+	Disk ApplicationListResponseCcDurableObjectApplicationConfigurationDisk `json:"disk"`
+	// The entry point for the container, specifying the executable to run when the
+	// container starts. You can override this at run-time. If you do, the default
+	// command from the image is ignored. Specify both entrypoint and command at
+	// run-time to completely replace the image defaults.
+	Entrypoint []string `json:"entrypoint"`
+	// Container environment variables. Start options override matching application
+	// variable names.
+	EnvironmentVariables []ApplicationListResponseCcDurableObjectApplicationConfigurationEnvironmentVariable `json:"environment_variables"`
+	// Default image for a container started without an explicit image or guest
+	// snapshot.
+	Image string `json:"image"`
+	// Default resource allocation for a container started without an explicit
+	// instance.
+	InstanceType ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType `json:"instance_type"`
+	// Default memory allocation, in MiB. Cannot be combined with instance_type.
+	MemoryMib int64 `json:"memory_mib"`
+	// Default vCPU allocation. Cannot be combined with instance_type.
+	Vcpu float64 `json:"vcpu"`
 	// Configuration properties for connecting with SSH to a container using Wrangler.
 	WranglerSSH ApplicationListResponseCcDurableObjectApplicationConfigurationWranglerSSH `json:"wrangler_ssh"`
 	JSON        applicationListResponseCcDurableObjectApplicationConfigurationJSON        `json:"-"`
@@ -2147,10 +2286,18 @@ type ApplicationListResponseCcDurableObjectApplicationConfiguration struct {
 // JSON metadata for the struct
 // [ApplicationListResponseCcDurableObjectApplicationConfiguration]
 type applicationListResponseCcDurableObjectApplicationConfigurationJSON struct {
-	AuthorizedKeys apijson.Field
-	WranglerSSH    apijson.Field
-	raw            string
-	ExtraFields    map[string]apijson.Field
+	AuthorizedKeys       apijson.Field
+	Command              apijson.Field
+	Disk                 apijson.Field
+	Entrypoint           apijson.Field
+	EnvironmentVariables apijson.Field
+	Image                apijson.Field
+	InstanceType         apijson.Field
+	MemoryMib            apijson.Field
+	Vcpu                 apijson.Field
+	WranglerSSH          apijson.Field
+	raw                  string
+	ExtraFields          map[string]apijson.Field
 }
 
 func (r *ApplicationListResponseCcDurableObjectApplicationConfiguration) UnmarshalJSON(data []byte) (err error) {
@@ -2186,6 +2333,77 @@ func (r *ApplicationListResponseCcDurableObjectApplicationConfigurationAuthorize
 
 func (r applicationListResponseCcDurableObjectApplicationConfigurationAuthorizedKeyJSON) RawJSON() string {
 	return r.raw
+}
+
+// Default disk allocation. Cannot be combined with instance_type.
+type ApplicationListResponseCcDurableObjectApplicationConfigurationDisk struct {
+	SizeMB int64                                                                  `json:"size_mb" api:"required"`
+	JSON   applicationListResponseCcDurableObjectApplicationConfigurationDiskJSON `json:"-"`
+}
+
+// applicationListResponseCcDurableObjectApplicationConfigurationDiskJSON contains
+// the JSON metadata for the struct
+// [ApplicationListResponseCcDurableObjectApplicationConfigurationDisk]
+type applicationListResponseCcDurableObjectApplicationConfigurationDiskJSON struct {
+	SizeMB      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ApplicationListResponseCcDurableObjectApplicationConfigurationDisk) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r applicationListResponseCcDurableObjectApplicationConfigurationDiskJSON) RawJSON() string {
+	return r.raw
+}
+
+// An environment variable with a value set.
+type ApplicationListResponseCcDurableObjectApplicationConfigurationEnvironmentVariable struct {
+	// An environment variable name.
+	Name string `json:"name" api:"required"`
+	// An environment variable value.
+	Value string                                                                                `json:"value" api:"required"`
+	JSON  applicationListResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON `json:"-"`
+}
+
+// applicationListResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON
+// contains the JSON metadata for the struct
+// [ApplicationListResponseCcDurableObjectApplicationConfigurationEnvironmentVariable]
+type applicationListResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON struct {
+	Name        apijson.Field
+	Value       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ApplicationListResponseCcDurableObjectApplicationConfigurationEnvironmentVariable) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r applicationListResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON) RawJSON() string {
+	return r.raw
+}
+
+// Default resource allocation for a container started without an explicit
+// instance.
+type ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType string
+
+const (
+	ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeLite      ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType = "lite"
+	ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeBasic     ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType = "basic"
+	ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard1 ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-1"
+	ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard2 ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-2"
+	ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard3 ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-3"
+	ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard4 ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-4"
+)
+
+func (r ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceType) IsKnown() bool {
+	switch r {
+	case ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeLite, ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeBasic, ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard1, ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard2, ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard3, ApplicationListResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard4:
+		return true
+	}
+	return false
 }
 
 // Configuration properties for connecting with SSH to a container using Wrangler.
@@ -2886,7 +3104,7 @@ func (r applicationEditResponseCcScheduledApplicationHealthJSON) RawJSON() strin
 }
 
 type ApplicationEditResponseCcScheduledApplicationHealthError struct {
-	// An event within a Placement or a Job.
+	// An event within a Placement.
 	Event ApplicationEditResponseCcScheduledApplicationHealthErrorsEvent `json:"event" api:"required"`
 	// An instance ID represents an identifier of an instance configuration that
 	// maintains an underlying placement.
@@ -2912,7 +3130,7 @@ func (r applicationEditResponseCcScheduledApplicationHealthErrorJSON) RawJSON() 
 	return r.raw
 }
 
-// An event within a Placement or a Job.
+// An event within a Placement.
 type ApplicationEditResponseCcScheduledApplicationHealthErrorsEvent struct {
 	ID      string                 `json:"id" api:"required"`
 	Details map[string]interface{} `json:"details" api:"required"`
@@ -3181,6 +3399,8 @@ type ApplicationEditResponseCcDurableObjectApplication struct {
 	SchedulingPolicy ApplicationEditResponseCcDurableObjectApplicationSchedulingPolicy `json:"scheduling_policy" api:"required"`
 	// UTC timestamp string in ISO 8601 format.
 	UpdatedAt string `json:"updated_at" api:"required"`
+	// An identifier for a specific rollout within an application.
+	ActiveRolloutID string `json:"active_rollout_id"`
 	// Application-wide settings for a Durable Object-managed application.
 	Configuration ApplicationEditResponseCcDurableObjectApplicationConfiguration `json:"configuration"`
 	// The jurisdiction of a Durable Object-managed application's primary control-plane
@@ -3196,7 +3416,9 @@ type ApplicationEditResponseCcDurableObjectApplication struct {
 	// application publishes these settings to its runtime metadata. Updating them does
 	// not create a deployment or rollout.
 	Observability ApplicationEditResponseCcDurableObjectApplicationObservability `json:"observability"`
-	JSON          applicationEditResponseCcDurableObjectApplicationJSON          `json:"-"`
+	// The latest application configuration version.
+	Version int64                                                 `json:"version"`
+	JSON    applicationEditResponseCcDurableObjectApplicationJSON `json:"-"`
 }
 
 // applicationEditResponseCcDurableObjectApplicationJSON contains the JSON metadata
@@ -3209,10 +3431,12 @@ type applicationEditResponseCcDurableObjectApplicationJSON struct {
 	Name             apijson.Field
 	SchedulingPolicy apijson.Field
 	UpdatedAt        apijson.Field
+	ActiveRolloutID  apijson.Field
 	Configuration    apijson.Field
 	Constraints      apijson.Field
 	Health           apijson.Field
 	Observability    apijson.Field
+	Version          apijson.Field
 	raw              string
 	ExtraFields      map[string]apijson.Field
 }
@@ -3272,6 +3496,30 @@ func (r ApplicationEditResponseCcDurableObjectApplicationSchedulingPolicy) IsKno
 // Application-wide settings for a Durable Object-managed application.
 type ApplicationEditResponseCcDurableObjectApplicationConfiguration struct {
 	AuthorizedKeys []ApplicationEditResponseCcDurableObjectApplicationConfigurationAuthorizedKey `json:"authorized_keys"`
+	// The command that runs when the container starts, passed to the entrypoint. You
+	// can override this at run-time. If you override only the command, it gets passed
+	// to the default entrypoint specified in the image.
+	Command []string `json:"command"`
+	// Default disk allocation. Cannot be combined with instance_type.
+	Disk ApplicationEditResponseCcDurableObjectApplicationConfigurationDisk `json:"disk"`
+	// The entry point for the container, specifying the executable to run when the
+	// container starts. You can override this at run-time. If you do, the default
+	// command from the image is ignored. Specify both entrypoint and command at
+	// run-time to completely replace the image defaults.
+	Entrypoint []string `json:"entrypoint"`
+	// Container environment variables. Start options override matching application
+	// variable names.
+	EnvironmentVariables []ApplicationEditResponseCcDurableObjectApplicationConfigurationEnvironmentVariable `json:"environment_variables"`
+	// Default image for a container started without an explicit image or guest
+	// snapshot.
+	Image string `json:"image"`
+	// Default resource allocation for a container started without an explicit
+	// instance.
+	InstanceType ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType `json:"instance_type"`
+	// Default memory allocation, in MiB. Cannot be combined with instance_type.
+	MemoryMib int64 `json:"memory_mib"`
+	// Default vCPU allocation. Cannot be combined with instance_type.
+	Vcpu float64 `json:"vcpu"`
 	// Configuration properties for connecting with SSH to a container using Wrangler.
 	WranglerSSH ApplicationEditResponseCcDurableObjectApplicationConfigurationWranglerSSH `json:"wrangler_ssh"`
 	JSON        applicationEditResponseCcDurableObjectApplicationConfigurationJSON        `json:"-"`
@@ -3281,10 +3529,18 @@ type ApplicationEditResponseCcDurableObjectApplicationConfiguration struct {
 // JSON metadata for the struct
 // [ApplicationEditResponseCcDurableObjectApplicationConfiguration]
 type applicationEditResponseCcDurableObjectApplicationConfigurationJSON struct {
-	AuthorizedKeys apijson.Field
-	WranglerSSH    apijson.Field
-	raw            string
-	ExtraFields    map[string]apijson.Field
+	AuthorizedKeys       apijson.Field
+	Command              apijson.Field
+	Disk                 apijson.Field
+	Entrypoint           apijson.Field
+	EnvironmentVariables apijson.Field
+	Image                apijson.Field
+	InstanceType         apijson.Field
+	MemoryMib            apijson.Field
+	Vcpu                 apijson.Field
+	WranglerSSH          apijson.Field
+	raw                  string
+	ExtraFields          map[string]apijson.Field
 }
 
 func (r *ApplicationEditResponseCcDurableObjectApplicationConfiguration) UnmarshalJSON(data []byte) (err error) {
@@ -3320,6 +3576,77 @@ func (r *ApplicationEditResponseCcDurableObjectApplicationConfigurationAuthorize
 
 func (r applicationEditResponseCcDurableObjectApplicationConfigurationAuthorizedKeyJSON) RawJSON() string {
 	return r.raw
+}
+
+// Default disk allocation. Cannot be combined with instance_type.
+type ApplicationEditResponseCcDurableObjectApplicationConfigurationDisk struct {
+	SizeMB int64                                                                  `json:"size_mb" api:"required"`
+	JSON   applicationEditResponseCcDurableObjectApplicationConfigurationDiskJSON `json:"-"`
+}
+
+// applicationEditResponseCcDurableObjectApplicationConfigurationDiskJSON contains
+// the JSON metadata for the struct
+// [ApplicationEditResponseCcDurableObjectApplicationConfigurationDisk]
+type applicationEditResponseCcDurableObjectApplicationConfigurationDiskJSON struct {
+	SizeMB      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ApplicationEditResponseCcDurableObjectApplicationConfigurationDisk) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r applicationEditResponseCcDurableObjectApplicationConfigurationDiskJSON) RawJSON() string {
+	return r.raw
+}
+
+// An environment variable with a value set.
+type ApplicationEditResponseCcDurableObjectApplicationConfigurationEnvironmentVariable struct {
+	// An environment variable name.
+	Name string `json:"name" api:"required"`
+	// An environment variable value.
+	Value string                                                                                `json:"value" api:"required"`
+	JSON  applicationEditResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON `json:"-"`
+}
+
+// applicationEditResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON
+// contains the JSON metadata for the struct
+// [ApplicationEditResponseCcDurableObjectApplicationConfigurationEnvironmentVariable]
+type applicationEditResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON struct {
+	Name        apijson.Field
+	Value       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ApplicationEditResponseCcDurableObjectApplicationConfigurationEnvironmentVariable) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r applicationEditResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON) RawJSON() string {
+	return r.raw
+}
+
+// Default resource allocation for a container started without an explicit
+// instance.
+type ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType string
+
+const (
+	ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeLite      ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType = "lite"
+	ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeBasic     ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType = "basic"
+	ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard1 ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-1"
+	ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard2 ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-2"
+	ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard3 ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-3"
+	ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard4 ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-4"
+)
+
+func (r ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceType) IsKnown() bool {
+	switch r {
+	case ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeLite, ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeBasic, ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard1, ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard2, ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard3, ApplicationEditResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard4:
+		return true
+	}
+	return false
 }
 
 // Configuration properties for connecting with SSH to a container using Wrangler.
@@ -3998,7 +4325,7 @@ func (r applicationGetResponseCcScheduledApplicationHealthJSON) RawJSON() string
 }
 
 type ApplicationGetResponseCcScheduledApplicationHealthError struct {
-	// An event within a Placement or a Job.
+	// An event within a Placement.
 	Event ApplicationGetResponseCcScheduledApplicationHealthErrorsEvent `json:"event" api:"required"`
 	// An instance ID represents an identifier of an instance configuration that
 	// maintains an underlying placement.
@@ -4024,7 +4351,7 @@ func (r applicationGetResponseCcScheduledApplicationHealthErrorJSON) RawJSON() s
 	return r.raw
 }
 
-// An event within a Placement or a Job.
+// An event within a Placement.
 type ApplicationGetResponseCcScheduledApplicationHealthErrorsEvent struct {
 	ID      string                 `json:"id" api:"required"`
 	Details map[string]interface{} `json:"details" api:"required"`
@@ -4293,6 +4620,8 @@ type ApplicationGetResponseCcDurableObjectApplication struct {
 	SchedulingPolicy ApplicationGetResponseCcDurableObjectApplicationSchedulingPolicy `json:"scheduling_policy" api:"required"`
 	// UTC timestamp string in ISO 8601 format.
 	UpdatedAt string `json:"updated_at" api:"required"`
+	// An identifier for a specific rollout within an application.
+	ActiveRolloutID string `json:"active_rollout_id"`
 	// Application-wide settings for a Durable Object-managed application.
 	Configuration ApplicationGetResponseCcDurableObjectApplicationConfiguration `json:"configuration"`
 	// The jurisdiction of a Durable Object-managed application's primary control-plane
@@ -4308,7 +4637,9 @@ type ApplicationGetResponseCcDurableObjectApplication struct {
 	// application publishes these settings to its runtime metadata. Updating them does
 	// not create a deployment or rollout.
 	Observability ApplicationGetResponseCcDurableObjectApplicationObservability `json:"observability"`
-	JSON          applicationGetResponseCcDurableObjectApplicationJSON          `json:"-"`
+	// The latest application configuration version.
+	Version int64                                                `json:"version"`
+	JSON    applicationGetResponseCcDurableObjectApplicationJSON `json:"-"`
 }
 
 // applicationGetResponseCcDurableObjectApplicationJSON contains the JSON metadata
@@ -4321,10 +4652,12 @@ type applicationGetResponseCcDurableObjectApplicationJSON struct {
 	Name             apijson.Field
 	SchedulingPolicy apijson.Field
 	UpdatedAt        apijson.Field
+	ActiveRolloutID  apijson.Field
 	Configuration    apijson.Field
 	Constraints      apijson.Field
 	Health           apijson.Field
 	Observability    apijson.Field
+	Version          apijson.Field
 	raw              string
 	ExtraFields      map[string]apijson.Field
 }
@@ -4384,6 +4717,30 @@ func (r ApplicationGetResponseCcDurableObjectApplicationSchedulingPolicy) IsKnow
 // Application-wide settings for a Durable Object-managed application.
 type ApplicationGetResponseCcDurableObjectApplicationConfiguration struct {
 	AuthorizedKeys []ApplicationGetResponseCcDurableObjectApplicationConfigurationAuthorizedKey `json:"authorized_keys"`
+	// The command that runs when the container starts, passed to the entrypoint. You
+	// can override this at run-time. If you override only the command, it gets passed
+	// to the default entrypoint specified in the image.
+	Command []string `json:"command"`
+	// Default disk allocation. Cannot be combined with instance_type.
+	Disk ApplicationGetResponseCcDurableObjectApplicationConfigurationDisk `json:"disk"`
+	// The entry point for the container, specifying the executable to run when the
+	// container starts. You can override this at run-time. If you do, the default
+	// command from the image is ignored. Specify both entrypoint and command at
+	// run-time to completely replace the image defaults.
+	Entrypoint []string `json:"entrypoint"`
+	// Container environment variables. Start options override matching application
+	// variable names.
+	EnvironmentVariables []ApplicationGetResponseCcDurableObjectApplicationConfigurationEnvironmentVariable `json:"environment_variables"`
+	// Default image for a container started without an explicit image or guest
+	// snapshot.
+	Image string `json:"image"`
+	// Default resource allocation for a container started without an explicit
+	// instance.
+	InstanceType ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType `json:"instance_type"`
+	// Default memory allocation, in MiB. Cannot be combined with instance_type.
+	MemoryMib int64 `json:"memory_mib"`
+	// Default vCPU allocation. Cannot be combined with instance_type.
+	Vcpu float64 `json:"vcpu"`
 	// Configuration properties for connecting with SSH to a container using Wrangler.
 	WranglerSSH ApplicationGetResponseCcDurableObjectApplicationConfigurationWranglerSSH `json:"wrangler_ssh"`
 	JSON        applicationGetResponseCcDurableObjectApplicationConfigurationJSON        `json:"-"`
@@ -4393,10 +4750,18 @@ type ApplicationGetResponseCcDurableObjectApplicationConfiguration struct {
 // JSON metadata for the struct
 // [ApplicationGetResponseCcDurableObjectApplicationConfiguration]
 type applicationGetResponseCcDurableObjectApplicationConfigurationJSON struct {
-	AuthorizedKeys apijson.Field
-	WranglerSSH    apijson.Field
-	raw            string
-	ExtraFields    map[string]apijson.Field
+	AuthorizedKeys       apijson.Field
+	Command              apijson.Field
+	Disk                 apijson.Field
+	Entrypoint           apijson.Field
+	EnvironmentVariables apijson.Field
+	Image                apijson.Field
+	InstanceType         apijson.Field
+	MemoryMib            apijson.Field
+	Vcpu                 apijson.Field
+	WranglerSSH          apijson.Field
+	raw                  string
+	ExtraFields          map[string]apijson.Field
 }
 
 func (r *ApplicationGetResponseCcDurableObjectApplicationConfiguration) UnmarshalJSON(data []byte) (err error) {
@@ -4432,6 +4797,77 @@ func (r *ApplicationGetResponseCcDurableObjectApplicationConfigurationAuthorized
 
 func (r applicationGetResponseCcDurableObjectApplicationConfigurationAuthorizedKeyJSON) RawJSON() string {
 	return r.raw
+}
+
+// Default disk allocation. Cannot be combined with instance_type.
+type ApplicationGetResponseCcDurableObjectApplicationConfigurationDisk struct {
+	SizeMB int64                                                                 `json:"size_mb" api:"required"`
+	JSON   applicationGetResponseCcDurableObjectApplicationConfigurationDiskJSON `json:"-"`
+}
+
+// applicationGetResponseCcDurableObjectApplicationConfigurationDiskJSON contains
+// the JSON metadata for the struct
+// [ApplicationGetResponseCcDurableObjectApplicationConfigurationDisk]
+type applicationGetResponseCcDurableObjectApplicationConfigurationDiskJSON struct {
+	SizeMB      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ApplicationGetResponseCcDurableObjectApplicationConfigurationDisk) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r applicationGetResponseCcDurableObjectApplicationConfigurationDiskJSON) RawJSON() string {
+	return r.raw
+}
+
+// An environment variable with a value set.
+type ApplicationGetResponseCcDurableObjectApplicationConfigurationEnvironmentVariable struct {
+	// An environment variable name.
+	Name string `json:"name" api:"required"`
+	// An environment variable value.
+	Value string                                                                               `json:"value" api:"required"`
+	JSON  applicationGetResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON `json:"-"`
+}
+
+// applicationGetResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON
+// contains the JSON metadata for the struct
+// [ApplicationGetResponseCcDurableObjectApplicationConfigurationEnvironmentVariable]
+type applicationGetResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON struct {
+	Name        apijson.Field
+	Value       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ApplicationGetResponseCcDurableObjectApplicationConfigurationEnvironmentVariable) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r applicationGetResponseCcDurableObjectApplicationConfigurationEnvironmentVariableJSON) RawJSON() string {
+	return r.raw
+}
+
+// Default resource allocation for a container started without an explicit
+// instance.
+type ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType string
+
+const (
+	ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeLite      ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType = "lite"
+	ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeBasic     ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType = "basic"
+	ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard1 ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-1"
+	ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard2 ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-2"
+	ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard3 ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-3"
+	ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard4 ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType = "standard-4"
+)
+
+func (r ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceType) IsKnown() bool {
+	switch r {
+	case ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeLite, ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeBasic, ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard1, ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard2, ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard3, ApplicationGetResponseCcDurableObjectApplicationConfigurationInstanceTypeStandard4:
+		return true
+	}
+	return false
 }
 
 // Configuration properties for connecting with SSH to a container using Wrangler.
@@ -4718,8 +5154,9 @@ type ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequest struc
 	// deployment configuration, placement, scaling, versions, and rollouts.
 	SchedulingPolicy param.Field[ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestSchedulingPolicy] `json:"scheduling_policy" api:"required"`
 	Constraints      param.Field[ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestConstraints]      `json:"constraints"`
-	// Optionally associates this scheduler-backed application with a Durable Object
-	// namespace.
+	// Associates this scheduler-backed application with a Durable Object namespace.
+	// Required for default scheduling on private-network-only accounts unless the
+	// account has a temporary standalone-application exception.
 	DurableObjects param.Field[ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestDurableObjectsUnion] `json:"durable_objects"`
 	// Top-level observability settings for the application. This field is mutually
 	// exclusive with configuration.observability.
@@ -4868,8 +5305,9 @@ func (r ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestCon
 	return apijson.MarshalRoot(r)
 }
 
-// Optionally associates this scheduler-backed application with a Durable Object
-// namespace.
+// Associates this scheduler-backed application with a Durable Object namespace.
+// Required for default scheduling on private-network-only accounts unless the
+// account has a temporary standalone-application exception.
 type ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestDurableObjects struct {
 	// The class name of the durable object.
 	ClassName param.Field[string] `json:"class_name"`
@@ -4886,8 +5324,9 @@ func (r ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestDur
 func (r ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestDurableObjects) implementsApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestDurableObjectsUnion() {
 }
 
-// Optionally associates this scheduler-backed application with a Durable Object
-// namespace.
+// Associates this scheduler-backed application with a Durable Object namespace.
+// Required for default scheduling on private-network-only accounts unless the
+// account has a temporary standalone-application exception.
 //
 // Satisfied by
 // [containers.ApplicationNewParamsBodyCcContainersCreateScheduledApplicationRequestDurableObjectsCcDurableObjectsConfigurationNamespaceID],
@@ -5060,6 +5499,30 @@ func (r ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationReques
 // Configuration for a Durable Object-managed application.
 type ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfiguration struct {
 	AuthorizedKeys param.Field[[]ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationAuthorizedKey] `json:"authorized_keys"`
+	// The command that runs when the container starts, passed to the entrypoint. You
+	// can override this at run-time. If you override only the command, it gets passed
+	// to the default entrypoint specified in the image.
+	Command param.Field[[]string] `json:"command"`
+	// Default disk allocation. Cannot be combined with instance_type.
+	Disk param.Field[ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationDisk] `json:"disk"`
+	// The entry point for the container, specifying the executable to run when the
+	// container starts. You can override this at run-time. If you do, the default
+	// command from the image is ignored. Specify both entrypoint and command at
+	// run-time to completely replace the image defaults.
+	Entrypoint param.Field[[]string] `json:"entrypoint"`
+	// Container environment variables. Start options override matching application
+	// variable names.
+	EnvironmentVariables param.Field[[]ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationEnvironmentVariable] `json:"environment_variables"`
+	// Default image for a container started without an explicit image or guest
+	// snapshot.
+	Image param.Field[string] `json:"image"`
+	// Default resource allocation for a container started without an explicit
+	// instance.
+	InstanceType param.Field[ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType] `json:"instance_type"`
+	// Default memory allocation, in MiB. Cannot be combined with instance_type.
+	MemoryMib param.Field[int64] `json:"memory_mib"`
+	// Default vCPU allocation. Cannot be combined with instance_type.
+	Vcpu param.Field[float64] `json:"vcpu"`
 	// Configuration properties for connecting with SSH to a container using Wrangler.
 	WranglerSSH param.Field[ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationWranglerSSH] `json:"wrangler_ssh"`
 }
@@ -5078,6 +5541,48 @@ type ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestCo
 
 func (r ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationAuthorizedKey) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Default disk allocation. Cannot be combined with instance_type.
+type ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationDisk struct {
+	SizeMB param.Field[int64] `json:"size_mb" api:"required"`
+}
+
+func (r ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationDisk) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// An environment variable with a value set.
+type ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationEnvironmentVariable struct {
+	// An environment variable name.
+	Name param.Field[string] `json:"name" api:"required"`
+	// An environment variable value.
+	Value param.Field[string] `json:"value" api:"required"`
+}
+
+func (r ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationEnvironmentVariable) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Default resource allocation for a container started without an explicit
+// instance.
+type ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType string
+
+const (
+	ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeLite      ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType = "lite"
+	ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeBasic     ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType = "basic"
+	ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeStandard1 ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType = "standard-1"
+	ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeStandard2 ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType = "standard-2"
+	ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeStandard3 ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType = "standard-3"
+	ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeStandard4 ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType = "standard-4"
+)
+
+func (r ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceType) IsKnown() bool {
+	switch r {
+	case ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeLite, ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeBasic, ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeStandard1, ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeStandard2, ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeStandard3, ApplicationNewParamsBodyCcContainersCreateDurableObjectApplicationRequestConfigurationInstanceTypeStandard4:
+		return true
+	}
+	return false
 }
 
 // Configuration properties for connecting with SSH to a container using Wrangler.

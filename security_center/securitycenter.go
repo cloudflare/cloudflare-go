@@ -15,6 +15,9 @@ import (
 type SecurityCenterService struct {
 	Options  []option.RequestOption
 	Insights *InsightService
+	// Account-level Security Insights configuration for enabling or disabling
+	// scheduled security scans.
+	State *StateService
 }
 
 // NewSecurityCenterService generates a new service that applies the given options
@@ -24,5 +27,6 @@ func NewSecurityCenterService(opts ...option.RequestOption) (r *SecurityCenterSe
 	r = &SecurityCenterService{}
 	r.Options = opts
 	r.Insights = NewInsightService(opts...)
+	r.State = NewStateService(opts...)
 	return
 }

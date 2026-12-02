@@ -68,15 +68,15 @@ func (r *CasbApplicationService) ListAutoPaging(ctx context.Context, params Casb
 
 // Returns full application details including auth methods, use cases, and
 // permissions.
-func (r *CasbApplicationService) Get(ctx context.Context, applicationID CasbApplicationGetParamsApplicationID, query CasbApplicationGetParams, opts ...option.RequestOption) (res *CasbApplicationGetResponse, err error) {
+func (r *CasbApplicationService) Get(ctx context.Context, applicationID CasbApplicationGetParamsApplicationID, params CasbApplicationGetParams, opts ...option.RequestOption) (res *CasbApplicationGetResponse, err error) {
 	var env CasbApplicationGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
-	if query.AccountID.Value == "" {
+	if params.AccountID.Value == "" {
 		err = errors.New("missing required account_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("accounts/%s/one/applications/%v", query.AccountID, applicationID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &env, opts...)
+	path := fmt.Sprintf("accounts/%s/one/applications/%v", params.AccountID, applicationID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, params, &env, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -633,8 +633,11 @@ func (r CasbApplicationGetResponseUseCasesFeaturesScopesSeverity) IsKnown() bool
 
 type CasbApplicationListParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
-	// Filter by supported environment (standard, fedramp).
-	Environment param.Field[string] `query:"environment"`
+	// Environment to request (standard, fedramp). The result follows the account's
+	// FedRAMP entitlement: FedRAMP-enabled accounts always receive FedRAMP
+	// applications and other accounts receive standard applications. Any other
+	// non-empty value returns 400.
+	Environment param.Field[CasbApplicationListParamsEnvironment] `query:"environment"`
 	// A page number within the paginated result set.
 	Page param.Field[int64] `query:"page"`
 	// Number of results to return per page.
@@ -650,8 +653,41 @@ func (r CasbApplicationListParams) URLQuery() (v url.Values) {
 	})
 }
 
+// Environment to request (standard, fedramp). The result follows the account's
+// FedRAMP entitlement: FedRAMP-enabled accounts always receive FedRAMP
+// applications and other accounts receive standard applications. Any other
+// non-empty value returns 400.
+type CasbApplicationListParamsEnvironment string
+
+const (
+	CasbApplicationListParamsEnvironmentFedramp  CasbApplicationListParamsEnvironment = "fedramp"
+	CasbApplicationListParamsEnvironmentStandard CasbApplicationListParamsEnvironment = "standard"
+)
+
+func (r CasbApplicationListParamsEnvironment) IsKnown() bool {
+	switch r {
+	case CasbApplicationListParamsEnvironmentFedramp, CasbApplicationListParamsEnvironmentStandard:
+		return true
+	}
+	return false
+}
+
 type CasbApplicationGetParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Environment to request (standard, fedramp). The result follows the account's
+	// FedRAMP entitlement: FedRAMP-enabled accounts always receive FedRAMP
+	// applications and other accounts receive standard applications. Any other
+	// non-empty value returns 400.
+	Environment param.Field[CasbApplicationGetParamsEnvironment] `query:"environment"`
+}
+
+// URLQuery serializes [CasbApplicationGetParams]'s query parameters as
+// `url.Values`.
+func (r CasbApplicationGetParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }
 
 type CasbApplicationGetParamsApplicationID string
@@ -678,6 +714,25 @@ const (
 func (r CasbApplicationGetParamsApplicationID) IsKnown() bool {
 	switch r {
 	case CasbApplicationGetParamsApplicationIDAnthropic, CasbApplicationGetParamsApplicationIDAws, CasbApplicationGetParamsApplicationIDBitbucket, CasbApplicationGetParamsApplicationIDBox, CasbApplicationGetParamsApplicationIDConfluence, CasbApplicationGetParamsApplicationIDDropbox, CasbApplicationGetParamsApplicationIDGitHub, CasbApplicationGetParamsApplicationIDGoogleCloudPlatform, CasbApplicationGetParamsApplicationIDGoogleWorkspace, CasbApplicationGetParamsApplicationIDJira, CasbApplicationGetParamsApplicationIDMicrosoftInternal, CasbApplicationGetParamsApplicationIDOpenAI, CasbApplicationGetParamsApplicationIDSalesforce, CasbApplicationGetParamsApplicationIDServicenow, CasbApplicationGetParamsApplicationIDSlack, CasbApplicationGetParamsApplicationIDZoom:
+		return true
+	}
+	return false
+}
+
+// Environment to request (standard, fedramp). The result follows the account's
+// FedRAMP entitlement: FedRAMP-enabled accounts always receive FedRAMP
+// applications and other accounts receive standard applications. Any other
+// non-empty value returns 400.
+type CasbApplicationGetParamsEnvironment string
+
+const (
+	CasbApplicationGetParamsEnvironmentFedramp  CasbApplicationGetParamsEnvironment = "fedramp"
+	CasbApplicationGetParamsEnvironmentStandard CasbApplicationGetParamsEnvironment = "standard"
+)
+
+func (r CasbApplicationGetParamsEnvironment) IsKnown() bool {
+	switch r {
+	case CasbApplicationGetParamsEnvironmentFedramp, CasbApplicationGetParamsEnvironmentStandard:
 		return true
 	}
 	return false

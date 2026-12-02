@@ -106,7 +106,7 @@ func TestCasbPostureFindingTypeListWithOptionalParams(t *testing.T) {
 		Order:        cloudflare.F(zero_trust.CasbPostureFindingTypeListParamsOrderCreated),
 		Origins:      cloudflare.F([]zero_trust.CasbPostureFindingTypeListParamsOrigin{zero_trust.CasbPostureFindingTypeListParamsOriginSystem}),
 		Page:         cloudflare.F(int64(0)),
-		PerPage:      cloudflare.F(int64(0)),
+		PerPage:      cloudflare.F(int64(1)),
 		Quarantined:  cloudflare.F(true),
 		Search:       cloudflare.F("search"),
 		Severities:   cloudflare.F([]zero_trust.CasbPostureFindingTypeListParamsSeverity{zero_trust.CasbPostureFindingTypeListParamsSeverityHigh}),
