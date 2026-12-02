@@ -16,6 +16,10 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/option"
 )
 
+// Security.txt configuration for a zone, including vulnerability reporting
+// contacts, disclosure policies, and other information published at
+// `/.well-known/security.txt` when enabled.
+//
 // SecurityTXTService contains methods and other services that help with
 // interacting with the cloudflare API.
 //
@@ -353,15 +357,32 @@ func (r SecurityTXTDeleteResponseSuccess) IsKnown() bool {
 	return false
 }
 
+// Configuration of the zone security.txt file
 type SecurityTXTGetResponse struct {
-	Acknowledgments    []string                   `json:"acknowledgments" format:"uri"`
-	Canonical          []string                   `json:"canonical" format:"uri"`
-	Contact            []string                   `json:"contact" format:"uri"`
-	Enabled            bool                       `json:"enabled"`
-	Encryption         []string                   `json:"encryption" format:"uri"`
-	Expires            time.Time                  `json:"expires" format:"date-time"`
-	Hiring             []string                   `json:"hiring" format:"uri"`
-	Policy             []string                   `json:"policy" format:"uri"`
+	// Methods that researchers should use for reporting vulnerabilities. Can be a URI
+	// for an email address, phone number, or URL.
+	Contact []string `json:"contact" api:"required" format:"uri"`
+	// RFC3339-formatted date and time string indicating the time that, after which,
+	// the contents of the security.txt file should be considered stale. It is
+	// recommended that this value is less than a year into the future.
+	Expires time.Time `json:"expires" api:"required" format:"date-time"`
+	// Link(s) to a page where security researchers are recognised for their reports.
+	Acknowledgments []string `json:"acknowledgments" format:"uri"`
+	// Canonical URI where the security.txt file is located.
+	Canonical []string `json:"canonical" format:"uri"`
+	// Whether or not to serve the security.txt file in this zone. If false,
+	// security.txt requests will pass through to the origin server.
+	Enabled bool `json:"enabled"`
+	// URI(s) pointing to a location where an encryption key that researchers should
+	// use for encrypted communications can be retrieved. The key itself must not
+	// appear in this field.
+	Encryption []string `json:"encryption" format:"uri"`
+	// Link(s) to any security-related job positions.
+	Hiring []string `json:"hiring" format:"uri"`
+	// Link(s) to where a vulnerability disclosure policy is located.
+	Policy []string `json:"policy" format:"uri"`
+	// Comma-separated list of natural languages that are preferred when submitting
+	// security reports. Language codes should be as defined in RFC5646.
 	PreferredLanguages string                     `json:"preferred_languages"`
 	JSON               securityTXTGetResponseJSON `json:"-"`
 }
@@ -369,12 +390,12 @@ type SecurityTXTGetResponse struct {
 // securityTXTGetResponseJSON contains the JSON metadata for the struct
 // [SecurityTXTGetResponse]
 type securityTXTGetResponseJSON struct {
+	Contact            apijson.Field
+	Expires            apijson.Field
 	Acknowledgments    apijson.Field
 	Canonical          apijson.Field
-	Contact            apijson.Field
 	Enabled            apijson.Field
 	Encryption         apijson.Field
-	Expires            apijson.Field
 	Hiring             apijson.Field
 	Policy             apijson.Field
 	PreferredLanguages apijson.Field
@@ -392,16 +413,32 @@ func (r securityTXTGetResponseJSON) RawJSON() string {
 
 type SecurityTXTUpdateParams struct {
 	// Identifier.
-	ZoneID             param.Field[string]    `path:"zone_id" api:"required"`
-	Acknowledgments    param.Field[[]string]  `json:"acknowledgments" format:"uri"`
-	Canonical          param.Field[[]string]  `json:"canonical" format:"uri"`
-	Contact            param.Field[[]string]  `json:"contact" format:"uri"`
-	Enabled            param.Field[bool]      `json:"enabled"`
-	Encryption         param.Field[[]string]  `json:"encryption" format:"uri"`
-	Expires            param.Field[time.Time] `json:"expires" format:"date-time"`
-	Hiring             param.Field[[]string]  `json:"hiring" format:"uri"`
-	Policy             param.Field[[]string]  `json:"policy" format:"uri"`
-	PreferredLanguages param.Field[string]    `json:"preferred_languages"`
+	ZoneID param.Field[string] `path:"zone_id" api:"required"`
+	// Methods that researchers should use for reporting vulnerabilities. Can be a URI
+	// for an email address, phone number, or URL.
+	Contact param.Field[[]string] `json:"contact" api:"required" format:"uri"`
+	// RFC3339-formatted date and time string indicating the time that, after which,
+	// the contents of the security.txt file should be considered stale. It is
+	// recommended that this value is less than a year into the future.
+	Expires param.Field[time.Time] `json:"expires" api:"required" format:"date-time"`
+	// Link(s) to a page where security researchers are recognised for their reports.
+	Acknowledgments param.Field[[]string] `json:"acknowledgments" format:"uri"`
+	// Canonical URI where the security.txt file is located.
+	Canonical param.Field[[]string] `json:"canonical" format:"uri"`
+	// Whether or not to serve the security.txt file in this zone. If false,
+	// security.txt requests will pass through to the origin server.
+	Enabled param.Field[bool] `json:"enabled"`
+	// URI(s) pointing to a location where an encryption key that researchers should
+	// use for encrypted communications can be retrieved. The key itself must not
+	// appear in this field.
+	Encryption param.Field[[]string] `json:"encryption" format:"uri"`
+	// Link(s) to any security-related job positions.
+	Hiring param.Field[[]string] `json:"hiring" format:"uri"`
+	// Link(s) to where a vulnerability disclosure policy is located.
+	Policy param.Field[[]string] `json:"policy" format:"uri"`
+	// Comma-separated list of natural languages that are preferred when submitting
+	// security reports. Language codes should be as defined in RFC5646.
+	PreferredLanguages param.Field[string] `json:"preferred_languages"`
 }
 
 func (r SecurityTXTUpdateParams) MarshalJSON() (data []byte, err error) {
@@ -423,8 +460,9 @@ type SecurityTXTGetResponseEnvelope struct {
 	Messages []SecurityTXTGetResponseEnvelopeMessages `json:"messages" api:"required"`
 	// Whether the API call was successful.
 	Success SecurityTXTGetResponseEnvelopeSuccess `json:"success" api:"required"`
-	Result  SecurityTXTGetResponse                `json:"result"`
-	JSON    securityTXTGetResponseEnvelopeJSON    `json:"-"`
+	// Configuration of the zone security.txt file
+	Result SecurityTXTGetResponse             `json:"result"`
+	JSON   securityTXTGetResponseEnvelopeJSON `json:"-"`
 }
 
 // securityTXTGetResponseEnvelopeJSON contains the JSON metadata for the struct

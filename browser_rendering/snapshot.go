@@ -39,9 +39,14 @@ func NewSnapshotService(opts ...option.RequestOption) (r *SnapshotService) {
 	return
 }
 
-// Returns the page's HTML content and screenshot. Control page loading with
-// `gotoOptions` and `waitFor*` options. Customize screenshots with `viewport`,
-// `fullPage`, `clip` and others.
+// Capture at least two formats from one prepared page: HTML, screenshot, Markdown,
+// accessibility tree, PDF, links, scrape, or JSON. Defaults to HTML and
+// screenshot. Format-specific options use the same fields as standalone actions.
+// Scrape requires elements. JSON snapshots share one actionTimeout budget across
+// navigation, captures, retries, and AI (default 60 seconds, maximum 120 seconds).
+// Other snapshots retain existing timeout behavior. Formats use a fixed capture
+// order, not array order; a live page may change between captures. Any format
+// failure fails the request.
 func (r *SnapshotService) New(ctx context.Context, params SnapshotNewParams, opts ...option.RequestOption) (res *SnapshotNewResponse, err error) {
 	var env SnapshotNewResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -63,9 +68,17 @@ type SnapshotNewResponse struct {
 	AccessibilityTree SnapshotNewResponseAccessibilityTree `json:"accessibilityTree"`
 	// HTML content.
 	Content string `json:"content"`
+	// Data extracted from the page HTML by the requested prompt.
+	Json SnapshotNewResponseJsonUnion `json:"json"`
+	// Links found on the page.
+	Links []string `json:"links"`
 	// Markdown content. Prefixed with YAML frontmatter (e.g. `title`) when the page
 	// provides that metadata.
 	Markdown string `json:"markdown"`
+	// Base64 encoded PDF.
+	PDF string `json:"pdf"`
+	// Elements matched by the requested selectors.
+	Scrape []SnapshotNewResponseScrape `json:"scrape"`
 	// Base64 encoded image.
 	Screenshot string                  `json:"screenshot"`
 	JSON       snapshotNewResponseJSON `json:"-"`
@@ -76,7 +89,11 @@ type SnapshotNewResponse struct {
 type snapshotNewResponseJSON struct {
 	AccessibilityTree apijson.Field
 	Content           apijson.Field
+	Json              apijson.Field
+	Links             apijson.Field
 	Markdown          apijson.Field
+	PDF               apijson.Field
+	Scrape            apijson.Field
 	Screenshot        apijson.Field
 	raw               string
 	ExtraFields       map[string]apijson.Field
@@ -266,6 +283,116 @@ func init() {
 	)
 }
 
+// Data extracted from the page HTML by the requested prompt.
+//
+// Union satisfied by [SnapshotNewResponseJsonMap] or
+// [SnapshotNewResponseJsonArray].
+type SnapshotNewResponseJsonUnion interface {
+	implementsSnapshotNewResponseJsonUnion()
+}
+
+func init() {
+	apijson.RegisterUnion(
+		reflect.TypeOf((*SnapshotNewResponseJsonUnion)(nil)).Elem(),
+		"",
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(SnapshotNewResponseJsonMap{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(SnapshotNewResponseJsonArray{}),
+		},
+	)
+}
+
+type SnapshotNewResponseJsonMap map[string]interface{}
+
+func (r SnapshotNewResponseJsonMap) implementsSnapshotNewResponseJsonUnion() {}
+
+type SnapshotNewResponseJsonArray []interface{}
+
+func (r SnapshotNewResponseJsonArray) implementsSnapshotNewResponseJsonUnion() {}
+
+type SnapshotNewResponseScrape struct {
+	Results  []SnapshotNewResponseScrapeResult `json:"results" api:"required"`
+	Selector string                            `json:"selector" api:"required"`
+	JSON     snapshotNewResponseScrapeJSON     `json:"-"`
+}
+
+// snapshotNewResponseScrapeJSON contains the JSON metadata for the struct
+// [SnapshotNewResponseScrape]
+type snapshotNewResponseScrapeJSON struct {
+	Results     apijson.Field
+	Selector    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SnapshotNewResponseScrape) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r snapshotNewResponseScrapeJSON) RawJSON() string {
+	return r.raw
+}
+
+type SnapshotNewResponseScrapeResult struct {
+	Attributes []SnapshotNewResponseScrapeResultsAttribute `json:"attributes" api:"required"`
+	HTML       string                                      `json:"html" api:"required"`
+	Left       float64                                     `json:"left" api:"required"`
+	Top        float64                                     `json:"top" api:"required"`
+	Height     float64                                     `json:"height"`
+	Text       string                                      `json:"text"`
+	Width      float64                                     `json:"width"`
+	JSON       snapshotNewResponseScrapeResultJSON         `json:"-"`
+}
+
+// snapshotNewResponseScrapeResultJSON contains the JSON metadata for the struct
+// [SnapshotNewResponseScrapeResult]
+type snapshotNewResponseScrapeResultJSON struct {
+	Attributes  apijson.Field
+	HTML        apijson.Field
+	Left        apijson.Field
+	Top         apijson.Field
+	Height      apijson.Field
+	Text        apijson.Field
+	Width       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SnapshotNewResponseScrapeResult) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r snapshotNewResponseScrapeResultJSON) RawJSON() string {
+	return r.raw
+}
+
+type SnapshotNewResponseScrapeResultsAttribute struct {
+	Name  string                                        `json:"name" api:"required"`
+	Value string                                        `json:"value" api:"required"`
+	JSON  snapshotNewResponseScrapeResultsAttributeJSON `json:"-"`
+}
+
+// snapshotNewResponseScrapeResultsAttributeJSON contains the JSON metadata for the
+// struct [SnapshotNewResponseScrapeResultsAttribute]
+type snapshotNewResponseScrapeResultsAttributeJSON struct {
+	Name        apijson.Field
+	Value       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *SnapshotNewResponseScrapeResultsAttribute) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r snapshotNewResponseScrapeResultsAttributeJSON) RawJSON() string {
+	return r.raw
+}
+
 type SnapshotNewParams struct {
 	// Account ID.
 	AccountID param.Field[string]        `path:"account_id" api:"required"`
@@ -301,18 +428,29 @@ type SnapshotNewParamsBody struct {
 	// Attempt to proceed when 'awaited' events fail or timeout.
 	BestAttempt          param.Field[bool]        `json:"bestAttempt"`
 	Cookies              param.Field[interface{}] `json:"cookies"`
+	CustomAI             param.Field[interface{}] `json:"custom_ai"`
+	Elements             param.Field[interface{}] `json:"elements"`
 	EmulateMediaType     param.Field[string]      `json:"emulateMediaType"`
+	ExcludeExternalLinks param.Field[bool]        `json:"excludeExternalLinks"`
 	Formats              param.Field[interface{}] `json:"formats"`
 	GotoOptions          param.Field[interface{}] `json:"gotoOptions"`
 	HTML                 param.Field[string]      `json:"html"`
+	InterestingOnly      param.Field[bool]        `json:"interestingOnly"`
+	PDFOptions           param.Field[interface{}] `json:"pdfOptions"`
+	Prompt               param.Field[string]      `json:"prompt"`
 	RejectRequestPattern param.Field[interface{}] `json:"rejectRequestPattern"`
 	RejectResourceTypes  param.Field[interface{}] `json:"rejectResourceTypes"`
+	ResponseFormat       param.Field[interface{}] `json:"response_format"`
+	Root                 param.Field[string]      `json:"root"`
 	ScreenshotOptions    param.Field[interface{}] `json:"screenshotOptions"`
+	ScrollPage           param.Field[bool]        `json:"scrollPage"`
+	Selector             param.Field[string]      `json:"selector"`
 	SetExtraHTTPHeaders  param.Field[interface{}] `json:"setExtraHTTPHeaders"`
 	SetJavaScriptEnabled param.Field[bool]        `json:"setJavaScriptEnabled"`
 	URL                  param.Field[string]      `json:"url"`
 	UserAgent            param.Field[string]      `json:"userAgent"`
 	Viewport             param.Field[interface{}] `json:"viewport"`
+	VisibleLinksOnly     param.Field[bool]        `json:"visibleLinksOnly"`
 	WaitForSelector      param.Field[interface{}] `json:"waitForSelector"`
 	// Waits for a specified timeout before continuing.
 	WaitForTimeout param.Field[float64] `json:"waitForTimeout"`
@@ -352,24 +490,39 @@ type SnapshotNewParamsBodyObject struct {
 	// Attempt to proceed when 'awaited' events fail or timeout.
 	BestAttempt param.Field[bool] `json:"bestAttempt"`
 	// Check [options](https://pptr.dev/api/puppeteer.page.setcookie).
-	Cookies          param.Field[[]SnapshotNewParamsBodyObjectCookie] `json:"cookies"`
-	EmulateMediaType param.Field[string]                              `json:"emulateMediaType"`
-	Formats          param.Field[[]SnapshotNewParamsBodyObjectFormat] `json:"formats"`
+	Cookies param.Field[[]SnapshotNewParamsBodyObjectCookie] `json:"cookies"`
+	// Optional list of custom AI models to use for the request. The models will be
+	// tried in the order provided, and in case a model returns an error, the next one
+	// will be used as fallback.
+	CustomAI             param.Field[[]SnapshotNewParamsBodyObjectCustomAI] `json:"custom_ai"`
+	Elements             param.Field[[]SnapshotNewParamsBodyObjectElement]  `json:"elements"`
+	EmulateMediaType     param.Field[string]                                `json:"emulateMediaType"`
+	ExcludeExternalLinks param.Field[bool]                                  `json:"excludeExternalLinks"`
+	Formats              param.Field[[]SnapshotNewParamsBodyObjectFormat]   `json:"formats"`
 	// Check [options](https://pptr.dev/api/puppeteer.gotooptions).
-	GotoOptions param.Field[SnapshotNewParamsBodyObjectGotoOptions] `json:"gotoOptions"`
-	HTML        param.Field[string]                                 `json:"html"`
+	GotoOptions     param.Field[SnapshotNewParamsBodyObjectGotoOptions] `json:"gotoOptions"`
+	HTML            param.Field[string]                                 `json:"html"`
+	InterestingOnly param.Field[bool]                                   `json:"interestingOnly"`
+	// Check [options](https://pptr.dev/api/puppeteer.pdfoptions).
+	PDFOptions param.Field[SnapshotNewParamsBodyObjectPDFOptions] `json:"pdfOptions"`
+	Prompt     param.Field[string]                                `json:"prompt"`
 	// Block undesired requests that match the provided regex patterns, eg.
 	// '/^.\*\.(css)'.
 	RejectRequestPattern param.Field[[]string] `json:"rejectRequestPattern"`
 	// Block undesired requests that match the provided resource types, eg. 'image' or
 	// 'script'.
 	RejectResourceTypes  param.Field[[]SnapshotNewParamsBodyObjectRejectResourceType] `json:"rejectResourceTypes"`
+	ResponseFormat       param.Field[SnapshotNewParamsBodyObjectResponseFormat]       `json:"response_format"`
+	Root                 param.Field[string]                                          `json:"root"`
 	ScreenshotOptions    param.Field[SnapshotNewParamsBodyObjectScreenshotOptions]    `json:"screenshotOptions"`
+	ScrollPage           param.Field[bool]                                            `json:"scrollPage"`
+	Selector             param.Field[string]                                          `json:"selector"`
 	SetExtraHTTPHeaders  param.Field[map[string]string]                               `json:"setExtraHTTPHeaders"`
 	SetJavaScriptEnabled param.Field[bool]                                            `json:"setJavaScriptEnabled"`
 	UserAgent            param.Field[string]                                          `json:"userAgent"`
 	// Check [options](https://pptr.dev/api/puppeteer.page.setviewport).
-	Viewport param.Field[SnapshotNewParamsBodyObjectViewport] `json:"viewport"`
+	Viewport         param.Field[SnapshotNewParamsBodyObjectViewport] `json:"viewport"`
+	VisibleLinksOnly param.Field[bool]                                `json:"visibleLinksOnly"`
 	// Wait for the selector to appear in page. Check
 	// [options](https://pptr.dev/api/puppeteer.page.waitforselector).
 	WaitForSelector param.Field[SnapshotNewParamsBodyObjectWaitForSelector] `json:"waitForSelector"`
@@ -514,6 +667,27 @@ func (r SnapshotNewParamsBodyObjectCookiesSourceScheme) IsKnown() bool {
 	return false
 }
 
+type SnapshotNewParamsBodyObjectCustomAI struct {
+	// AI model to use for the request. Must be formed as `<provider>/<model_name>`,
+	// e.g. `workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast`.
+	Model param.Field[string] `json:"model" api:"required"`
+	// Authorization token for the AI model: `Bearer <token>`. Not needed for
+	// workers-ai models.
+	Authorization param.Field[string] `json:"authorization"`
+}
+
+func (r SnapshotNewParamsBodyObjectCustomAI) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+type SnapshotNewParamsBodyObjectElement struct {
+	Selector param.Field[string] `json:"selector" api:"required"`
+}
+
+func (r SnapshotNewParamsBodyObjectElement) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
 type SnapshotNewParamsBodyObjectFormat string
 
 const (
@@ -521,11 +695,15 @@ const (
 	SnapshotNewParamsBodyObjectFormatScreenshot        SnapshotNewParamsBodyObjectFormat = "screenshot"
 	SnapshotNewParamsBodyObjectFormatMarkdown          SnapshotNewParamsBodyObjectFormat = "markdown"
 	SnapshotNewParamsBodyObjectFormatAccessibilityTree SnapshotNewParamsBodyObjectFormat = "accessibilityTree"
+	SnapshotNewParamsBodyObjectFormatPDF               SnapshotNewParamsBodyObjectFormat = "pdf"
+	SnapshotNewParamsBodyObjectFormatLinks             SnapshotNewParamsBodyObjectFormat = "links"
+	SnapshotNewParamsBodyObjectFormatScrape            SnapshotNewParamsBodyObjectFormat = "scrape"
+	SnapshotNewParamsBodyObjectFormatJson              SnapshotNewParamsBodyObjectFormat = "json"
 )
 
 func (r SnapshotNewParamsBodyObjectFormat) IsKnown() bool {
 	switch r {
-	case SnapshotNewParamsBodyObjectFormatContent, SnapshotNewParamsBodyObjectFormatScreenshot, SnapshotNewParamsBodyObjectFormatMarkdown, SnapshotNewParamsBodyObjectFormatAccessibilityTree:
+	case SnapshotNewParamsBodyObjectFormatContent, SnapshotNewParamsBodyObjectFormatScreenshot, SnapshotNewParamsBodyObjectFormatMarkdown, SnapshotNewParamsBodyObjectFormatAccessibilityTree, SnapshotNewParamsBodyObjectFormatPDF, SnapshotNewParamsBodyObjectFormatLinks, SnapshotNewParamsBodyObjectFormatScrape, SnapshotNewParamsBodyObjectFormatJson:
 		return true
 	}
 	return false
@@ -592,6 +770,117 @@ func (r SnapshotNewParamsBodyObjectGotoOptionsWaitUntilArrayItem) IsKnown() bool
 	return false
 }
 
+// Check [options](https://pptr.dev/api/puppeteer.pdfoptions).
+type SnapshotNewParamsBodyObjectPDFOptions struct {
+	// Whether to show the header and footer.
+	DisplayHeaderFooter param.Field[bool] `json:"displayHeaderFooter"`
+	// HTML template for the print footer.
+	FooterTemplate param.Field[string] `json:"footerTemplate"`
+	// Paper format. Takes priority over width and height if set.
+	Format param.Field[SnapshotNewParamsBodyObjectPDFOptionsFormat] `json:"format"`
+	// HTML template for the print header.
+	HeaderTemplate param.Field[string] `json:"headerTemplate"`
+	// Sets the height of paper. Can be a number or string with unit.
+	Height param.Field[SnapshotNewParamsBodyObjectPDFOptionsHeightUnion] `json:"height"`
+	// Whether to print in landscape orientation.
+	Landscape param.Field[bool] `json:"landscape"`
+	// Set the PDF margins. Useful when setting header and footer.
+	Margin param.Field[SnapshotNewParamsBodyObjectPDFOptionsMargin] `json:"margin"`
+	// Hides default white background and allows generating pdfs with transparency.
+	OmitBackground param.Field[bool] `json:"omitBackground"`
+	// Generate document outline.
+	Outline param.Field[bool] `json:"outline"`
+	// Paper ranges to print, e.g. '1-5, 8, 11-13'.
+	PageRanges param.Field[string] `json:"pageRanges"`
+	// Give CSS @page size priority over other size declarations.
+	PreferCSSPageSize param.Field[bool] `json:"preferCSSPageSize"`
+	// Set to true to print background graphics.
+	PrintBackground param.Field[bool] `json:"printBackground"`
+	// Scales the rendering of the web page. Amount must be between 0.1 and 2.
+	Scale param.Field[float64] `json:"scale"`
+	// Generate tagged (accessible) PDF.
+	Tagged param.Field[bool] `json:"tagged"`
+	// Timeout in milliseconds.
+	Timeout param.Field[float64] `json:"timeout"`
+	// Sets the width of paper. Can be a number or string with unit.
+	Width param.Field[SnapshotNewParamsBodyObjectPDFOptionsWidthUnion] `json:"width"`
+}
+
+func (r SnapshotNewParamsBodyObjectPDFOptions) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Paper format. Takes priority over width and height if set.
+type SnapshotNewParamsBodyObjectPDFOptionsFormat string
+
+const (
+	SnapshotNewParamsBodyObjectPDFOptionsFormatLetter  SnapshotNewParamsBodyObjectPDFOptionsFormat = "letter"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatLegal   SnapshotNewParamsBodyObjectPDFOptionsFormat = "legal"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatTabloid SnapshotNewParamsBodyObjectPDFOptionsFormat = "tabloid"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatLedger  SnapshotNewParamsBodyObjectPDFOptionsFormat = "ledger"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatA0      SnapshotNewParamsBodyObjectPDFOptionsFormat = "a0"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatA1      SnapshotNewParamsBodyObjectPDFOptionsFormat = "a1"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatA2      SnapshotNewParamsBodyObjectPDFOptionsFormat = "a2"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatA3      SnapshotNewParamsBodyObjectPDFOptionsFormat = "a3"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatA4      SnapshotNewParamsBodyObjectPDFOptionsFormat = "a4"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatA5      SnapshotNewParamsBodyObjectPDFOptionsFormat = "a5"
+	SnapshotNewParamsBodyObjectPDFOptionsFormatA6      SnapshotNewParamsBodyObjectPDFOptionsFormat = "a6"
+)
+
+func (r SnapshotNewParamsBodyObjectPDFOptionsFormat) IsKnown() bool {
+	switch r {
+	case SnapshotNewParamsBodyObjectPDFOptionsFormatLetter, SnapshotNewParamsBodyObjectPDFOptionsFormatLegal, SnapshotNewParamsBodyObjectPDFOptionsFormatTabloid, SnapshotNewParamsBodyObjectPDFOptionsFormatLedger, SnapshotNewParamsBodyObjectPDFOptionsFormatA0, SnapshotNewParamsBodyObjectPDFOptionsFormatA1, SnapshotNewParamsBodyObjectPDFOptionsFormatA2, SnapshotNewParamsBodyObjectPDFOptionsFormatA3, SnapshotNewParamsBodyObjectPDFOptionsFormatA4, SnapshotNewParamsBodyObjectPDFOptionsFormatA5, SnapshotNewParamsBodyObjectPDFOptionsFormatA6:
+		return true
+	}
+	return false
+}
+
+// Sets the height of paper. Can be a number or string with unit.
+//
+// Satisfied by [shared.UnionString], [shared.UnionFloat].
+type SnapshotNewParamsBodyObjectPDFOptionsHeightUnion interface {
+	ImplementsSnapshotNewParamsBodyObjectPDFOptionsHeightUnion()
+}
+
+// Set the PDF margins. Useful when setting header and footer.
+type SnapshotNewParamsBodyObjectPDFOptionsMargin struct {
+	Bottom param.Field[SnapshotNewParamsBodyObjectPDFOptionsMarginBottomUnion] `json:"bottom"`
+	Left   param.Field[SnapshotNewParamsBodyObjectPDFOptionsMarginLeftUnion]   `json:"left"`
+	Right  param.Field[SnapshotNewParamsBodyObjectPDFOptionsMarginRightUnion]  `json:"right"`
+	Top    param.Field[SnapshotNewParamsBodyObjectPDFOptionsMarginTopUnion]    `json:"top"`
+}
+
+func (r SnapshotNewParamsBodyObjectPDFOptionsMargin) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Satisfied by [shared.UnionString], [shared.UnionFloat].
+type SnapshotNewParamsBodyObjectPDFOptionsMarginBottomUnion interface {
+	ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginBottomUnion()
+}
+
+// Satisfied by [shared.UnionString], [shared.UnionFloat].
+type SnapshotNewParamsBodyObjectPDFOptionsMarginLeftUnion interface {
+	ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginLeftUnion()
+}
+
+// Satisfied by [shared.UnionString], [shared.UnionFloat].
+type SnapshotNewParamsBodyObjectPDFOptionsMarginRightUnion interface {
+	ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginRightUnion()
+}
+
+// Satisfied by [shared.UnionString], [shared.UnionFloat].
+type SnapshotNewParamsBodyObjectPDFOptionsMarginTopUnion interface {
+	ImplementsSnapshotNewParamsBodyObjectPDFOptionsMarginTopUnion()
+}
+
+// Sets the width of paper. Can be a number or string with unit.
+//
+// Satisfied by [shared.UnionString], [shared.UnionFloat].
+type SnapshotNewParamsBodyObjectPDFOptionsWidthUnion interface {
+	ImplementsSnapshotNewParamsBodyObjectPDFOptionsWidthUnion()
+}
+
 type SnapshotNewParamsBodyObjectRejectResourceType string
 
 const (
@@ -621,6 +910,17 @@ func (r SnapshotNewParamsBodyObjectRejectResourceType) IsKnown() bool {
 		return true
 	}
 	return false
+}
+
+type SnapshotNewParamsBodyObjectResponseFormat struct {
+	Type param.Field[string] `json:"type" api:"required"`
+	// Schema for the response format. More information here:
+	// https://developers.cloudflare.com/workers-ai/json-mode/
+	JsonSchema param.Field[map[string]interface{}] `json:"json_schema"`
+}
+
+func (r SnapshotNewParamsBodyObjectResponseFormat) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
 }
 
 type SnapshotNewParamsBodyObjectScreenshotOptions struct {

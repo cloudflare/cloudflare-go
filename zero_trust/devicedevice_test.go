@@ -14,6 +14,41 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
 )
 
+func TestDeviceDeviceUpdateWithOptionalParams(t *testing.T) {
+	t.Skip("TODO: investigate prism error for invalid security scheme used")
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := cloudflare.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIToken("Sn3lZJTBX6kkg7OdcBUAxOO963GEIyGQqnFTOFYY"),
+		option.WithAPIKey("144c9defac04969c7bfad8efaa8ea194"),
+		option.WithAPIEmail("user@example.com"),
+	)
+	_, err := client.ZeroTrust.Devices.Devices.Update(
+		context.TODO(),
+		"device_id",
+		zero_trust.DeviceDeviceUpdateParams{
+			AccountID: cloudflare.F("account_id"),
+			Tags: cloudflare.F(map[string]string{
+				"environment": "production",
+				"fleet":       "warehouse",
+			}),
+		},
+	)
+	if err != nil {
+		var apierr *cloudflare.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
 func TestDeviceDeviceListWithOptionalParams(t *testing.T) {
 	t.Skip("TODO: investigate prism error for invalid security scheme used")
 	baseURL := "http://localhost:4010"
@@ -42,7 +77,7 @@ func TestDeviceDeviceListWithOptionalParams(t *testing.T) {
 		LastSeenUser: cloudflare.F(zero_trust.DeviceDeviceListParamsLastSeenUser{
 			Email: cloudflare.F("email"),
 		}),
-		PerPage:    cloudflare.F(int64(0)),
+		PerPage:    cloudflare.F(int64(1)),
 		Search:     cloudflare.F("search"),
 		SeenAfter:  cloudflare.F("seen_after"),
 		SeenBefore: cloudflare.F("seen_before"),

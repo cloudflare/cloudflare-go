@@ -33,6 +33,7 @@ func TestHTTPLocationIPVersionGetWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		radar.HTTPLocationIPVersionGetParamsIPVersionIPv4,
 		radar.HTTPLocationIPVersionGetParams{
+			AsCategory:    cloudflare.F([]radar.HTTPLocationIPVersionGetParamsAsCategory{radar.HTTPLocationIPVersionGetParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			BotClass:      cloudflare.F([]radar.HTTPLocationIPVersionGetParamsBotClass{radar.HTTPLocationIPVersionGetParamsBotClassLikelyAutomated}),
 			BrowserFamily: cloudflare.F([]radar.HTTPLocationIPVersionGetParamsBrowserFamily{radar.HTTPLocationIPVersionGetParamsBrowserFamilyChrome}),

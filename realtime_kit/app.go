@@ -307,24 +307,20 @@ func (r appUpdateAppByIDResponseJSON) RawJSON() string {
 }
 
 type AppUpdateAppByIDResponseData struct {
-	ID           string                           `json:"id" format:"uuid"`
-	CfAccountTag string                           `json:"cf_account_tag" api:"nullable"`
-	CreatedAt    time.Time                        `json:"created_at" format:"date-time"`
-	IsOrgOnKV    bool                             `json:"is_org_on_kv"`
-	Name         string                           `json:"name" api:"nullable"`
-	JSON         appUpdateAppByIDResponseDataJSON `json:"-"`
+	ID        string                           `json:"id" format:"uuid"`
+	CreatedAt time.Time                        `json:"created_at" format:"date-time"`
+	Name      string                           `json:"name" api:"nullable"`
+	JSON      appUpdateAppByIDResponseDataJSON `json:"-"`
 }
 
 // appUpdateAppByIDResponseDataJSON contains the JSON metadata for the struct
 // [AppUpdateAppByIDResponseData]
 type appUpdateAppByIDResponseDataJSON struct {
-	ID           apijson.Field
-	CfAccountTag apijson.Field
-	CreatedAt    apijson.Field
-	IsOrgOnKV    apijson.Field
-	Name         apijson.Field
-	raw          string
-	ExtraFields  map[string]apijson.Field
+	ID          apijson.Field
+	CreatedAt   apijson.Field
+	Name        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
 }
 
 func (r *AppUpdateAppByIDResponseData) UnmarshalJSON(data []byte) (err error) {

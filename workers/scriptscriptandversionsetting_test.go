@@ -99,7 +99,12 @@ func TestScriptScriptAndVersionSettingEditWithOptionalParams(t *testing.T) {
 					}}),
 				}),
 				Observability: cloudflare.F(workers.ScriptScriptAndVersionSettingEditParamsSettingsObservability{
-					Enabled:          cloudflare.F(true),
+					Enabled: cloudflare.F(true),
+					Agents: cloudflare.F(workers.ScriptScriptAndVersionSettingEditParamsSettingsObservabilityAgents{
+						Enabled:          cloudflare.F(true),
+						HeadSamplingRate: cloudflare.F(0.100000),
+						Persist:          cloudflare.F(true),
+					}),
 					HeadSamplingRate: cloudflare.F(0.100000),
 					Issues: cloudflare.F(workers.ScriptScriptAndVersionSettingEditParamsSettingsObservabilityIssues{
 						Enabled: cloudflare.F(true),

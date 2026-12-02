@@ -164,6 +164,8 @@ type AppNewResponse struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting bool `json:"argo_smart_routing"`
+	// This field can have the runtime type of [[]string].
+	EdgeAlpnProtocols interface{} `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs EdgeIPs `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -179,10 +181,11 @@ type AppNewResponse struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort OriginPortUnion `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID string `json:"origin_worker_id"`
 	// Name of the Worker origin. Omitted when the Worker is not found or its name
 	// cannot be resolved.
@@ -219,6 +222,7 @@ type appNewResponseJSON struct {
 	ModifiedOn         apijson.Field
 	Protocol           apijson.Field
 	ArgoSmartRouting   apijson.Field
+	EdgeAlpnProtocols  apijson.Field
 	EdgeIPs            apijson.Field
 	IPFirewall         apijson.Field
 	OriginDirect       apijson.Field
@@ -300,6 +304,14 @@ type AppNewResponseSpectrumConfigAppConfig struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting bool `json:"argo_smart_routing"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference
+	// order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct
+	// TLS. When set, clients that offer none of these protocols, or no ALPN at all,
+	// are disconnected. Empty means no ALPN. Notes: Requires tls "flexible", "full" or
+	// "strict", and is not available with traffic_type "ftp". IDs are case-sensitive
+	// and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes,
+	// counting each ID plus one length byte.
+	EdgeAlpnProtocols []string `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs EdgeIPs `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -316,10 +328,11 @@ type AppNewResponseSpectrumConfigAppConfig struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort OriginPortUnion `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID string `json:"origin_worker_id"`
 	// Name of the Worker origin. Omitted when the Worker is not found or its name
 	// cannot be resolved.
@@ -350,6 +363,7 @@ type appNewResponseSpectrumConfigAppConfigJSON struct {
 	Protocol           apijson.Field
 	TrafficType        apijson.Field
 	ArgoSmartRouting   apijson.Field
+	EdgeAlpnProtocols  apijson.Field
 	EdgeIPs            apijson.Field
 	IPFirewall         apijson.Field
 	OriginDirect       apijson.Field
@@ -469,21 +483,45 @@ type AppNewResponseSpectrumConfigPaygoAppConfig struct {
 	Protocol string `json:"protocol" api:"required"`
 	// List of origin IP addresses. Array may contain multiple IP addresses for load
 	// balancing.
-	OriginDirect []string                                       `json:"origin_direct" format:"URI"`
-	JSON         appNewResponseSpectrumConfigPaygoAppConfigJSON `json:"-"`
+	OriginDirect []string `json:"origin_direct" format:"URI"`
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
+	OriginWorkerID string `json:"origin_worker_id"`
+	// Name of the Worker origin. Omitted when the Worker is not found or its name
+	// cannot be resolved.
+	OriginWorkerName string `json:"origin_worker_name"`
+	// Lookup status of the Worker origin. Unknown indicates that its name could not be
+	// resolved. Only returned for Worker origins.
+	OriginWorkerStatus AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus `json:"origin_worker_status"`
+	// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+	// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+	// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+	// mutually exclusive. A PAYG zone may have at most one Worker application per
+	// transport (one TCP and one UDP); creating another for the same transport, or
+	// converting another application to Worker while that quota is full, is rejected
+	// with error code 11034 and HTTP status 400.
+	TrafficType AppNewResponseSpectrumConfigPaygoAppConfigTrafficType `json:"traffic_type"`
+	JSON        appNewResponseSpectrumConfigPaygoAppConfigJSON        `json:"-"`
 }
 
 // appNewResponseSpectrumConfigPaygoAppConfigJSON contains the JSON metadata for
 // the struct [AppNewResponseSpectrumConfigPaygoAppConfig]
 type appNewResponseSpectrumConfigPaygoAppConfigJSON struct {
-	ID           apijson.Field
-	CreatedOn    apijson.Field
-	DNS          apijson.Field
-	ModifiedOn   apijson.Field
-	Protocol     apijson.Field
-	OriginDirect apijson.Field
-	raw          string
-	ExtraFields  map[string]apijson.Field
+	ID                 apijson.Field
+	CreatedOn          apijson.Field
+	DNS                apijson.Field
+	ModifiedOn         apijson.Field
+	Protocol           apijson.Field
+	OriginDirect       apijson.Field
+	OriginWorkerID     apijson.Field
+	OriginWorkerName   apijson.Field
+	OriginWorkerStatus apijson.Field
+	TrafficType        apijson.Field
+	raw                string
+	ExtraFields        map[string]apijson.Field
 }
 
 func (r *AppNewResponseSpectrumConfigPaygoAppConfig) UnmarshalJSON(data []byte) (err error) {
@@ -495,6 +533,46 @@ func (r appNewResponseSpectrumConfigPaygoAppConfigJSON) RawJSON() string {
 }
 
 func (r AppNewResponseSpectrumConfigPaygoAppConfig) implementsAppNewResponse() {}
+
+// Lookup status of the Worker origin. Unknown indicates that its name could not be
+// resolved. Only returned for Worker origins.
+type AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus string
+
+const (
+	AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "available"
+	AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound  AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "not_found"
+	AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown   AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "unknown"
+)
+
+func (r AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus) IsKnown() bool {
+	switch r {
+	case AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable, AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound, AppNewResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown:
+		return true
+	}
+	return false
+}
+
+// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+// mutually exclusive. A PAYG zone may have at most one Worker application per
+// transport (one TCP and one UDP); creating another for the same transport, or
+// converting another application to Worker while that quota is full, is rejected
+// with error code 11034 and HTTP status 400.
+type AppNewResponseSpectrumConfigPaygoAppConfigTrafficType string
+
+const (
+	AppNewResponseSpectrumConfigPaygoAppConfigTrafficTypeDirect AppNewResponseSpectrumConfigPaygoAppConfigTrafficType = "direct"
+	AppNewResponseSpectrumConfigPaygoAppConfigTrafficTypeWorker AppNewResponseSpectrumConfigPaygoAppConfigTrafficType = "worker"
+)
+
+func (r AppNewResponseSpectrumConfigPaygoAppConfigTrafficType) IsKnown() bool {
+	switch r {
+	case AppNewResponseSpectrumConfigPaygoAppConfigTrafficTypeDirect, AppNewResponseSpectrumConfigPaygoAppConfigTrafficTypeWorker:
+		return true
+	}
+	return false
+}
 
 // Lookup status of the Worker origin. Unknown indicates that its name could not be
 // resolved. Only returned for Worker origins.
@@ -591,6 +669,8 @@ type AppUpdateResponse struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting bool `json:"argo_smart_routing"`
+	// This field can have the runtime type of [[]string].
+	EdgeAlpnProtocols interface{} `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs EdgeIPs `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -606,10 +686,11 @@ type AppUpdateResponse struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort OriginPortUnion `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID string `json:"origin_worker_id"`
 	// Name of the Worker origin. Omitted when the Worker is not found or its name
 	// cannot be resolved.
@@ -647,6 +728,7 @@ type appUpdateResponseJSON struct {
 	ModifiedOn         apijson.Field
 	Protocol           apijson.Field
 	ArgoSmartRouting   apijson.Field
+	EdgeAlpnProtocols  apijson.Field
 	EdgeIPs            apijson.Field
 	IPFirewall         apijson.Field
 	OriginDirect       apijson.Field
@@ -729,6 +811,14 @@ type AppUpdateResponseSpectrumConfigAppConfig struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting bool `json:"argo_smart_routing"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference
+	// order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct
+	// TLS. When set, clients that offer none of these protocols, or no ALPN at all,
+	// are disconnected. Empty means no ALPN. Notes: Requires tls "flexible", "full" or
+	// "strict", and is not available with traffic_type "ftp". IDs are case-sensitive
+	// and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes,
+	// counting each ID plus one length byte.
+	EdgeAlpnProtocols []string `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs EdgeIPs `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -745,10 +835,11 @@ type AppUpdateResponseSpectrumConfigAppConfig struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort OriginPortUnion `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID string `json:"origin_worker_id"`
 	// Name of the Worker origin. Omitted when the Worker is not found or its name
 	// cannot be resolved.
@@ -779,6 +870,7 @@ type appUpdateResponseSpectrumConfigAppConfigJSON struct {
 	Protocol           apijson.Field
 	TrafficType        apijson.Field
 	ArgoSmartRouting   apijson.Field
+	EdgeAlpnProtocols  apijson.Field
 	EdgeIPs            apijson.Field
 	IPFirewall         apijson.Field
 	OriginDirect       apijson.Field
@@ -898,21 +990,45 @@ type AppUpdateResponseSpectrumConfigPaygoAppConfig struct {
 	Protocol string `json:"protocol" api:"required"`
 	// List of origin IP addresses. Array may contain multiple IP addresses for load
 	// balancing.
-	OriginDirect []string                                          `json:"origin_direct" format:"URI"`
-	JSON         appUpdateResponseSpectrumConfigPaygoAppConfigJSON `json:"-"`
+	OriginDirect []string `json:"origin_direct" format:"URI"`
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
+	OriginWorkerID string `json:"origin_worker_id"`
+	// Name of the Worker origin. Omitted when the Worker is not found or its name
+	// cannot be resolved.
+	OriginWorkerName string `json:"origin_worker_name"`
+	// Lookup status of the Worker origin. Unknown indicates that its name could not be
+	// resolved. Only returned for Worker origins.
+	OriginWorkerStatus AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus `json:"origin_worker_status"`
+	// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+	// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+	// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+	// mutually exclusive. A PAYG zone may have at most one Worker application per
+	// transport (one TCP and one UDP); creating another for the same transport, or
+	// converting another application to Worker while that quota is full, is rejected
+	// with error code 11034 and HTTP status 400.
+	TrafficType AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficType `json:"traffic_type"`
+	JSON        appUpdateResponseSpectrumConfigPaygoAppConfigJSON        `json:"-"`
 }
 
 // appUpdateResponseSpectrumConfigPaygoAppConfigJSON contains the JSON metadata for
 // the struct [AppUpdateResponseSpectrumConfigPaygoAppConfig]
 type appUpdateResponseSpectrumConfigPaygoAppConfigJSON struct {
-	ID           apijson.Field
-	CreatedOn    apijson.Field
-	DNS          apijson.Field
-	ModifiedOn   apijson.Field
-	Protocol     apijson.Field
-	OriginDirect apijson.Field
-	raw          string
-	ExtraFields  map[string]apijson.Field
+	ID                 apijson.Field
+	CreatedOn          apijson.Field
+	DNS                apijson.Field
+	ModifiedOn         apijson.Field
+	Protocol           apijson.Field
+	OriginDirect       apijson.Field
+	OriginWorkerID     apijson.Field
+	OriginWorkerName   apijson.Field
+	OriginWorkerStatus apijson.Field
+	TrafficType        apijson.Field
+	raw                string
+	ExtraFields        map[string]apijson.Field
 }
 
 func (r *AppUpdateResponseSpectrumConfigPaygoAppConfig) UnmarshalJSON(data []byte) (err error) {
@@ -924,6 +1040,46 @@ func (r appUpdateResponseSpectrumConfigPaygoAppConfigJSON) RawJSON() string {
 }
 
 func (r AppUpdateResponseSpectrumConfigPaygoAppConfig) implementsAppUpdateResponse() {}
+
+// Lookup status of the Worker origin. Unknown indicates that its name could not be
+// resolved. Only returned for Worker origins.
+type AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus string
+
+const (
+	AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "available"
+	AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound  AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "not_found"
+	AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown   AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "unknown"
+)
+
+func (r AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus) IsKnown() bool {
+	switch r {
+	case AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable, AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound, AppUpdateResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown:
+		return true
+	}
+	return false
+}
+
+// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+// mutually exclusive. A PAYG zone may have at most one Worker application per
+// transport (one TCP and one UDP); creating another for the same transport, or
+// converting another application to Worker while that quota is full, is rejected
+// with error code 11034 and HTTP status 400.
+type AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficType string
+
+const (
+	AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficTypeDirect AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficType = "direct"
+	AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficTypeWorker AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficType = "worker"
+)
+
+func (r AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficType) IsKnown() bool {
+	switch r {
+	case AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficTypeDirect, AppUpdateResponseSpectrumConfigPaygoAppConfigTrafficTypeWorker:
+		return true
+	}
+	return false
+}
 
 // Lookup status of the Worker origin. Unknown indicates that its name could not be
 // resolved. Only returned for Worker origins.
@@ -1020,6 +1176,8 @@ type AppListResponse struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting bool `json:"argo_smart_routing"`
+	// This field can have the runtime type of [[]string].
+	EdgeAlpnProtocols interface{} `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs EdgeIPs `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -1035,10 +1193,11 @@ type AppListResponse struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort OriginPortUnion `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID string `json:"origin_worker_id"`
 	// Name of the Worker origin. Omitted when the Worker is not found or its name
 	// cannot be resolved.
@@ -1075,6 +1234,7 @@ type appListResponseJSON struct {
 	ModifiedOn         apijson.Field
 	Protocol           apijson.Field
 	ArgoSmartRouting   apijson.Field
+	EdgeAlpnProtocols  apijson.Field
 	EdgeIPs            apijson.Field
 	IPFirewall         apijson.Field
 	OriginDirect       apijson.Field
@@ -1157,6 +1317,14 @@ type AppListResponseSpectrumConfigAppConfig struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting bool `json:"argo_smart_routing"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference
+	// order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct
+	// TLS. When set, clients that offer none of these protocols, or no ALPN at all,
+	// are disconnected. Empty means no ALPN. Notes: Requires tls "flexible", "full" or
+	// "strict", and is not available with traffic_type "ftp". IDs are case-sensitive
+	// and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes,
+	// counting each ID plus one length byte.
+	EdgeAlpnProtocols []string `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs EdgeIPs `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -1173,10 +1341,11 @@ type AppListResponseSpectrumConfigAppConfig struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort OriginPortUnion `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID string `json:"origin_worker_id"`
 	// Name of the Worker origin. Omitted when the Worker is not found or its name
 	// cannot be resolved.
@@ -1207,6 +1376,7 @@ type appListResponseSpectrumConfigAppConfigJSON struct {
 	Protocol           apijson.Field
 	TrafficType        apijson.Field
 	ArgoSmartRouting   apijson.Field
+	EdgeAlpnProtocols  apijson.Field
 	EdgeIPs            apijson.Field
 	IPFirewall         apijson.Field
 	OriginDirect       apijson.Field
@@ -1326,21 +1496,45 @@ type AppListResponseSpectrumConfigPaygoAppConfig struct {
 	Protocol string `json:"protocol" api:"required"`
 	// List of origin IP addresses. Array may contain multiple IP addresses for load
 	// balancing.
-	OriginDirect []string                                        `json:"origin_direct" format:"URI"`
-	JSON         appListResponseSpectrumConfigPaygoAppConfigJSON `json:"-"`
+	OriginDirect []string `json:"origin_direct" format:"URI"`
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
+	OriginWorkerID string `json:"origin_worker_id"`
+	// Name of the Worker origin. Omitted when the Worker is not found or its name
+	// cannot be resolved.
+	OriginWorkerName string `json:"origin_worker_name"`
+	// Lookup status of the Worker origin. Unknown indicates that its name could not be
+	// resolved. Only returned for Worker origins.
+	OriginWorkerStatus AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus `json:"origin_worker_status"`
+	// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+	// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+	// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+	// mutually exclusive. A PAYG zone may have at most one Worker application per
+	// transport (one TCP and one UDP); creating another for the same transport, or
+	// converting another application to Worker while that quota is full, is rejected
+	// with error code 11034 and HTTP status 400.
+	TrafficType AppListResponseSpectrumConfigPaygoAppConfigTrafficType `json:"traffic_type"`
+	JSON        appListResponseSpectrumConfigPaygoAppConfigJSON        `json:"-"`
 }
 
 // appListResponseSpectrumConfigPaygoAppConfigJSON contains the JSON metadata for
 // the struct [AppListResponseSpectrumConfigPaygoAppConfig]
 type appListResponseSpectrumConfigPaygoAppConfigJSON struct {
-	ID           apijson.Field
-	CreatedOn    apijson.Field
-	DNS          apijson.Field
-	ModifiedOn   apijson.Field
-	Protocol     apijson.Field
-	OriginDirect apijson.Field
-	raw          string
-	ExtraFields  map[string]apijson.Field
+	ID                 apijson.Field
+	CreatedOn          apijson.Field
+	DNS                apijson.Field
+	ModifiedOn         apijson.Field
+	Protocol           apijson.Field
+	OriginDirect       apijson.Field
+	OriginWorkerID     apijson.Field
+	OriginWorkerName   apijson.Field
+	OriginWorkerStatus apijson.Field
+	TrafficType        apijson.Field
+	raw                string
+	ExtraFields        map[string]apijson.Field
 }
 
 func (r *AppListResponseSpectrumConfigPaygoAppConfig) UnmarshalJSON(data []byte) (err error) {
@@ -1352,6 +1546,46 @@ func (r appListResponseSpectrumConfigPaygoAppConfigJSON) RawJSON() string {
 }
 
 func (r AppListResponseSpectrumConfigPaygoAppConfig) implementsAppListResponse() {}
+
+// Lookup status of the Worker origin. Unknown indicates that its name could not be
+// resolved. Only returned for Worker origins.
+type AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus string
+
+const (
+	AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "available"
+	AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound  AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "not_found"
+	AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown   AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "unknown"
+)
+
+func (r AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus) IsKnown() bool {
+	switch r {
+	case AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable, AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound, AppListResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown:
+		return true
+	}
+	return false
+}
+
+// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+// mutually exclusive. A PAYG zone may have at most one Worker application per
+// transport (one TCP and one UDP); creating another for the same transport, or
+// converting another application to Worker while that quota is full, is rejected
+// with error code 11034 and HTTP status 400.
+type AppListResponseSpectrumConfigPaygoAppConfigTrafficType string
+
+const (
+	AppListResponseSpectrumConfigPaygoAppConfigTrafficTypeDirect AppListResponseSpectrumConfigPaygoAppConfigTrafficType = "direct"
+	AppListResponseSpectrumConfigPaygoAppConfigTrafficTypeWorker AppListResponseSpectrumConfigPaygoAppConfigTrafficType = "worker"
+)
+
+func (r AppListResponseSpectrumConfigPaygoAppConfigTrafficType) IsKnown() bool {
+	switch r {
+	case AppListResponseSpectrumConfigPaygoAppConfigTrafficTypeDirect, AppListResponseSpectrumConfigPaygoAppConfigTrafficTypeWorker:
+		return true
+	}
+	return false
+}
 
 // Lookup status of the Worker origin. Unknown indicates that its name could not be
 // resolved. Only returned for Worker origins.
@@ -1470,6 +1704,8 @@ type AppGetResponse struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting bool `json:"argo_smart_routing"`
+	// This field can have the runtime type of [[]string].
+	EdgeAlpnProtocols interface{} `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs EdgeIPs `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -1485,10 +1721,11 @@ type AppGetResponse struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort OriginPortUnion `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID string `json:"origin_worker_id"`
 	// Name of the Worker origin. Omitted when the Worker is not found or its name
 	// cannot be resolved.
@@ -1525,6 +1762,7 @@ type appGetResponseJSON struct {
 	ModifiedOn         apijson.Field
 	Protocol           apijson.Field
 	ArgoSmartRouting   apijson.Field
+	EdgeAlpnProtocols  apijson.Field
 	EdgeIPs            apijson.Field
 	IPFirewall         apijson.Field
 	OriginDirect       apijson.Field
@@ -1606,6 +1844,14 @@ type AppGetResponseSpectrumConfigAppConfig struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting bool `json:"argo_smart_routing"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference
+	// order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct
+	// TLS. When set, clients that offer none of these protocols, or no ALPN at all,
+	// are disconnected. Empty means no ALPN. Notes: Requires tls "flexible", "full" or
+	// "strict", and is not available with traffic_type "ftp". IDs are case-sensitive
+	// and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes,
+	// counting each ID plus one length byte.
+	EdgeAlpnProtocols []string `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs EdgeIPs `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -1622,10 +1868,11 @@ type AppGetResponseSpectrumConfigAppConfig struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort OriginPortUnion `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID string `json:"origin_worker_id"`
 	// Name of the Worker origin. Omitted when the Worker is not found or its name
 	// cannot be resolved.
@@ -1656,6 +1903,7 @@ type appGetResponseSpectrumConfigAppConfigJSON struct {
 	Protocol           apijson.Field
 	TrafficType        apijson.Field
 	ArgoSmartRouting   apijson.Field
+	EdgeAlpnProtocols  apijson.Field
 	EdgeIPs            apijson.Field
 	IPFirewall         apijson.Field
 	OriginDirect       apijson.Field
@@ -1775,21 +2023,45 @@ type AppGetResponseSpectrumConfigPaygoAppConfig struct {
 	Protocol string `json:"protocol" api:"required"`
 	// List of origin IP addresses. Array may contain multiple IP addresses for load
 	// balancing.
-	OriginDirect []string                                       `json:"origin_direct" format:"URI"`
-	JSON         appGetResponseSpectrumConfigPaygoAppConfigJSON `json:"-"`
+	OriginDirect []string `json:"origin_direct" format:"URI"`
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
+	OriginWorkerID string `json:"origin_worker_id"`
+	// Name of the Worker origin. Omitted when the Worker is not found or its name
+	// cannot be resolved.
+	OriginWorkerName string `json:"origin_worker_name"`
+	// Lookup status of the Worker origin. Unknown indicates that its name could not be
+	// resolved. Only returned for Worker origins.
+	OriginWorkerStatus AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus `json:"origin_worker_status"`
+	// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+	// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+	// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+	// mutually exclusive. A PAYG zone may have at most one Worker application per
+	// transport (one TCP and one UDP); creating another for the same transport, or
+	// converting another application to Worker while that quota is full, is rejected
+	// with error code 11034 and HTTP status 400.
+	TrafficType AppGetResponseSpectrumConfigPaygoAppConfigTrafficType `json:"traffic_type"`
+	JSON        appGetResponseSpectrumConfigPaygoAppConfigJSON        `json:"-"`
 }
 
 // appGetResponseSpectrumConfigPaygoAppConfigJSON contains the JSON metadata for
 // the struct [AppGetResponseSpectrumConfigPaygoAppConfig]
 type appGetResponseSpectrumConfigPaygoAppConfigJSON struct {
-	ID           apijson.Field
-	CreatedOn    apijson.Field
-	DNS          apijson.Field
-	ModifiedOn   apijson.Field
-	Protocol     apijson.Field
-	OriginDirect apijson.Field
-	raw          string
-	ExtraFields  map[string]apijson.Field
+	ID                 apijson.Field
+	CreatedOn          apijson.Field
+	DNS                apijson.Field
+	ModifiedOn         apijson.Field
+	Protocol           apijson.Field
+	OriginDirect       apijson.Field
+	OriginWorkerID     apijson.Field
+	OriginWorkerName   apijson.Field
+	OriginWorkerStatus apijson.Field
+	TrafficType        apijson.Field
+	raw                string
+	ExtraFields        map[string]apijson.Field
 }
 
 func (r *AppGetResponseSpectrumConfigPaygoAppConfig) UnmarshalJSON(data []byte) (err error) {
@@ -1801,6 +2073,46 @@ func (r appGetResponseSpectrumConfigPaygoAppConfigJSON) RawJSON() string {
 }
 
 func (r AppGetResponseSpectrumConfigPaygoAppConfig) implementsAppGetResponse() {}
+
+// Lookup status of the Worker origin. Unknown indicates that its name could not be
+// resolved. Only returned for Worker origins.
+type AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus string
+
+const (
+	AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "available"
+	AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound  AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "not_found"
+	AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown   AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus = "unknown"
+)
+
+func (r AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatus) IsKnown() bool {
+	switch r {
+	case AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable, AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound, AppGetResponseSpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown:
+		return true
+	}
+	return false
+}
+
+// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+// mutually exclusive. A PAYG zone may have at most one Worker application per
+// transport (one TCP and one UDP); creating another for the same transport, or
+// converting another application to Worker while that quota is full, is rejected
+// with error code 11034 and HTTP status 400.
+type AppGetResponseSpectrumConfigPaygoAppConfigTrafficType string
+
+const (
+	AppGetResponseSpectrumConfigPaygoAppConfigTrafficTypeDirect AppGetResponseSpectrumConfigPaygoAppConfigTrafficType = "direct"
+	AppGetResponseSpectrumConfigPaygoAppConfigTrafficTypeWorker AppGetResponseSpectrumConfigPaygoAppConfigTrafficType = "worker"
+)
+
+func (r AppGetResponseSpectrumConfigPaygoAppConfigTrafficType) IsKnown() bool {
+	switch r {
+	case AppGetResponseSpectrumConfigPaygoAppConfigTrafficTypeDirect, AppGetResponseSpectrumConfigPaygoAppConfigTrafficTypeWorker:
+		return true
+	}
+	return false
+}
 
 // Lookup status of the Worker origin. Unknown indicates that its name could not be
 // resolved. Only returned for Worker origins.
@@ -1900,7 +2212,8 @@ type AppNewParamsBody struct {
 	Protocol param.Field[string] `json:"protocol" api:"required"`
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
-	ArgoSmartRouting param.Field[bool] `json:"argo_smart_routing"`
+	ArgoSmartRouting  param.Field[bool]        `json:"argo_smart_routing"`
+	EdgeAlpnProtocols param.Field[interface{}] `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs param.Field[EdgeIPsUnionParam] `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -1915,10 +2228,11 @@ type AppNewParamsBody struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort param.Field[OriginPortUnionParam] `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID param.Field[string] `json:"origin_worker_id"`
 	// Enables Proxy Protocol to the origin. Refer to
 	// [Enable Proxy protocol](https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/)
@@ -1967,6 +2281,14 @@ type AppNewParamsBodySpectrumConfigAppConfig struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting param.Field[bool] `json:"argo_smart_routing"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference
+	// order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct
+	// TLS. When set, clients that offer none of these protocols, or no ALPN at all,
+	// are disconnected. Empty means no ALPN. Notes: Requires tls "flexible", "full" or
+	// "strict", and is not available with traffic_type "ftp". IDs are case-sensitive
+	// and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes,
+	// counting each ID plus one length byte.
+	EdgeAlpnProtocols param.Field[[]string] `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs param.Field[EdgeIPsUnionParam] `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -1983,10 +2305,11 @@ type AppNewParamsBodySpectrumConfigAppConfig struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort param.Field[OriginPortUnionParam] `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID param.Field[string] `json:"origin_worker_id"`
 	// Enables Proxy Protocol to the origin. Refer to
 	// [Enable Proxy protocol](https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/)
@@ -2095,6 +2418,20 @@ type AppNewParamsBodySpectrumConfigPaygoAppConfig struct {
 	// List of origin IP addresses. Array may contain multiple IP addresses for load
 	// balancing.
 	OriginDirect param.Field[[]string] `json:"origin_direct" format:"URI"`
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
+	OriginWorkerID param.Field[string] `json:"origin_worker_id"`
+	// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+	// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+	// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+	// mutually exclusive. A PAYG zone may have at most one Worker application per
+	// transport (one TCP and one UDP); creating another for the same transport, or
+	// converting another application to Worker while that quota is full, is rejected
+	// with error code 11034 and HTTP status 400.
+	TrafficType param.Field[AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficType] `json:"traffic_type"`
 }
 
 func (r AppNewParamsBodySpectrumConfigPaygoAppConfig) MarshalJSON() (data []byte, err error) {
@@ -2102,6 +2439,46 @@ func (r AppNewParamsBodySpectrumConfigPaygoAppConfig) MarshalJSON() (data []byte
 }
 
 func (r AppNewParamsBodySpectrumConfigPaygoAppConfig) implementsAppNewParamsBodyUnion() {}
+
+// Lookup status of the Worker origin. Unknown indicates that its name could not be
+// resolved. Only returned for Worker origins.
+type AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus string
+
+const (
+	AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus = "available"
+	AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound  AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus = "not_found"
+	AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown   AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus = "unknown"
+)
+
+func (r AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus) IsKnown() bool {
+	switch r {
+	case AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable, AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound, AppNewParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown:
+		return true
+	}
+	return false
+}
+
+// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+// mutually exclusive. A PAYG zone may have at most one Worker application per
+// transport (one TCP and one UDP); creating another for the same transport, or
+// converting another application to Worker while that quota is full, is rejected
+// with error code 11034 and HTTP status 400.
+type AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficType string
+
+const (
+	AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficTypeDirect AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficType = "direct"
+	AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficTypeWorker AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficType = "worker"
+)
+
+func (r AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficType) IsKnown() bool {
+	switch r {
+	case AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficTypeDirect, AppNewParamsBodySpectrumConfigPaygoAppConfigTrafficTypeWorker:
+		return true
+	}
+	return false
+}
 
 // Lookup status of the Worker origin. Unknown indicates that its name could not be
 // resolved. Only returned for Worker origins.
@@ -2340,7 +2717,8 @@ type AppUpdateParamsBody struct {
 	Protocol param.Field[string] `json:"protocol" api:"required"`
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
-	ArgoSmartRouting param.Field[bool] `json:"argo_smart_routing"`
+	ArgoSmartRouting  param.Field[bool]        `json:"argo_smart_routing"`
+	EdgeAlpnProtocols param.Field[interface{}] `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs param.Field[EdgeIPsUnionParam] `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -2355,10 +2733,11 @@ type AppUpdateParamsBody struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort param.Field[OriginPortUnionParam] `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID param.Field[string] `json:"origin_worker_id"`
 	// Enables Proxy Protocol to the origin. Refer to
 	// [Enable Proxy protocol](https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/)
@@ -2408,6 +2787,14 @@ type AppUpdateParamsBodySpectrumConfigAppConfig struct {
 	// Enables Argo Smart Routing for this application. Notes: Only available for TCP
 	// or UDP applications with traffic_type set to "direct".
 	ArgoSmartRouting param.Field[bool] `json:"argo_smart_routing"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference
+	// order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct
+	// TLS. When set, clients that offer none of these protocols, or no ALPN at all,
+	// are disconnected. Empty means no ALPN. Notes: Requires tls "flexible", "full" or
+	// "strict", and is not available with traffic_type "ftp". IDs are case-sensitive
+	// and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes,
+	// counting each ID plus one length byte.
+	EdgeAlpnProtocols param.Field[[]string] `json:"edge_alpn_protocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIPs param.Field[EdgeIPsUnionParam] `json:"edge_ips"`
 	// Enables IP Access Rules for this application. Notes: Only available for TCP
@@ -2424,10 +2811,11 @@ type AppUpdateParamsBodySpectrumConfigAppConfig struct {
 	// `"1000-2000"`. Notes: If specifying a port range, the number of ports in the
 	// range must match the number of ports specified in the "protocol" field.
 	OriginPort param.Field[OriginPortUnionParam] `json:"origin_port"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only
-	// supported for TCP applications with traffic_type "worker"; mutually exclusive
-	// with origin_direct, origin_dns, origin_port, proxy_protocol, and
-	// argo_smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
 	OriginWorkerID param.Field[string] `json:"origin_worker_id"`
 	// Enables Proxy Protocol to the origin. Refer to
 	// [Enable Proxy protocol](https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/)
@@ -2536,6 +2924,20 @@ type AppUpdateParamsBodySpectrumConfigPaygoAppConfig struct {
 	// List of origin IP addresses. Array may contain multiple IP addresses for load
 	// balancing.
 	OriginDirect param.Field[[]string] `json:"origin_direct" format:"URI"`
+	// Optional Worker script tag (worker ID) to use as the application's origin.
+	// Requires traffic_type "worker"; mutually exclusive with origin_direct,
+	// origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP
+	// applications, tls may be "off" or "flexible"; UDP applications require tls
+	// "off".
+	OriginWorkerID param.Field[string] `json:"origin_worker_id"`
+	// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+	// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+	// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+	// mutually exclusive. A PAYG zone may have at most one Worker application per
+	// transport (one TCP and one UDP); creating another for the same transport, or
+	// converting another application to Worker while that quota is full, is rejected
+	// with error code 11034 and HTTP status 400.
+	TrafficType param.Field[AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficType] `json:"traffic_type"`
 }
 
 func (r AppUpdateParamsBodySpectrumConfigPaygoAppConfig) MarshalJSON() (data []byte, err error) {
@@ -2543,6 +2945,46 @@ func (r AppUpdateParamsBodySpectrumConfigPaygoAppConfig) MarshalJSON() (data []b
 }
 
 func (r AppUpdateParamsBodySpectrumConfigPaygoAppConfig) implementsAppUpdateParamsBodyUnion() {}
+
+// Lookup status of the Worker origin. Unknown indicates that its name could not be
+// resolved. Only returned for Worker origins.
+type AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus string
+
+const (
+	AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus = "available"
+	AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound  AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus = "not_found"
+	AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown   AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus = "unknown"
+)
+
+func (r AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatus) IsKnown() bool {
+	switch r {
+	case AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusAvailable, AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusNotFound, AppUpdateParamsBodySpectrumConfigPaygoAppConfigOriginWorkerStatusUnknown:
+		return true
+	}
+	return false
+}
+
+// Determines how traffic is sent to the origin. If absent, defaults to "direct".
+// Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or
+// UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are
+// mutually exclusive. A PAYG zone may have at most one Worker application per
+// transport (one TCP and one UDP); creating another for the same transport, or
+// converting another application to Worker while that quota is full, is rejected
+// with error code 11034 and HTTP status 400.
+type AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficType string
+
+const (
+	AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficTypeDirect AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficType = "direct"
+	AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficTypeWorker AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficType = "worker"
+)
+
+func (r AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficType) IsKnown() bool {
+	switch r {
+	case AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficTypeDirect, AppUpdateParamsBodySpectrumConfigPaygoAppConfigTrafficTypeWorker:
+		return true
+	}
+	return false
+}
 
 // Lookup status of the Worker origin. Unknown indicates that its name could not be
 // resolved. Only returned for Worker origins.

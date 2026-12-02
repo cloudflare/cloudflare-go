@@ -44,7 +44,7 @@ func TestDestinationWebhookNewWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestDestinationWebhookUpdateWithOptionalParams(t *testing.T) {
+func TestDestinationWebhookUpdate(t *testing.T) {
 	t.Skip("prism errors - https://github.com/cloudflare/cloudflare-python/actions/runs/9327225061/job/25676826349?pr=482#step:5:4291")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -65,8 +65,6 @@ func TestDestinationWebhookUpdateWithOptionalParams(t *testing.T) {
 		alerting.DestinationWebhookUpdateParams{
 			AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
 			Name:      cloudflare.F("Slack Webhook"),
-			URL:       cloudflare.F("https://hooks.slack.com/services/Ds3fdBFbV/456464Gdd"),
-			Secret:    cloudflare.F("secret"),
 		},
 	)
 	if err != nil {

@@ -981,14 +981,17 @@ func (r ScriptVersionNewResponseResourcesScriptRuntimeExportsStorage) IsKnown() 
 // Resource limits for the Worker.
 type ScriptVersionNewResponseResourcesScriptRuntimeLimits struct {
 	// The amount of CPU time this Worker can use in milliseconds.
-	CPUMs int64                                                    `json:"cpu_ms"`
-	JSON  scriptVersionNewResponseResourcesScriptRuntimeLimitsJSON `json:"-"`
+	CPUMs int64 `json:"cpu_ms"`
+	// The number of subrequests this Worker can make per request.
+	Subrequests int64                                                    `json:"subrequests"`
+	JSON        scriptVersionNewResponseResourcesScriptRuntimeLimitsJSON `json:"-"`
 }
 
 // scriptVersionNewResponseResourcesScriptRuntimeLimitsJSON contains the JSON
 // metadata for the struct [ScriptVersionNewResponseResourcesScriptRuntimeLimits]
 type scriptVersionNewResponseResourcesScriptRuntimeLimitsJSON struct {
 	CPUMs       apijson.Field
+	Subrequests apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -2345,14 +2348,17 @@ func (r ScriptVersionGetResponseResourcesScriptRuntimeExportsStorage) IsKnown() 
 // Resource limits for the Worker.
 type ScriptVersionGetResponseResourcesScriptRuntimeLimits struct {
 	// The amount of CPU time this Worker can use in milliseconds.
-	CPUMs int64                                                    `json:"cpu_ms"`
-	JSON  scriptVersionGetResponseResourcesScriptRuntimeLimitsJSON `json:"-"`
+	CPUMs int64 `json:"cpu_ms"`
+	// The number of subrequests this Worker can make per request.
+	Subrequests int64                                                    `json:"subrequests"`
+	JSON        scriptVersionGetResponseResourcesScriptRuntimeLimitsJSON `json:"-"`
 }
 
 // scriptVersionGetResponseResourcesScriptRuntimeLimitsJSON contains the JSON
 // metadata for the struct [ScriptVersionGetResponseResourcesScriptRuntimeLimits]
 type scriptVersionGetResponseResourcesScriptRuntimeLimitsJSON struct {
 	CPUMs       apijson.Field
+	Subrequests apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }

@@ -36,7 +36,8 @@ func NewSubscriptionService(opts ...option.RequestOption) (r *SubscriptionServic
 	return
 }
 
-// Create a zone subscription, either plan or add-ons.
+// Create a zone subscription, either plan or add-ons. Requesting the `free` rate
+// plan does not create a subscription.
 func (r *SubscriptionService) New(ctx context.Context, params SubscriptionNewParams, opts ...option.RequestOption) (res *SubscriptionNewResponse, err error) {
 	var env SubscriptionNewResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -53,7 +54,9 @@ func (r *SubscriptionService) New(ctx context.Context, params SubscriptionNewPar
 	return res, nil
 }
 
-// Updates zone subscriptions, either plan or add-ons.
+// Updates zone subscriptions, either plan or add-ons. Updating to the `free` rate
+// plan downgrades the zone to the Free plan, after which the zone has no zone
+// subscription.
 func (r *SubscriptionService) Update(ctx context.Context, params SubscriptionUpdateParams, opts ...option.RequestOption) (res *SubscriptionUpdateResponse, err error) {
 	var env SubscriptionUpdateResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -70,7 +73,8 @@ func (r *SubscriptionService) Update(ctx context.Context, params SubscriptionUpd
 	return res, nil
 }
 
-// Lists zone subscription details.
+// Lists zone subscription details. Zones on the Free plan normally have no zone
+// subscription, so this returns 404 with error code 1207.
 func (r *SubscriptionService) Get(ctx context.Context, query SubscriptionGetParams, opts ...option.RequestOption) (res *SubscriptionGetResponse, err error) {
 	var env SubscriptionGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)

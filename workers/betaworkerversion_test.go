@@ -66,6 +66,11 @@ func TestBetaWorkerVersionNewWithOptionalParams(t *testing.T) {
 				Containers: cloudflare.F([]workers.VersionContainerParam{{
 					ClassName: cloudflare.F("MyDurableObject"),
 				}}),
+				Env: cloudflare.F(map[string]workers.VersionEnvParam{
+					"MY_ENV_VAR": {
+						Type: cloudflare.F("plain_text"),
+					},
+				}),
 				Exports: cloudflare.F(map[string]workers.VersionExportsUnionParam{
 					"Admin": workers.VersionExportsWorkersWorkerExportParam{
 						Type: cloudflare.F(workers.VersionExportsWorkersWorkerExportTypeWorker),

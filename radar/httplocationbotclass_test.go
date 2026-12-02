@@ -33,6 +33,7 @@ func TestHTTPLocationBotClassGetWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		radar.HTTPLocationBotClassGetParamsBotClassLikelyAutomated,
 		radar.HTTPLocationBotClassGetParams{
+			AsCategory:    cloudflare.F([]radar.HTTPLocationBotClassGetParamsAsCategory{radar.HTTPLocationBotClassGetParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			BrowserFamily: cloudflare.F([]radar.HTTPLocationBotClassGetParamsBrowserFamily{radar.HTTPLocationBotClassGetParamsBrowserFamilyChrome}),
 			Continent:     cloudflare.F([]string{"string"}),

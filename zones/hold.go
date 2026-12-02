@@ -118,7 +118,7 @@ func (r *HoldService) Get(ctx context.Context, query HoldGetParams, opts ...opti
 type ZoneHold struct {
 	Hold              bool         `json:"hold"`
 	HoldAfter         string       `json:"hold_after"`
-	IncludeSubdomains string       `json:"include_subdomains"`
+	IncludeSubdomains bool         `json:"include_subdomains"`
 	JSON              zoneHoldJSON `json:"-"`
 }
 

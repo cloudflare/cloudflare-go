@@ -118,14 +118,28 @@ func (r casbPostureAssetSchemaListResponseJSON) RawJSON() string {
 
 type CasbPostureAssetSchemaListResponseAssetClass struct {
 	// Asset class identifier (PascalCase), e.g. AnthropicUser.
-	AssetClass string                                           `json:"asset_class" api:"required"`
-	JSON       casbPostureAssetSchemaListResponseAssetClassJSON `json:"-"`
+	AssetClass string `json:"asset_class" api:"required"`
+	// Who defines the asset class: `system` for built-in asset classes, `cloudflare`
+	// for asset types provided by Cloudflare, and `custom` for the account's own asset
+	// types.
+	Origin CasbPostureAssetSchemaListResponseAssetClassesOrigin `json:"origin" api:"required"`
+	// Unique identifier. Present for `cloudflare` and `custom` asset types.
+	ID string `json:"id" format:"uuid"`
+	// Human-readable name. Present for `cloudflare` and `custom` asset types.
+	DisplayName string `json:"display_name"`
+	// Current version. Present for `cloudflare` and `custom` asset types.
+	Version int64                                            `json:"version"`
+	JSON    casbPostureAssetSchemaListResponseAssetClassJSON `json:"-"`
 }
 
 // casbPostureAssetSchemaListResponseAssetClassJSON contains the JSON metadata for
 // the struct [CasbPostureAssetSchemaListResponseAssetClass]
 type casbPostureAssetSchemaListResponseAssetClassJSON struct {
 	AssetClass  apijson.Field
+	Origin      apijson.Field
+	ID          apijson.Field
+	DisplayName apijson.Field
+	Version     apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -138,23 +152,62 @@ func (r casbPostureAssetSchemaListResponseAssetClassJSON) RawJSON() string {
 	return r.raw
 }
 
+// Who defines the asset class: `system` for built-in asset classes, `cloudflare`
+// for asset types provided by Cloudflare, and `custom` for the account's own asset
+// types.
+type CasbPostureAssetSchemaListResponseAssetClassesOrigin string
+
+const (
+	CasbPostureAssetSchemaListResponseAssetClassesOriginSystem     CasbPostureAssetSchemaListResponseAssetClassesOrigin = "system"
+	CasbPostureAssetSchemaListResponseAssetClassesOriginCloudflare CasbPostureAssetSchemaListResponseAssetClassesOrigin = "cloudflare"
+	CasbPostureAssetSchemaListResponseAssetClassesOriginCustom     CasbPostureAssetSchemaListResponseAssetClassesOrigin = "custom"
+)
+
+func (r CasbPostureAssetSchemaListResponseAssetClassesOrigin) IsKnown() bool {
+	switch r {
+	case CasbPostureAssetSchemaListResponseAssetClassesOriginSystem, CasbPostureAssetSchemaListResponseAssetClassesOriginCloudflare, CasbPostureAssetSchemaListResponseAssetClassesOriginCustom:
+		return true
+	}
+	return false
+}
+
 type CasbPostureAssetSchemaGetResponse struct {
 	// Asset class identifier (PascalCase), e.g. AnthropicApiKey.
 	AssetClass string `json:"asset_class" api:"required"`
+	// Who defines the asset class: `system` for built-in asset classes, `cloudflare`
+	// for asset types provided by Cloudflare, and `custom` for the account's own asset
+	// types.
+	Origin CasbPostureAssetSchemaGetResponseOrigin `json:"origin" api:"required"`
 	// Fields and related attributes a custom finding type may reference for this asset
 	// class, as a JSON Schema. Top-level properties are `asset` and, when related
 	// resources exist, `associated`.
-	Schema map[string]interface{}                `json:"schema" api:"required"`
-	JSON   casbPostureAssetSchemaGetResponseJSON `json:"-"`
+	Schema map[string]interface{} `json:"schema" api:"required"`
+	// Unique identifier. Present for `cloudflare` and `custom` asset types.
+	ID string `json:"id" format:"uuid"`
+	// JSON Schema subset describing the content of each asset of this type. The top
+	// level is an `object` with `properties` and an optional `required` list. Property
+	// names must be 1 to 32 letters, digits or underscores. A property may be nullable
+	// by listing `null` alongside its type.
+	ContentSchema map[string]interface{} `json:"content_schema"`
+	// Human-readable name. Present for `cloudflare` and `custom` asset types.
+	DisplayName string `json:"display_name"`
+	// Current version. Present for `cloudflare` and `custom` asset types.
+	Version int64                                 `json:"version"`
+	JSON    casbPostureAssetSchemaGetResponseJSON `json:"-"`
 }
 
 // casbPostureAssetSchemaGetResponseJSON contains the JSON metadata for the struct
 // [CasbPostureAssetSchemaGetResponse]
 type casbPostureAssetSchemaGetResponseJSON struct {
-	AssetClass  apijson.Field
-	Schema      apijson.Field
-	raw         string
-	ExtraFields map[string]apijson.Field
+	AssetClass    apijson.Field
+	Origin        apijson.Field
+	Schema        apijson.Field
+	ID            apijson.Field
+	ContentSchema apijson.Field
+	DisplayName   apijson.Field
+	Version       apijson.Field
+	raw           string
+	ExtraFields   map[string]apijson.Field
 }
 
 func (r *CasbPostureAssetSchemaGetResponse) UnmarshalJSON(data []byte) (err error) {
@@ -163,6 +216,25 @@ func (r *CasbPostureAssetSchemaGetResponse) UnmarshalJSON(data []byte) (err erro
 
 func (r casbPostureAssetSchemaGetResponseJSON) RawJSON() string {
 	return r.raw
+}
+
+// Who defines the asset class: `system` for built-in asset classes, `cloudflare`
+// for asset types provided by Cloudflare, and `custom` for the account's own asset
+// types.
+type CasbPostureAssetSchemaGetResponseOrigin string
+
+const (
+	CasbPostureAssetSchemaGetResponseOriginSystem     CasbPostureAssetSchemaGetResponseOrigin = "system"
+	CasbPostureAssetSchemaGetResponseOriginCloudflare CasbPostureAssetSchemaGetResponseOrigin = "cloudflare"
+	CasbPostureAssetSchemaGetResponseOriginCustom     CasbPostureAssetSchemaGetResponseOrigin = "custom"
+)
+
+func (r CasbPostureAssetSchemaGetResponseOrigin) IsKnown() bool {
+	switch r {
+	case CasbPostureAssetSchemaGetResponseOriginSystem, CasbPostureAssetSchemaGetResponseOriginCloudflare, CasbPostureAssetSchemaGetResponseOriginCustom:
+		return true
+	}
+	return false
 }
 
 type CasbPostureAssetSchemaListParams struct {

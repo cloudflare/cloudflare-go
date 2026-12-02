@@ -30,6 +30,7 @@ func TestHTTPLocationGetWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Radar.HTTP.Locations.Get(context.TODO(), radar.HTTPLocationGetParams{
+		AsCategory:    cloudflare.F([]radar.HTTPLocationGetParamsAsCategory{radar.HTTPLocationGetParamsAsCategoryAccessISP}),
 		ASN:           cloudflare.F([]string{"string"}),
 		BotClass:      cloudflare.F([]radar.HTTPLocationGetParamsBotClass{radar.HTTPLocationGetParamsBotClassLikelyAutomated}),
 		BrowserFamily: cloudflare.F([]radar.HTTPLocationGetParamsBrowserFamily{radar.HTTPLocationGetParamsBrowserFamilyChrome}),

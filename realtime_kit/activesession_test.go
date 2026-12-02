@@ -111,7 +111,7 @@ func TestActiveSessionKickAllParticipants(t *testing.T) {
 	}
 }
 
-func TestActiveSessionKickParticipantsWithOptionalParams(t *testing.T) {
+func TestActiveSessionKickParticipants(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -130,9 +130,8 @@ func TestActiveSessionKickParticipantsWithOptionalParams(t *testing.T) {
 		"14a396e7-ca44-4937-bf1f-050a69118543",
 		"meeting_id",
 		realtime_kit.ActiveSessionKickParticipantsParams{
-			AccountID:            cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-			CustomParticipantIDs: cloudflare.F([]string{"string"}),
-			ParticipantIDs:       cloudflare.F([]string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"}),
+			AccountID:      cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+			ParticipantIDs: cloudflare.F([]string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"}),
 		},
 	)
 	if err != nil {
@@ -176,7 +175,7 @@ func TestActiveSessionMuteAllParticipantsWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestActiveSessionMuteParticipantsWithOptionalParams(t *testing.T) {
+func TestActiveSessionMuteParticipants(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -195,9 +194,8 @@ func TestActiveSessionMuteParticipantsWithOptionalParams(t *testing.T) {
 		"14a396e7-ca44-4937-bf1f-050a69118543",
 		"meeting_id",
 		realtime_kit.ActiveSessionMuteParticipantsParams{
-			AccountID:            cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-			CustomParticipantIDs: cloudflare.F([]string{"string"}),
-			ParticipantIDs:       cloudflare.F([]string{"string"}),
+			AccountID:      cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+			ParticipantIDs: cloudflare.F([]string{"string"}),
 		},
 	)
 	if err != nil {

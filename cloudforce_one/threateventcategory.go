@@ -87,7 +87,7 @@ func (r *ThreatEventCategoryService) Delete(ctx context.Context, categoryID stri
 	return res, err
 }
 
-// Legacy. Use `threat-intel events categories update`
+// Legacy. Use `threat-intel events categories edit`
 // (`PATCH /events/event-categories/by-id/{category_id}`) instead. Available
 // through 2026-11-28.
 //

@@ -78,7 +78,7 @@ func (r *AIGatewayService) New(ctx context.Context, params AIGatewayNewParams, o
 }
 
 // Updates the configuration of an AI Gateway, such as its caching, rate limiting,
-// logging, and authentication settings.
+// spend limits, logging, and authentication settings.
 func (r *AIGatewayService) Update(ctx context.Context, id string, params AIGatewayUpdateParams, opts ...option.RequestOption) (res *AIGatewayUpdateResponse, err error) {
 	var env AIGatewayUpdateResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -175,9 +175,12 @@ type AIGatewayNewResponse struct {
 	CacheTTL                int64     `json:"cache_ttl" api:"required,nullable"`
 	CollectLogs             bool      `json:"collect_logs" api:"required"`
 	CreatedAt               time.Time `json:"created_at" api:"required" format:"date-time"`
-	ModifiedAt              time.Time `json:"modified_at" api:"required" format:"date-time"`
-	RateLimitingInterval    int64     `json:"rate_limiting_interval" api:"required,nullable"`
-	RateLimitingLimit       int64     `json:"rate_limiting_limit" api:"required,nullable"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after
+	// the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalID           string    `json:"internal_id" api:"required" format:"uuid"`
+	ModifiedAt           time.Time `json:"modified_at" api:"required" format:"date-time"`
+	RateLimitingInterval int64     `json:"rate_limiting_interval" api:"required,nullable"`
+	RateLimitingLimit    int64     `json:"rate_limiting_limit" api:"required,nullable"`
 	// Require authentication for gateway access. New gateways must have authentication
 	// enabled. Once enabled, authentication cannot be disabled.
 	Authentication bool `json:"authentication"`
@@ -197,6 +200,12 @@ type AIGatewayNewResponse struct {
 	LogManagementStrategy AIGatewayNewResponseLogManagementStrategy `json:"log_management_strategy" api:"nullable"`
 	Logpush               bool                                      `json:"logpush"`
 	LogpushPublicKey      string                                    `json:"logpush_public_key" api:"nullable"`
+	// Lets requests to a model use every provider that serves it. When off, a model
+	// uses only the providers it launched with, so a provider added later receives
+	// none of its traffic. A request that names providers (the
+	// cf-aig-allowed-providers header or routing.allowedProviders) can still use any
+	// of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled  bool                                      `json:"multiprovider_enabled"`
 	Otel                  []AIGatewayNewResponseOtel                `json:"otel" api:"nullable"`
 	RateLimitingTechnique AIGatewayNewResponseRateLimitingTechnique `json:"rate_limiting_technique" api:"nullable"`
 	// Backoff strategy for retry delays
@@ -227,6 +236,7 @@ type aiGatewayNewResponseJSON struct {
 	CacheTTL                apijson.Field
 	CollectLogs             apijson.Field
 	CreatedAt               apijson.Field
+	InternalID              apijson.Field
 	ModifiedAt              apijson.Field
 	RateLimitingInterval    apijson.Field
 	RateLimitingLimit       apijson.Field
@@ -242,6 +252,7 @@ type aiGatewayNewResponseJSON struct {
 	LogManagementStrategy   apijson.Field
 	Logpush                 apijson.Field
 	LogpushPublicKey        apijson.Field
+	MultiproviderEnabled    apijson.Field
 	Otel                    apijson.Field
 	RateLimitingTechnique   apijson.Field
 	RetryBackoff            apijson.Field
@@ -1451,9 +1462,12 @@ type AIGatewayUpdateResponse struct {
 	CacheTTL                int64     `json:"cache_ttl" api:"required,nullable"`
 	CollectLogs             bool      `json:"collect_logs" api:"required"`
 	CreatedAt               time.Time `json:"created_at" api:"required" format:"date-time"`
-	ModifiedAt              time.Time `json:"modified_at" api:"required" format:"date-time"`
-	RateLimitingInterval    int64     `json:"rate_limiting_interval" api:"required,nullable"`
-	RateLimitingLimit       int64     `json:"rate_limiting_limit" api:"required,nullable"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after
+	// the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalID           string    `json:"internal_id" api:"required" format:"uuid"`
+	ModifiedAt           time.Time `json:"modified_at" api:"required" format:"date-time"`
+	RateLimitingInterval int64     `json:"rate_limiting_interval" api:"required,nullable"`
+	RateLimitingLimit    int64     `json:"rate_limiting_limit" api:"required,nullable"`
 	// Require authentication for gateway access. New gateways must have authentication
 	// enabled. Once enabled, authentication cannot be disabled.
 	Authentication bool `json:"authentication"`
@@ -1473,6 +1487,12 @@ type AIGatewayUpdateResponse struct {
 	LogManagementStrategy AIGatewayUpdateResponseLogManagementStrategy `json:"log_management_strategy" api:"nullable"`
 	Logpush               bool                                         `json:"logpush"`
 	LogpushPublicKey      string                                       `json:"logpush_public_key" api:"nullable"`
+	// Lets requests to a model use every provider that serves it. When off, a model
+	// uses only the providers it launched with, so a provider added later receives
+	// none of its traffic. A request that names providers (the
+	// cf-aig-allowed-providers header or routing.allowedProviders) can still use any
+	// of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled  bool                                         `json:"multiprovider_enabled"`
 	Otel                  []AIGatewayUpdateResponseOtel                `json:"otel" api:"nullable"`
 	RateLimitingTechnique AIGatewayUpdateResponseRateLimitingTechnique `json:"rate_limiting_technique" api:"nullable"`
 	// Backoff strategy for retry delays
@@ -1503,6 +1523,7 @@ type aiGatewayUpdateResponseJSON struct {
 	CacheTTL                apijson.Field
 	CollectLogs             apijson.Field
 	CreatedAt               apijson.Field
+	InternalID              apijson.Field
 	ModifiedAt              apijson.Field
 	RateLimitingInterval    apijson.Field
 	RateLimitingLimit       apijson.Field
@@ -1518,6 +1539,7 @@ type aiGatewayUpdateResponseJSON struct {
 	LogManagementStrategy   apijson.Field
 	Logpush                 apijson.Field
 	LogpushPublicKey        apijson.Field
+	MultiproviderEnabled    apijson.Field
 	Otel                    apijson.Field
 	RateLimitingTechnique   apijson.Field
 	RetryBackoff            apijson.Field
@@ -2728,9 +2750,12 @@ type AIGatewayListResponse struct {
 	CacheTTL                int64     `json:"cache_ttl" api:"required,nullable"`
 	CollectLogs             bool      `json:"collect_logs" api:"required"`
 	CreatedAt               time.Time `json:"created_at" api:"required" format:"date-time"`
-	ModifiedAt              time.Time `json:"modified_at" api:"required" format:"date-time"`
-	RateLimitingInterval    int64     `json:"rate_limiting_interval" api:"required,nullable"`
-	RateLimitingLimit       int64     `json:"rate_limiting_limit" api:"required,nullable"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after
+	// the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalID           string    `json:"internal_id" api:"required" format:"uuid"`
+	ModifiedAt           time.Time `json:"modified_at" api:"required" format:"date-time"`
+	RateLimitingInterval int64     `json:"rate_limiting_interval" api:"required,nullable"`
+	RateLimitingLimit    int64     `json:"rate_limiting_limit" api:"required,nullable"`
 	// Require authentication for gateway access. New gateways must have authentication
 	// enabled. Once enabled, authentication cannot be disabled.
 	Authentication bool `json:"authentication"`
@@ -2750,6 +2775,12 @@ type AIGatewayListResponse struct {
 	LogManagementStrategy AIGatewayListResponseLogManagementStrategy `json:"log_management_strategy" api:"nullable"`
 	Logpush               bool                                       `json:"logpush"`
 	LogpushPublicKey      string                                     `json:"logpush_public_key" api:"nullable"`
+	// Lets requests to a model use every provider that serves it. When off, a model
+	// uses only the providers it launched with, so a provider added later receives
+	// none of its traffic. A request that names providers (the
+	// cf-aig-allowed-providers header or routing.allowedProviders) can still use any
+	// of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled  bool                                       `json:"multiprovider_enabled"`
 	Otel                  []AIGatewayListResponseOtel                `json:"otel" api:"nullable"`
 	RateLimitingTechnique AIGatewayListResponseRateLimitingTechnique `json:"rate_limiting_technique" api:"nullable"`
 	// Backoff strategy for retry delays
@@ -2780,6 +2811,7 @@ type aiGatewayListResponseJSON struct {
 	CacheTTL                apijson.Field
 	CollectLogs             apijson.Field
 	CreatedAt               apijson.Field
+	InternalID              apijson.Field
 	ModifiedAt              apijson.Field
 	RateLimitingInterval    apijson.Field
 	RateLimitingLimit       apijson.Field
@@ -2795,6 +2827,7 @@ type aiGatewayListResponseJSON struct {
 	LogManagementStrategy   apijson.Field
 	Logpush                 apijson.Field
 	LogpushPublicKey        apijson.Field
+	MultiproviderEnabled    apijson.Field
 	Otel                    apijson.Field
 	RateLimitingTechnique   apijson.Field
 	RetryBackoff            apijson.Field
@@ -4005,9 +4038,12 @@ type AIGatewayDeleteResponse struct {
 	CacheTTL                int64     `json:"cache_ttl" api:"required,nullable"`
 	CollectLogs             bool      `json:"collect_logs" api:"required"`
 	CreatedAt               time.Time `json:"created_at" api:"required" format:"date-time"`
-	ModifiedAt              time.Time `json:"modified_at" api:"required" format:"date-time"`
-	RateLimitingInterval    int64     `json:"rate_limiting_interval" api:"required,nullable"`
-	RateLimitingLimit       int64     `json:"rate_limiting_limit" api:"required,nullable"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after
+	// the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalID           string    `json:"internal_id" api:"required" format:"uuid"`
+	ModifiedAt           time.Time `json:"modified_at" api:"required" format:"date-time"`
+	RateLimitingInterval int64     `json:"rate_limiting_interval" api:"required,nullable"`
+	RateLimitingLimit    int64     `json:"rate_limiting_limit" api:"required,nullable"`
 	// Require authentication for gateway access. New gateways must have authentication
 	// enabled. Once enabled, authentication cannot be disabled.
 	Authentication bool `json:"authentication"`
@@ -4027,6 +4063,12 @@ type AIGatewayDeleteResponse struct {
 	LogManagementStrategy AIGatewayDeleteResponseLogManagementStrategy `json:"log_management_strategy" api:"nullable"`
 	Logpush               bool                                         `json:"logpush"`
 	LogpushPublicKey      string                                       `json:"logpush_public_key" api:"nullable"`
+	// Lets requests to a model use every provider that serves it. When off, a model
+	// uses only the providers it launched with, so a provider added later receives
+	// none of its traffic. A request that names providers (the
+	// cf-aig-allowed-providers header or routing.allowedProviders) can still use any
+	// of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled  bool                                         `json:"multiprovider_enabled"`
 	Otel                  []AIGatewayDeleteResponseOtel                `json:"otel" api:"nullable"`
 	RateLimitingTechnique AIGatewayDeleteResponseRateLimitingTechnique `json:"rate_limiting_technique" api:"nullable"`
 	// Backoff strategy for retry delays
@@ -4057,6 +4099,7 @@ type aiGatewayDeleteResponseJSON struct {
 	CacheTTL                apijson.Field
 	CollectLogs             apijson.Field
 	CreatedAt               apijson.Field
+	InternalID              apijson.Field
 	ModifiedAt              apijson.Field
 	RateLimitingInterval    apijson.Field
 	RateLimitingLimit       apijson.Field
@@ -4072,6 +4115,7 @@ type aiGatewayDeleteResponseJSON struct {
 	LogManagementStrategy   apijson.Field
 	Logpush                 apijson.Field
 	LogpushPublicKey        apijson.Field
+	MultiproviderEnabled    apijson.Field
 	Otel                    apijson.Field
 	RateLimitingTechnique   apijson.Field
 	RetryBackoff            apijson.Field
@@ -5282,9 +5326,12 @@ type AIGatewayGetResponse struct {
 	CacheTTL                int64     `json:"cache_ttl" api:"required,nullable"`
 	CollectLogs             bool      `json:"collect_logs" api:"required"`
 	CreatedAt               time.Time `json:"created_at" api:"required" format:"date-time"`
-	ModifiedAt              time.Time `json:"modified_at" api:"required" format:"date-time"`
-	RateLimitingInterval    int64     `json:"rate_limiting_interval" api:"required,nullable"`
-	RateLimitingLimit       int64     `json:"rate_limiting_limit" api:"required,nullable"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after
+	// the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalID           string    `json:"internal_id" api:"required" format:"uuid"`
+	ModifiedAt           time.Time `json:"modified_at" api:"required" format:"date-time"`
+	RateLimitingInterval int64     `json:"rate_limiting_interval" api:"required,nullable"`
+	RateLimitingLimit    int64     `json:"rate_limiting_limit" api:"required,nullable"`
 	// Require authentication for gateway access. New gateways must have authentication
 	// enabled. Once enabled, authentication cannot be disabled.
 	Authentication bool `json:"authentication"`
@@ -5304,6 +5351,12 @@ type AIGatewayGetResponse struct {
 	LogManagementStrategy AIGatewayGetResponseLogManagementStrategy `json:"log_management_strategy" api:"nullable"`
 	Logpush               bool                                      `json:"logpush"`
 	LogpushPublicKey      string                                    `json:"logpush_public_key" api:"nullable"`
+	// Lets requests to a model use every provider that serves it. When off, a model
+	// uses only the providers it launched with, so a provider added later receives
+	// none of its traffic. A request that names providers (the
+	// cf-aig-allowed-providers header or routing.allowedProviders) can still use any
+	// of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled  bool                                      `json:"multiprovider_enabled"`
 	Otel                  []AIGatewayGetResponseOtel                `json:"otel" api:"nullable"`
 	RateLimitingTechnique AIGatewayGetResponseRateLimitingTechnique `json:"rate_limiting_technique" api:"nullable"`
 	// Backoff strategy for retry delays
@@ -5334,6 +5387,7 @@ type aiGatewayGetResponseJSON struct {
 	CacheTTL                apijson.Field
 	CollectLogs             apijson.Field
 	CreatedAt               apijson.Field
+	InternalID              apijson.Field
 	ModifiedAt              apijson.Field
 	RateLimitingInterval    apijson.Field
 	RateLimitingLimit       apijson.Field
@@ -5349,6 +5403,7 @@ type aiGatewayGetResponseJSON struct {
 	LogManagementStrategy   apijson.Field
 	Logpush                 apijson.Field
 	LogpushPublicKey        apijson.Field
+	MultiproviderEnabled    apijson.Field
 	Otel                    apijson.Field
 	RateLimitingTechnique   apijson.Field
 	RetryBackoff            apijson.Field
@@ -6573,6 +6628,12 @@ type AIGatewayNewParams struct {
 	LogManagementStrategy param.Field[AIGatewayNewParamsLogManagementStrategy] `json:"log_management_strategy"`
 	Logpush               param.Field[bool]                                    `json:"logpush"`
 	LogpushPublicKey      param.Field[string]                                  `json:"logpush_public_key"`
+	// Lets requests to a model use every provider that serves it. When off, a model
+	// uses only the providers it launched with, so a provider added later receives
+	// none of its traffic. A request that names providers (the
+	// cf-aig-allowed-providers header or routing.allowedProviders) can still use any
+	// of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled  param.Field[bool]                                    `json:"multiprovider_enabled"`
 	Otel                  param.Field[[]AIGatewayNewParamsOtel]                `json:"otel"`
 	RateLimitingTechnique param.Field[AIGatewayNewParamsRateLimitingTechnique] `json:"rate_limiting_technique"`
 	// Backoff strategy for retry delays
@@ -7484,6 +7545,12 @@ type AIGatewayUpdateParams struct {
 	LogManagementStrategy param.Field[AIGatewayUpdateParamsLogManagementStrategy] `json:"log_management_strategy"`
 	Logpush               param.Field[bool]                                       `json:"logpush"`
 	LogpushPublicKey      param.Field[string]                                     `json:"logpush_public_key"`
+	// Lets requests to a model use every provider that serves it. When off, a model
+	// uses only the providers it launched with, so a provider added later receives
+	// none of its traffic. A request that names providers (the
+	// cf-aig-allowed-providers header or routing.allowedProviders) can still use any
+	// of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled  param.Field[bool]                                       `json:"multiprovider_enabled"`
 	Otel                  param.Field[[]AIGatewayUpdateParamsOtel]                `json:"otel"`
 	RateLimitingTechnique param.Field[AIGatewayUpdateParamsRateLimitingTechnique] `json:"rate_limiting_technique"`
 	// Backoff strategy for retry delays

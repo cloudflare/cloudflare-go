@@ -14,6 +14,37 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
 )
 
+func TestDeviceOverrideCodeNewWithOptionalParams(t *testing.T) {
+	t.Skip("TODO: investigate prism error for invalid security scheme used")
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := cloudflare.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIToken("Sn3lZJTBX6kkg7OdcBUAxOO963GEIyGQqnFTOFYY"),
+		option.WithAPIKey("144c9defac04969c7bfad8efaa8ea194"),
+		option.WithAPIEmail("user@example.com"),
+	)
+	_, err := client.ZeroTrust.Devices.OverrideCodes.New(context.TODO(), zero_trust.DeviceOverrideCodeNewParams{
+		AccountID:     cloudflare.F("account_id"),
+		DurationHours: cloudflare.F(int64(1)),
+		Scope:         cloudflare.F(zero_trust.DeviceOverrideCodeNewParamsScopeAccount),
+		Type:          cloudflare.F(zero_trust.DeviceOverrideCodeNewParamsTypeUninstallProtection),
+		DeviceID:      cloudflare.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+	})
+	if err != nil {
+		var apierr *cloudflare.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
 func TestDeviceOverrideCodeList(t *testing.T) {
 	t.Skip("TODO: investigate prism error for invalid security scheme used")
 	baseURL := "http://localhost:4010"

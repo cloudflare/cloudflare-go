@@ -336,6 +336,7 @@ type ConnectorSnapshotGetResponse struct {
 	Netdevs             []ConnectorSnapshotGetResponseNetdev `json:"netdevs"`
 	// Platform identifier
 	Platform string                              `json:"platform"`
+	Qdiscs   []ConnectorSnapshotGetResponseQdisc `json:"qdiscs"`
 	Routes   []ConnectorSnapshotGetResponseRoute `json:"routes"`
 	// Site identifier
 	SiteID string `json:"site_id"`
@@ -591,6 +592,7 @@ type connectorSnapshotGetResponseJSON struct {
 	Mounts                         apijson.Field
 	Netdevs                        apijson.Field
 	Platform                       apijson.Field
+	Qdiscs                         apijson.Field
 	Routes                         apijson.Field
 	SiteID                         apijson.Field
 	SnmpIcmpInAddrMaskReps         apijson.Field
@@ -999,6 +1001,264 @@ func (r *ConnectorSnapshotGetResponseNetdev) UnmarshalJSON(data []byte) (err err
 }
 
 func (r connectorSnapshotGetResponseNetdevJSON) RawJSON() string {
+	return r.raw
+}
+
+// Snapshot Qdisc
+type ConnectorSnapshotGetResponseQdisc struct {
+	// Bytes currently queued
+	Backlog float64 `json:"backlog" api:"required"`
+	// Total bytes sent
+	Bytes float64 `json:"bytes" api:"required"`
+	// Interface the qdisc is attached to
+	Dev string `json:"dev" api:"required"`
+	// Total packets dropped
+	Drops float64 `json:"drops" api:"required"`
+	// Qdisc handle
+	Handle string `json:"handle" api:"required"`
+	// Kind of qdisc
+	Kind string `json:"kind" api:"required"`
+	// Total times the qdisc was over its limit
+	Overlimits float64 `json:"overlimits" api:"required"`
+	// Total packets sent
+	Packets float64 `json:"packets" api:"required"`
+	// Packets currently queued
+	Qlen float64 `json:"qlen" api:"required"`
+	// Total packets requeued
+	Requeues float64 `json:"requeues" api:"required"`
+	// Snapshot Qdisc CAKE
+	CakeStats ConnectorSnapshotGetResponseQdiscsCakeStats `json:"cake_stats"`
+	// Parent class handle (absent when root)
+	Parent string `json:"parent"`
+	// Set when attached at the root of the interface
+	Root bool                                  `json:"root"`
+	JSON connectorSnapshotGetResponseQdiscJSON `json:"-"`
+}
+
+// connectorSnapshotGetResponseQdiscJSON contains the JSON metadata for the struct
+// [ConnectorSnapshotGetResponseQdisc]
+type connectorSnapshotGetResponseQdiscJSON struct {
+	Backlog     apijson.Field
+	Bytes       apijson.Field
+	Dev         apijson.Field
+	Drops       apijson.Field
+	Handle      apijson.Field
+	Kind        apijson.Field
+	Overlimits  apijson.Field
+	Packets     apijson.Field
+	Qlen        apijson.Field
+	Requeues    apijson.Field
+	CakeStats   apijson.Field
+	Parent      apijson.Field
+	Root        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ConnectorSnapshotGetResponseQdisc) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r connectorSnapshotGetResponseQdiscJSON) RawJSON() string {
+	return r.raw
+}
+
+// Snapshot Qdisc CAKE
+type ConnectorSnapshotGetResponseQdiscsCakeStats struct {
+	// Average offset of the network header within packets (bytes)
+	AvgHdrOffset float64 `json:"avg_hdr_offset" api:"required"`
+	// Estimated link capacity (bytes per second)
+	CapacityEstimate float64 `json:"capacity_estimate" api:"required"`
+	// Largest overhead-adjusted packet seen (bytes)
+	MaxAdjSize float64 `json:"max_adj_size" api:"required"`
+	// Largest network-layer packet seen (bytes)
+	MaxNetworkSize float64 `json:"max_network_size" api:"required"`
+	// Memory limit for queued packets (bytes)
+	MemoryLimit float64 `json:"memory_limit" api:"required"`
+	// Peak memory used by queued packets (bytes)
+	MemoryUsed float64 `json:"memory_used" api:"required"`
+	// Smallest overhead-adjusted packet seen (bytes, 65535 until the first packet
+	// after creation or an overhead change)
+	MinAdjSize float64 `json:"min_adj_size" api:"required"`
+	// Smallest network-layer packet seen (bytes, 65535 until the first packet after
+	// creation or an overhead change)
+	MinNetworkSize float64 `json:"min_network_size" api:"required"`
+	// Snapshot Qdisc CAKE Options
+	Options ConnectorSnapshotGetResponseQdiscsCakeStatsOptions `json:"options" api:"required"`
+	Tins    []ConnectorSnapshotGetResponseQdiscsCakeStatsTin   `json:"tins" api:"required"`
+	JSON    connectorSnapshotGetResponseQdiscsCakeStatsJSON    `json:"-"`
+}
+
+// connectorSnapshotGetResponseQdiscsCakeStatsJSON contains the JSON metadata for
+// the struct [ConnectorSnapshotGetResponseQdiscsCakeStats]
+type connectorSnapshotGetResponseQdiscsCakeStatsJSON struct {
+	AvgHdrOffset     apijson.Field
+	CapacityEstimate apijson.Field
+	MaxAdjSize       apijson.Field
+	MaxNetworkSize   apijson.Field
+	MemoryLimit      apijson.Field
+	MemoryUsed       apijson.Field
+	MinAdjSize       apijson.Field
+	MinNetworkSize   apijson.Field
+	Options          apijson.Field
+	Tins             apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *ConnectorSnapshotGetResponseQdiscsCakeStats) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r connectorSnapshotGetResponseQdiscsCakeStatsJSON) RawJSON() string {
+	return r.raw
+}
+
+// Snapshot Qdisc CAKE Options
+type ConnectorSnapshotGetResponseQdiscsCakeStatsOptions struct {
+	// ACK filter mode
+	AckFilter string `json:"ack_filter" api:"required"`
+	// Shaped rate (bytes per second, 0 when unlimited)
+	Bandwidth float64 `json:"bandwidth" api:"required"`
+	// Diffserv mode
+	Diffserv string `json:"diffserv" api:"required"`
+	// Flow isolation mode
+	Flowmode string `json:"flowmode" api:"required"`
+	// Firewall mark mask used to select a tin
+	Fwmark string `json:"fwmark" api:"required"`
+	// Set when shaping in ingress mode
+	Ingress bool `json:"ingress" api:"required"`
+	// Set when flow isolation uses post-NAT addresses
+	Nat bool `json:"nat" api:"required"`
+	// Per-packet overhead compensation (bytes)
+	Overhead float64 `json:"overhead" api:"required"`
+	// Set when no overhead compensation is applied
+	Raw bool `json:"raw" api:"required"`
+	// Expected round-trip time (microseconds)
+	RTT float64 `json:"rtt" api:"required"`
+	// Set when GSO super-packets are split
+	SplitGso bool `json:"split_gso" api:"required"`
+	// Set when DSCP markings are cleared on egress
+	Wash bool `json:"wash" api:"required"`
+	// ATM cell compensation mode (absent when raw without ATM or PTM compensation)
+	Atm string `json:"atm"`
+	// Automatic rate estimation mode (absent when disabled)
+	Autorate string `json:"autorate"`
+	// Configured memory limit for queued packets (bytes, absent when unset)
+	Memlimit float64 `json:"memlimit"`
+	// Minimum packet size (bytes, absent when unset)
+	Mpu  float64                                                `json:"mpu"`
+	JSON connectorSnapshotGetResponseQdiscsCakeStatsOptionsJSON `json:"-"`
+}
+
+// connectorSnapshotGetResponseQdiscsCakeStatsOptionsJSON contains the JSON
+// metadata for the struct [ConnectorSnapshotGetResponseQdiscsCakeStatsOptions]
+type connectorSnapshotGetResponseQdiscsCakeStatsOptionsJSON struct {
+	AckFilter   apijson.Field
+	Bandwidth   apijson.Field
+	Diffserv    apijson.Field
+	Flowmode    apijson.Field
+	Fwmark      apijson.Field
+	Ingress     apijson.Field
+	Nat         apijson.Field
+	Overhead    apijson.Field
+	Raw         apijson.Field
+	RTT         apijson.Field
+	SplitGso    apijson.Field
+	Wash        apijson.Field
+	Atm         apijson.Field
+	Autorate    apijson.Field
+	Memlimit    apijson.Field
+	Mpu         apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ConnectorSnapshotGetResponseQdiscsCakeStatsOptions) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r connectorSnapshotGetResponseQdiscsCakeStatsOptionsJSON) RawJSON() string {
+	return r.raw
+}
+
+// Snapshot Qdisc CAKE Tin
+type ConnectorSnapshotGetResponseQdiscsCakeStatsTin struct {
+	// Total ACKs dropped by the ACK filter
+	AckDrops float64 `json:"ack_drops" api:"required"`
+	// Average queueing delay (microseconds)
+	AvgDelayUs float64 `json:"avg_delay_us" api:"required"`
+	// Bytes currently queued
+	BacklogBytes float64 `json:"backlog_bytes" api:"required"`
+	// Minimum queueing delay (microseconds)
+	BaseDelayUs float64 `json:"base_delay_us" api:"required"`
+	// Current number of bulk flows
+	BulkFlows float64 `json:"bulk_flows" api:"required"`
+	// Total packets dropped
+	Drops float64 `json:"drops" api:"required"`
+	// Total packets marked with ECN Congestion Experienced
+	EcnMark float64 `json:"ecn_mark" api:"required"`
+	// Bytes each flow may send per scheduling round
+	FlowQuantum float64 `json:"flow_quantum" api:"required"`
+	// AQM interval (microseconds)
+	IntervalUs float64 `json:"interval_us" api:"required"`
+	// Largest packet seen (bytes)
+	MaxPktLen float64 `json:"max_pkt_len" api:"required"`
+	// Peak queueing delay (microseconds)
+	PeakDelayUs float64 `json:"peak_delay_us" api:"required"`
+	// Total bytes sent
+	SentBytes float64 `json:"sent_bytes" api:"required"`
+	// Total packets sent
+	SentPackets float64 `json:"sent_packets" api:"required"`
+	// Current number of sparse flows
+	SparseFlows float64 `json:"sparse_flows" api:"required"`
+	// Target queueing delay (microseconds)
+	TargetUs float64 `json:"target_us" api:"required"`
+	// Rate above which the tin yields to lower-priority tins (bytes per second)
+	ThresholdRate float64 `json:"threshold_rate" api:"required"`
+	// Current number of unresponsive flows
+	UnresponsiveFlows float64 `json:"unresponsive_flows" api:"required"`
+	// Total flow hash collisions
+	WayCollisions float64 `json:"way_collisions" api:"required"`
+	// Total flow hash lookups resolved by set-associative probing
+	WayIndirectHits float64 `json:"way_indirect_hits" api:"required"`
+	// Total flow hash lookups that allocated a new queue
+	WayMisses float64                                            `json:"way_misses" api:"required"`
+	JSON      connectorSnapshotGetResponseQdiscsCakeStatsTinJSON `json:"-"`
+}
+
+// connectorSnapshotGetResponseQdiscsCakeStatsTinJSON contains the JSON metadata
+// for the struct [ConnectorSnapshotGetResponseQdiscsCakeStatsTin]
+type connectorSnapshotGetResponseQdiscsCakeStatsTinJSON struct {
+	AckDrops          apijson.Field
+	AvgDelayUs        apijson.Field
+	BacklogBytes      apijson.Field
+	BaseDelayUs       apijson.Field
+	BulkFlows         apijson.Field
+	Drops             apijson.Field
+	EcnMark           apijson.Field
+	FlowQuantum       apijson.Field
+	IntervalUs        apijson.Field
+	MaxPktLen         apijson.Field
+	PeakDelayUs       apijson.Field
+	SentBytes         apijson.Field
+	SentPackets       apijson.Field
+	SparseFlows       apijson.Field
+	TargetUs          apijson.Field
+	ThresholdRate     apijson.Field
+	UnresponsiveFlows apijson.Field
+	WayCollisions     apijson.Field
+	WayIndirectHits   apijson.Field
+	WayMisses         apijson.Field
+	raw               string
+	ExtraFields       map[string]apijson.Field
+}
+
+func (r *ConnectorSnapshotGetResponseQdiscsCakeStatsTin) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r connectorSnapshotGetResponseQdiscsCakeStatsTinJSON) RawJSON() string {
 	return r.raw
 }
 

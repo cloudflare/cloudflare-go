@@ -14,7 +14,7 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
 )
 
-func TestRiskScoringSummaryGet(t *testing.T) {
+func TestRiskScoringSummaryGetWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -29,7 +29,11 @@ func TestRiskScoringSummaryGet(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.ZeroTrust.RiskScoring.Summary.Get(context.TODO(), zero_trust.RiskScoringSummaryGetParams{
-		AccountID: cloudflare.F("account_id"),
+		AccountID: cloudflare.F("0ee7ea44703746e777422a5a11d797b9"),
+		Direction: cloudflare.F(zero_trust.RiskScoringSummaryGetParamsDirectionAsc),
+		OrderBy:   cloudflare.F(zero_trust.RiskScoringSummaryGetParamsOrderByLastEvent),
+		Page:      cloudflare.F(int64(1)),
+		PerPage:   cloudflare.F(int64(1)),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

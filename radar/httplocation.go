@@ -341,6 +341,13 @@ func (r httpLocationGetResponseTop0JSON) RawJSON() string {
 }
 
 type HTTPLocationGetParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPLocationGetParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -414,6 +421,23 @@ func (r HTTPLocationGetParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type HTTPLocationGetParamsAsCategory string
+
+const (
+	HTTPLocationGetParamsAsCategoryAccessISP           HTTPLocationGetParamsAsCategory = "ACCESS_ISP"
+	HTTPLocationGetParamsAsCategoryHostingCloudContent HTTPLocationGetParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPLocationGetParamsAsCategoryOrganization        HTTPLocationGetParamsAsCategory = "ORGANIZATION"
+	HTTPLocationGetParamsAsCategoryUnclassified        HTTPLocationGetParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPLocationGetParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPLocationGetParamsAsCategoryAccessISP, HTTPLocationGetParamsAsCategoryHostingCloudContent, HTTPLocationGetParamsAsCategoryOrganization, HTTPLocationGetParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
 }
 
 type HTTPLocationGetParamsBotClass string

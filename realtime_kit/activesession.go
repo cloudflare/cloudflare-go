@@ -74,7 +74,8 @@ func (r *ActiveSessionService) GetActiveSession(ctx context.Context, appID strin
 	return res, err
 }
 
-// Kicks all participants from an active session for the given meeting ID.
+// Kicks all participants from an active session for the given meeting ID and ends
+// the session. Participants in connected breakout rooms are kicked as well.
 func (r *ActiveSessionService) KickAllParticipants(ctx context.Context, appID string, meetingID string, body ActiveSessionKickAllParticipantsParams, opts ...option.RequestOption) (res *ActiveSessionKickAllParticipantsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if body.AccountID.Value == "" {
@@ -94,8 +95,8 @@ func (r *ActiveSessionService) KickAllParticipants(ctx context.Context, appID st
 	return res, err
 }
 
-// Kicks one or more participants from an active session using user ID or custom
-// participant ID.
+// Kicks one or more participants from an active session using their participant
+// IDs. Every connection of each participant is removed from the session.
 func (r *ActiveSessionService) KickParticipants(ctx context.Context, appID string, meetingID string, params ActiveSessionKickParticipantsParams, opts ...option.RequestOption) (res *ActiveSessionKickParticipantsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if params.AccountID.Value == "" {
@@ -115,7 +116,8 @@ func (r *ActiveSessionService) KickParticipants(ctx context.Context, appID strin
 	return res, err
 }
 
-// Mutes all participants of an active session for the given meeting ID.
+// Mutes the microphone of all participants of an active session for the given
+// meeting ID.
 func (r *ActiveSessionService) MuteAllParticipants(ctx context.Context, appID string, meetingID string, params ActiveSessionMuteAllParticipantsParams, opts ...option.RequestOption) (res *ActiveSessionMuteAllParticipantsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if params.AccountID.Value == "" {
@@ -135,8 +137,8 @@ func (r *ActiveSessionService) MuteAllParticipants(ctx context.Context, appID st
 	return res, err
 }
 
-// Mutes one or more participants from an active session using user ID or custom
-// participant ID.
+// Mutes the microphone of one or more participants of an active session using
+// their participant IDs.
 func (r *ActiveSessionService) MuteParticipants(ctx context.Context, appID string, meetingID string, params ActiveSessionMuteParticipantsParams, opts ...option.RequestOption) (res *ActiveSessionMuteParticipantsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if params.AccountID.Value == "" {
@@ -339,7 +341,7 @@ type ActiveSessionGetActiveSessionResponseData struct {
 	UpdatedAt     string        `json:"updated_at" api:"required"`
 	BreakoutRooms []interface{} `json:"breakout_rooms"`
 	// timestamp when session ended
-	EndedAt string                                        `json:"ended_at"`
+	EndedAt string                                        `json:"ended_at" api:"nullable"`
 	JSON    activeSessionGetActiveSessionResponseDataJSON `json:"-"`
 }
 
@@ -429,7 +431,8 @@ func (r activeSessionKickAllParticipantsResponseJSON) RawJSON() string {
 }
 
 type ActiveSessionKickAllParticipantsResponseData struct {
-	Action                  string                                           `json:"action"`
+	Action ActiveSessionKickAllParticipantsResponseDataAction `json:"action"`
+	// Number of connections (peers) that were in the session when it was ended.
 	KickedParticipantsCount float64                                          `json:"kicked_participants_count"`
 	JSON                    activeSessionKickAllParticipantsResponseDataJSON `json:"-"`
 }
@@ -449,6 +452,20 @@ func (r *ActiveSessionKickAllParticipantsResponseData) UnmarshalJSON(data []byte
 
 func (r activeSessionKickAllParticipantsResponseDataJSON) RawJSON() string {
 	return r.raw
+}
+
+type ActiveSessionKickAllParticipantsResponseDataAction string
+
+const (
+	ActiveSessionKickAllParticipantsResponseDataActionKickAll ActiveSessionKickAllParticipantsResponseDataAction = "kick-all"
+)
+
+func (r ActiveSessionKickAllParticipantsResponseDataAction) IsKnown() bool {
+	switch r {
+	case ActiveSessionKickAllParticipantsResponseDataActionKickAll:
+		return true
+	}
+	return false
 }
 
 type ActiveSessionKickParticipantsResponse struct {
@@ -475,7 +492,8 @@ func (r activeSessionKickParticipantsResponseJSON) RawJSON() string {
 }
 
 type ActiveSessionKickParticipantsResponseData struct {
-	Action       string                                                 `json:"action"`
+	Action ActiveSessionKickParticipantsResponseDataAction `json:"action"`
+	// Participants the kick was requested for.
 	Participants []ActiveSessionKickParticipantsResponseDataParticipant `json:"participants"`
 	JSON         activeSessionKickParticipantsResponseDataJSON          `json:"-"`
 }
@@ -497,29 +515,30 @@ func (r activeSessionKickParticipantsResponseDataJSON) RawJSON() string {
 	return r.raw
 }
 
+type ActiveSessionKickParticipantsResponseDataAction string
+
+const (
+	ActiveSessionKickParticipantsResponseDataActionKick ActiveSessionKickParticipantsResponseDataAction = "kick"
+)
+
+func (r ActiveSessionKickParticipantsResponseDataAction) IsKnown() bool {
+	switch r {
+	case ActiveSessionKickParticipantsResponseDataActionKick:
+		return true
+	}
+	return false
+}
+
 type ActiveSessionKickParticipantsResponseDataParticipant struct {
-	// ID of the session participant
-	ID        string `json:"id" api:"required"`
-	CreatedAt string `json:"created_at" api:"required"`
-	UpdatedAt string `json:"updated_at" api:"required"`
-	// Email of the session participant.
-	Email string `json:"email"`
-	// Name of the session participant.
-	Name string `json:"name"`
-	// A URL pointing to a picture of the participant.
-	Picture string                                                   `json:"picture"`
-	JSON    activeSessionKickParticipantsResponseDataParticipantJSON `json:"-"`
+	// ID of the participant
+	ID   string                                                   `json:"id" api:"required"`
+	JSON activeSessionKickParticipantsResponseDataParticipantJSON `json:"-"`
 }
 
 // activeSessionKickParticipantsResponseDataParticipantJSON contains the JSON
 // metadata for the struct [ActiveSessionKickParticipantsResponseDataParticipant]
 type activeSessionKickParticipantsResponseDataParticipantJSON struct {
 	ID          apijson.Field
-	CreatedAt   apijson.Field
-	UpdatedAt   apijson.Field
-	Email       apijson.Field
-	Name        apijson.Field
-	Picture     apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -556,7 +575,9 @@ func (r activeSessionMuteAllParticipantsResponseJSON) RawJSON() string {
 }
 
 type ActiveSessionMuteAllParticipantsResponseData struct {
-	Action                 string                                           `json:"action"`
+	Action ActiveSessionMuteAllParticipantsResponseDataAction `json:"action"`
+	// Number of connections (peers) whose microphone was unmuted and has been muted by
+	// this request.
 	MutedParticipantsCount float64                                          `json:"muted_participants_count"`
 	JSON                   activeSessionMuteAllParticipantsResponseDataJSON `json:"-"`
 }
@@ -576,6 +597,20 @@ func (r *ActiveSessionMuteAllParticipantsResponseData) UnmarshalJSON(data []byte
 
 func (r activeSessionMuteAllParticipantsResponseDataJSON) RawJSON() string {
 	return r.raw
+}
+
+type ActiveSessionMuteAllParticipantsResponseDataAction string
+
+const (
+	ActiveSessionMuteAllParticipantsResponseDataActionMuteAll ActiveSessionMuteAllParticipantsResponseDataAction = "mute-all"
+)
+
+func (r ActiveSessionMuteAllParticipantsResponseDataAction) IsKnown() bool {
+	switch r {
+	case ActiveSessionMuteAllParticipantsResponseDataActionMuteAll:
+		return true
+	}
+	return false
 }
 
 type ActiveSessionMuteParticipantsResponse struct {
@@ -602,7 +637,8 @@ func (r activeSessionMuteParticipantsResponseJSON) RawJSON() string {
 }
 
 type ActiveSessionMuteParticipantsResponseData struct {
-	Action       string                                                 `json:"action"`
+	Action ActiveSessionMuteParticipantsResponseDataAction `json:"action"`
+	// Participants the mute was requested for.
 	Participants []ActiveSessionMuteParticipantsResponseDataParticipant `json:"participants"`
 	JSON         activeSessionMuteParticipantsResponseDataJSON          `json:"-"`
 }
@@ -624,29 +660,30 @@ func (r activeSessionMuteParticipantsResponseDataJSON) RawJSON() string {
 	return r.raw
 }
 
+type ActiveSessionMuteParticipantsResponseDataAction string
+
+const (
+	ActiveSessionMuteParticipantsResponseDataActionMute ActiveSessionMuteParticipantsResponseDataAction = "mute"
+)
+
+func (r ActiveSessionMuteParticipantsResponseDataAction) IsKnown() bool {
+	switch r {
+	case ActiveSessionMuteParticipantsResponseDataActionMute:
+		return true
+	}
+	return false
+}
+
 type ActiveSessionMuteParticipantsResponseDataParticipant struct {
-	// ID of the session participant
-	ID        string `json:"id" api:"required"`
-	CreatedAt string `json:"created_at" api:"required"`
-	UpdatedAt string `json:"updated_at" api:"required"`
-	// Email of the session participant.
-	Email string `json:"email"`
-	// Name of the session participant.
-	Name string `json:"name"`
-	// A URL pointing to a picture of the participant.
-	Picture string                                                   `json:"picture"`
-	JSON    activeSessionMuteParticipantsResponseDataParticipantJSON `json:"-"`
+	// ID of the participant
+	ID   string                                                   `json:"id" api:"required"`
+	JSON activeSessionMuteParticipantsResponseDataParticipantJSON `json:"-"`
 }
 
 // activeSessionMuteParticipantsResponseDataParticipantJSON contains the JSON
 // metadata for the struct [ActiveSessionMuteParticipantsResponseDataParticipant]
 type activeSessionMuteParticipantsResponseDataParticipantJSON struct {
 	ID          apijson.Field
-	CreatedAt   apijson.Field
-	UpdatedAt   apijson.Field
-	Email       apijson.Field
-	Name        apijson.Field
-	Picture     apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -688,9 +725,10 @@ type ActiveSessionKickAllParticipantsParams struct {
 
 type ActiveSessionKickParticipantsParams struct {
 	// The account identifier tag.
-	AccountID            param.Field[string]   `path:"account_id" api:"required"`
-	CustomParticipantIDs param.Field[[]string] `json:"custom_participant_ids"`
-	ParticipantIDs       param.Field[[]string] `json:"participant_ids" format:"uuid"`
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// IDs of the participants to kick, as returned when the participants were added to
+	// the meeting.
+	ParticipantIDs param.Field[[]string] `json:"participant_ids" api:"required" format:"uuid"`
 }
 
 func (r ActiveSessionKickParticipantsParams) MarshalJSON() (data []byte, err error) {
@@ -700,7 +738,8 @@ func (r ActiveSessionKickParticipantsParams) MarshalJSON() (data []byte, err err
 type ActiveSessionMuteAllParticipantsParams struct {
 	// The account identifier tag.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
-	// if false, participants won't be able to unmute themselves after they are muted
+	// This field is ignored. Muted participants can unmute themselves if their preset
+	// allows them to produce audio.
 	AllowUnmute param.Field[bool] `json:"allow_unmute"`
 }
 
@@ -710,9 +749,10 @@ func (r ActiveSessionMuteAllParticipantsParams) MarshalJSON() (data []byte, err 
 
 type ActiveSessionMuteParticipantsParams struct {
 	// The account identifier tag.
-	AccountID            param.Field[string]   `path:"account_id" api:"required"`
-	CustomParticipantIDs param.Field[[]string] `json:"custom_participant_ids"`
-	ParticipantIDs       param.Field[[]string] `json:"participant_ids"`
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// IDs of the participants to mute, as returned when the participants were added to
+	// the meeting.
+	ParticipantIDs param.Field[[]string] `json:"participant_ids" api:"required"`
 }
 
 func (r ActiveSessionMuteParticipantsParams) MarshalJSON() (data []byte, err error) {

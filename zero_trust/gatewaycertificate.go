@@ -187,8 +187,11 @@ type GatewayCertificateNewResponse struct {
 	IssuerOrg string `json:"issuer_org"`
 	// Provide the entire issuer field of the certificate (read-only).
 	IssuerRaw string `json:"issuer_raw"`
-	// Indicate the read-only region the certificate authority's key material is pinned
-	// to. Omitted for certificates that were created without a region.
+	// Indicate the read-only Data Localization Suite region the certificate
+	// authority's key material is pinned to. This corresponds to one of the regions
+	// selected for the account via the account region setting
+	// (`GET`/`PUT /accounts/{account_id}/zerotrust/region`). Omitted for certificates
+	// that were created without a region.
 	Region string `json:"region"`
 	// Indicate the read-only certificate type, BYO-PKI (custom) or Gateway-managed.
 	Type       GatewayCertificateNewResponseType `json:"type"`
@@ -282,8 +285,11 @@ type GatewayCertificateListResponse struct {
 	IssuerOrg string `json:"issuer_org"`
 	// Provide the entire issuer field of the certificate (read-only).
 	IssuerRaw string `json:"issuer_raw"`
-	// Indicate the read-only region the certificate authority's key material is pinned
-	// to. Omitted for certificates that were created without a region.
+	// Indicate the read-only Data Localization Suite region the certificate
+	// authority's key material is pinned to. This corresponds to one of the regions
+	// selected for the account via the account region setting
+	// (`GET`/`PUT /accounts/{account_id}/zerotrust/region`). Omitted for certificates
+	// that were created without a region.
 	Region string `json:"region"`
 	// Indicate the read-only certificate type, BYO-PKI (custom) or Gateway-managed.
 	Type       GatewayCertificateListResponseType `json:"type"`
@@ -377,8 +383,11 @@ type GatewayCertificateDeleteResponse struct {
 	IssuerOrg string `json:"issuer_org"`
 	// Provide the entire issuer field of the certificate (read-only).
 	IssuerRaw string `json:"issuer_raw"`
-	// Indicate the read-only region the certificate authority's key material is pinned
-	// to. Omitted for certificates that were created without a region.
+	// Indicate the read-only Data Localization Suite region the certificate
+	// authority's key material is pinned to. This corresponds to one of the regions
+	// selected for the account via the account region setting
+	// (`GET`/`PUT /accounts/{account_id}/zerotrust/region`). Omitted for certificates
+	// that were created without a region.
 	Region string `json:"region"`
 	// Indicate the read-only certificate type, BYO-PKI (custom) or Gateway-managed.
 	Type       GatewayCertificateDeleteResponseType `json:"type"`
@@ -472,8 +481,11 @@ type GatewayCertificateActivateResponse struct {
 	IssuerOrg string `json:"issuer_org"`
 	// Provide the entire issuer field of the certificate (read-only).
 	IssuerRaw string `json:"issuer_raw"`
-	// Indicate the read-only region the certificate authority's key material is pinned
-	// to. Omitted for certificates that were created without a region.
+	// Indicate the read-only Data Localization Suite region the certificate
+	// authority's key material is pinned to. This corresponds to one of the regions
+	// selected for the account via the account region setting
+	// (`GET`/`PUT /accounts/{account_id}/zerotrust/region`). Omitted for certificates
+	// that were created without a region.
 	Region string `json:"region"`
 	// Indicate the read-only certificate type, BYO-PKI (custom) or Gateway-managed.
 	Type       GatewayCertificateActivateResponseType `json:"type"`
@@ -567,8 +579,11 @@ type GatewayCertificateDeactivateResponse struct {
 	IssuerOrg string `json:"issuer_org"`
 	// Provide the entire issuer field of the certificate (read-only).
 	IssuerRaw string `json:"issuer_raw"`
-	// Indicate the read-only region the certificate authority's key material is pinned
-	// to. Omitted for certificates that were created without a region.
+	// Indicate the read-only Data Localization Suite region the certificate
+	// authority's key material is pinned to. This corresponds to one of the regions
+	// selected for the account via the account region setting
+	// (`GET`/`PUT /accounts/{account_id}/zerotrust/region`). Omitted for certificates
+	// that were created without a region.
 	Region string `json:"region"`
 	// Indicate the read-only certificate type, BYO-PKI (custom) or Gateway-managed.
 	Type       GatewayCertificateDeactivateResponseType `json:"type"`
@@ -662,8 +677,11 @@ type GatewayCertificateGetResponse struct {
 	IssuerOrg string `json:"issuer_org"`
 	// Provide the entire issuer field of the certificate (read-only).
 	IssuerRaw string `json:"issuer_raw"`
-	// Indicate the read-only region the certificate authority's key material is pinned
-	// to. Omitted for certificates that were created without a region.
+	// Indicate the read-only Data Localization Suite region the certificate
+	// authority's key material is pinned to. This corresponds to one of the regions
+	// selected for the account via the account region setting
+	// (`GET`/`PUT /accounts/{account_id}/zerotrust/region`). Omitted for certificates
+	// that were created without a region.
 	Region string `json:"region"`
 	// Indicate the read-only certificate type, BYO-PKI (custom) or Gateway-managed.
 	Type       GatewayCertificateGetResponseType `json:"type"`
@@ -739,6 +757,12 @@ func (r GatewayCertificateGetResponseType) IsKnown() bool {
 type GatewayCertificateNewParams struct {
 	// Specify the Cloudflare account identifier.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Pin the generated certificate authority's key material to one of the account's
+	// selected Data Localization Suite regions. **Important**: This field is only
+	// settable during certificate creation. Certificates become immutable after
+	// creation - use the `/activate` and `/deactivate` endpoints to manage certificate
+	// lifecycle.
+	Region param.Field[string] `json:"region"`
 	// Sets the certificate validity period in days (range: 1-10,950 days / ~30 years).
 	// Defaults to 1,825 days (5 years). **Important**: This field is only settable
 	// during the certificate creation. Certificates becomes immutable after creation -

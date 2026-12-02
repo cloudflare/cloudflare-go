@@ -7,11 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/cloudflare/cloudflare-go/v7/custom_hostnames"
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
+	"github.com/cloudflare/cloudflare-go/v7/internal/apiquery"
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
@@ -56,16 +58,16 @@ func (r *KeylessCertificateService) New(ctx context.Context, params KeylessCerti
 }
 
 // List all Keyless SSL configurations for a given zone.
-func (r *KeylessCertificateService) List(ctx context.Context, query KeylessCertificateListParams, opts ...option.RequestOption) (res *pagination.SinglePage[KeylessCertificate], err error) {
+func (r *KeylessCertificateService) List(ctx context.Context, params KeylessCertificateListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[KeylessCertificate], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
-	if query.ZoneID.Value == "" {
+	if params.ZoneID.Value == "" {
 		err = errors.New("missing required zone_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("zones/%s/keyless_certificates", query.ZoneID)
-	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("zones/%s/keyless_certificates", params.ZoneID)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -78,8 +80,8 @@ func (r *KeylessCertificateService) List(ctx context.Context, query KeylessCerti
 }
 
 // List all Keyless SSL configurations for a given zone.
-func (r *KeylessCertificateService) ListAutoPaging(ctx context.Context, query KeylessCertificateListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[KeylessCertificate] {
-	return pagination.NewSinglePageAutoPager(r.List(ctx, query, opts...))
+func (r *KeylessCertificateService) ListAutoPaging(ctx context.Context, params KeylessCertificateListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[KeylessCertificate] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
 }
 
 // Removes a Keyless SSL configuration. SSL connections will no longer use the
@@ -440,6 +442,19 @@ func (r KeylessCertificateNewResponseEnvelopeSuccess) IsKnown() bool {
 type KeylessCertificateListParams struct {
 	// Identifier.
 	ZoneID param.Field[string] `path:"zone_id" api:"required"`
+	// Page number of Keyless SSL configurations, starting at 1.
+	Page param.Field[int64] `query:"page"`
+	// Number of Keyless SSL configurations per page.
+	PerPage param.Field[int64] `query:"per_page"`
+}
+
+// URLQuery serializes [KeylessCertificateListParams]'s query parameters as
+// `url.Values`.
+func (r KeylessCertificateListParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }
 
 type KeylessCertificateDeleteParams struct {

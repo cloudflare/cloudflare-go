@@ -359,15 +359,20 @@ type LogListParams struct {
 	MinTokensOut   param.Field[float64]                `query:"min_tokens_out"`
 	MinTotalTokens param.Field[float64]                `query:"min_total_tokens"`
 	// Model filter.
-	Model               param.Field[string]                        `query:"model"`
-	ModelType           param.Field[string]                        `query:"model_type"`
-	OrderBy             param.Field[LogListParamsOrderBy]          `query:"order_by"`
-	OrderByDirection    param.Field[LogListParamsOrderByDirection] `query:"order_by_direction"`
-	Page                param.Field[int64]                         `query:"page"`
-	PerPage             param.Field[int64]                         `query:"per_page"`
-	Provider            param.Field[string]                        `query:"provider"`
-	RequestContentType  param.Field[string]                        `query:"request_content_type"`
-	ResponseContentType param.Field[string]                        `query:"response_content_type"`
+	Model            param.Field[string]                        `query:"model"`
+	ModelType        param.Field[string]                        `query:"model_type"`
+	OrderBy          param.Field[LogListParamsOrderBy]          `query:"order_by"`
+	OrderByDirection param.Field[LogListParamsOrderByDirection] `query:"order_by_direction"`
+	// Page number, from 1. A high page reads every page before it again. To read
+	// further back in a listing sorted by created_at, ask for page 1 again with a
+	// created_at lt filter set to the created_at of the last log returned. Logs in the
+	// same millisecond as that log can be left out: to include them, set the filter 1
+	// ms later and drop the logs already returned.
+	Page                param.Field[int64]  `query:"page"`
+	PerPage             param.Field[int64]  `query:"per_page"`
+	Provider            param.Field[string] `query:"provider"`
+	RequestContentType  param.Field[string] `query:"request_content_type"`
+	ResponseContentType param.Field[string] `query:"response_content_type"`
 	// Free-text search over log metadata.
 	Search    param.Field[string]    `query:"search"`
 	StartDate param.Field[time.Time] `query:"start_date" format:"date-time"`

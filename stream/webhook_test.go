@@ -30,9 +30,8 @@ func TestWebhookUpdateWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Stream.Webhooks.Update(context.TODO(), stream.WebhookUpdateParams{
-		AccountID:            cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-		BodyNotificationURL1: cloudflare.F("https://example.com"),
-		BodyNotificationURL2: cloudflare.F("https://example.com"),
+		AccountID:       cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		NotificationURL: cloudflare.F("https://example.com"),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

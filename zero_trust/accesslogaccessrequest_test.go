@@ -44,7 +44,7 @@ func TestAccessLogAccessRequestListWithOptionalParams(t *testing.T) {
 		Limit:         cloudflare.F(int64(0)),
 		NonIdentityOp: cloudflare.F(zero_trust.AccessLogAccessRequestListParamsNonIdentityOpEq),
 		Page:          cloudflare.F(int64(0)),
-		PerPage:       cloudflare.F(int64(0)),
+		PerPage:       cloudflare.F(int64(1)),
 		RayIDOp:       cloudflare.F(zero_trust.AccessLogAccessRequestListParamsRayIDOpEq),
 		Since:         cloudflare.F(time.Now()),
 		Until:         cloudflare.F(time.Now()),

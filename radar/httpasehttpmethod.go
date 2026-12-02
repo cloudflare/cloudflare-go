@@ -328,6 +328,13 @@ func (r httpAseHTTPMethodGetResponseTop0JSON) RawJSON() string {
 }
 
 type HTTPAseHTTPMethodGetParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPAseHTTPMethodGetParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -414,6 +421,23 @@ const (
 func (r HTTPAseHTTPMethodGetParamsHTTPVersion) IsKnown() bool {
 	switch r {
 	case HTTPAseHTTPMethodGetParamsHTTPVersionHttPv1, HTTPAseHTTPMethodGetParamsHTTPVersionHttPv2, HTTPAseHTTPMethodGetParamsHTTPVersionHttPv3:
+		return true
+	}
+	return false
+}
+
+type HTTPAseHTTPMethodGetParamsAsCategory string
+
+const (
+	HTTPAseHTTPMethodGetParamsAsCategoryAccessISP           HTTPAseHTTPMethodGetParamsAsCategory = "ACCESS_ISP"
+	HTTPAseHTTPMethodGetParamsAsCategoryHostingCloudContent HTTPAseHTTPMethodGetParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPAseHTTPMethodGetParamsAsCategoryOrganization        HTTPAseHTTPMethodGetParamsAsCategory = "ORGANIZATION"
+	HTTPAseHTTPMethodGetParamsAsCategoryUnclassified        HTTPAseHTTPMethodGetParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPAseHTTPMethodGetParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPAseHTTPMethodGetParamsAsCategoryAccessISP, HTTPAseHTTPMethodGetParamsAsCategoryHostingCloudContent, HTTPAseHTTPMethodGetParamsAsCategoryOrganization, HTTPAseHTTPMethodGetParamsAsCategoryUnclassified:
 		return true
 	}
 	return false

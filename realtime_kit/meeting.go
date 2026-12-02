@@ -367,6 +367,8 @@ type MeetingNewResponseData struct {
 	// Time in seconds, for which a session remains active, after the last participant
 	// has left the meeting.
 	SessionKeepAliveTimeInSecs float64 `json:"session_keep_alive_time_in_secs"`
+	// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+	Sip MeetingNewResponseDataSip `json:"sip" api:"nullable"`
 	// Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 	// `INACTIVE` meeting.
 	Status MeetingNewResponseDataStatus `json:"status"`
@@ -392,6 +394,7 @@ type meetingNewResponseDataJSON struct {
 	RecordOnStart              apijson.Field
 	RecordingConfig            apijson.Field
 	SessionKeepAliveTimeInSecs apijson.Field
+	Sip                        apijson.Field
 	Status                     apijson.Field
 	SummarizeOnEnd             apijson.Field
 	Title                      apijson.Field
@@ -714,6 +717,9 @@ func (r meetingNewResponseDataRecordingConfigRealtimekitBucketConfigJSON) RawJSO
 type MeetingNewResponseDataRecordingConfigStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingNewResponseDataRecordingConfigStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -725,7 +731,9 @@ type MeetingNewResponseDataRecordingConfigStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                            `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                            `json:"secret"`
 	Type   MeetingNewResponseDataRecordingConfigStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                 `json:"username"`
@@ -737,12 +745,14 @@ type MeetingNewResponseDataRecordingConfigStorageConfig struct {
 // metadata for the struct [MeetingNewResponseDataRecordingConfigStorageConfig]
 type meetingNewResponseDataRecordingConfigStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -769,12 +779,16 @@ func (r *MeetingNewResponseDataRecordingConfigStorageConfig) UnmarshalJSON(data 
 // [MeetingNewResponseDataRecordingConfigStorageConfigObject],
 // [MeetingNewResponseDataRecordingConfigStorageConfigObject],
 // [MeetingNewResponseDataRecordingConfigStorageConfigObject],
+// [MeetingNewResponseDataRecordingConfigStorageConfigObject],
+// [MeetingNewResponseDataRecordingConfigStorageConfigObject],
 // [MeetingNewResponseDataRecordingConfigStorageConfigObject].
 func (r MeetingNewResponseDataRecordingConfigStorageConfig) AsUnion() MeetingNewResponseDataRecordingConfigStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by [MeetingNewResponseDataRecordingConfigStorageConfigObject],
+// [MeetingNewResponseDataRecordingConfigStorageConfigObject],
+// [MeetingNewResponseDataRecordingConfigStorageConfigObject],
 // [MeetingNewResponseDataRecordingConfigStorageConfigObject],
 // [MeetingNewResponseDataRecordingConfigStorageConfigObject] or
 // [MeetingNewResponseDataRecordingConfigStorageConfigObject].
@@ -802,10 +816,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(MeetingNewResponseDataRecordingConfigStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingNewResponseDataRecordingConfigStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingNewResponseDataRecordingConfigStorageConfigObject{}),
+		},
 	)
 }
 
 type MeetingNewResponseDataRecordingConfigStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingNewResponseDataRecordingConfigStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -828,6 +853,7 @@ type MeetingNewResponseDataRecordingConfigStorageConfigObject struct {
 // metadata for the struct
 // [MeetingNewResponseDataRecordingConfigStorageConfigObject]
 type meetingNewResponseDataRecordingConfigStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -905,11 +931,12 @@ const (
 	MeetingNewResponseDataRecordingConfigStorageConfigTypeAzure        MeetingNewResponseDataRecordingConfigStorageConfigType = "azure"
 	MeetingNewResponseDataRecordingConfigStorageConfigTypeDigitalocean MeetingNewResponseDataRecordingConfigStorageConfigType = "digitalocean"
 	MeetingNewResponseDataRecordingConfigStorageConfigTypeSftp         MeetingNewResponseDataRecordingConfigStorageConfigType = "sftp"
+	MeetingNewResponseDataRecordingConfigStorageConfigTypeCloudflare   MeetingNewResponseDataRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r MeetingNewResponseDataRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case MeetingNewResponseDataRecordingConfigStorageConfigTypeGcs, MeetingNewResponseDataRecordingConfigStorageConfigTypeAws, MeetingNewResponseDataRecordingConfigStorageConfigTypeAzure, MeetingNewResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingNewResponseDataRecordingConfigStorageConfigTypeSftp:
+	case MeetingNewResponseDataRecordingConfigStorageConfigTypeGcs, MeetingNewResponseDataRecordingConfigStorageConfigTypeAws, MeetingNewResponseDataRecordingConfigStorageConfigTypeAzure, MeetingNewResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingNewResponseDataRecordingConfigStorageConfigTypeSftp, MeetingNewResponseDataRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -1038,6 +1065,35 @@ func (r *MeetingNewResponseDataRecordingConfigVideoConfigWatermarkSize) Unmarsha
 }
 
 func (r meetingNewResponseDataRecordingConfigVideoConfigWatermarkSizeJSON) RawJSON() string {
+	return r.raw
+}
+
+// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+type MeetingNewResponseDataSip struct {
+	// Password for SIP digest authentication. Keep it secret.
+	Password string `json:"password" api:"required"`
+	// SIP URI to dial. Configure it in your SIP provider or PBX.
+	SipURI string `json:"sip_uri" api:"required"`
+	// Username for SIP digest authentication.
+	Username string                        `json:"username" api:"required"`
+	JSON     meetingNewResponseDataSipJSON `json:"-"`
+}
+
+// meetingNewResponseDataSipJSON contains the JSON metadata for the struct
+// [MeetingNewResponseDataSip]
+type meetingNewResponseDataSipJSON struct {
+	Password    apijson.Field
+	SipURI      apijson.Field
+	Username    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *MeetingNewResponseDataSip) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r meetingNewResponseDataSipJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -1315,6 +1371,8 @@ type MeetingGetResponseData struct {
 	// Time in seconds, for which a session remains active, after the last participant
 	// has left the meeting.
 	SessionKeepAliveTimeInSecs float64 `json:"session_keep_alive_time_in_secs"`
+	// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+	Sip MeetingGetResponseDataSip `json:"sip" api:"nullable"`
 	// Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 	// `INACTIVE` meeting.
 	Status MeetingGetResponseDataStatus `json:"status"`
@@ -1339,6 +1397,7 @@ type meetingGetResponseDataJSON struct {
 	RecordOnStart              apijson.Field
 	RecordingConfig            apijson.Field
 	SessionKeepAliveTimeInSecs apijson.Field
+	Sip                        apijson.Field
 	Status                     apijson.Field
 	SummarizeOnEnd             apijson.Field
 	Title                      apijson.Field
@@ -1511,6 +1570,9 @@ func (r meetingGetResponseDataRecordingConfigRealtimekitBucketConfigJSON) RawJSO
 type MeetingGetResponseDataRecordingConfigStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingGetResponseDataRecordingConfigStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -1522,7 +1584,9 @@ type MeetingGetResponseDataRecordingConfigStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                            `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                            `json:"secret"`
 	Type   MeetingGetResponseDataRecordingConfigStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                 `json:"username"`
@@ -1534,12 +1598,14 @@ type MeetingGetResponseDataRecordingConfigStorageConfig struct {
 // metadata for the struct [MeetingGetResponseDataRecordingConfigStorageConfig]
 type meetingGetResponseDataRecordingConfigStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -1566,12 +1632,16 @@ func (r *MeetingGetResponseDataRecordingConfigStorageConfig) UnmarshalJSON(data 
 // [MeetingGetResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetResponseDataRecordingConfigStorageConfigObject],
+// [MeetingGetResponseDataRecordingConfigStorageConfigObject],
+// [MeetingGetResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetResponseDataRecordingConfigStorageConfigObject].
 func (r MeetingGetResponseDataRecordingConfigStorageConfig) AsUnion() MeetingGetResponseDataRecordingConfigStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by [MeetingGetResponseDataRecordingConfigStorageConfigObject],
+// [MeetingGetResponseDataRecordingConfigStorageConfigObject],
+// [MeetingGetResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetResponseDataRecordingConfigStorageConfigObject] or
 // [MeetingGetResponseDataRecordingConfigStorageConfigObject].
@@ -1599,10 +1669,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(MeetingGetResponseDataRecordingConfigStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingGetResponseDataRecordingConfigStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingGetResponseDataRecordingConfigStorageConfigObject{}),
+		},
 	)
 }
 
 type MeetingGetResponseDataRecordingConfigStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingGetResponseDataRecordingConfigStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -1625,6 +1706,7 @@ type MeetingGetResponseDataRecordingConfigStorageConfigObject struct {
 // metadata for the struct
 // [MeetingGetResponseDataRecordingConfigStorageConfigObject]
 type meetingGetResponseDataRecordingConfigStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -1702,11 +1784,12 @@ const (
 	MeetingGetResponseDataRecordingConfigStorageConfigTypeAzure        MeetingGetResponseDataRecordingConfigStorageConfigType = "azure"
 	MeetingGetResponseDataRecordingConfigStorageConfigTypeDigitalocean MeetingGetResponseDataRecordingConfigStorageConfigType = "digitalocean"
 	MeetingGetResponseDataRecordingConfigStorageConfigTypeSftp         MeetingGetResponseDataRecordingConfigStorageConfigType = "sftp"
+	MeetingGetResponseDataRecordingConfigStorageConfigTypeCloudflare   MeetingGetResponseDataRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r MeetingGetResponseDataRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case MeetingGetResponseDataRecordingConfigStorageConfigTypeGcs, MeetingGetResponseDataRecordingConfigStorageConfigTypeAws, MeetingGetResponseDataRecordingConfigStorageConfigTypeAzure, MeetingGetResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingGetResponseDataRecordingConfigStorageConfigTypeSftp:
+	case MeetingGetResponseDataRecordingConfigStorageConfigTypeGcs, MeetingGetResponseDataRecordingConfigStorageConfigTypeAws, MeetingGetResponseDataRecordingConfigStorageConfigTypeAzure, MeetingGetResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingGetResponseDataRecordingConfigStorageConfigTypeSftp, MeetingGetResponseDataRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -1838,6 +1921,35 @@ func (r meetingGetResponseDataRecordingConfigVideoConfigWatermarkSizeJSON) RawJS
 	return r.raw
 }
 
+// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+type MeetingGetResponseDataSip struct {
+	// Password for SIP digest authentication. Keep it secret.
+	Password string `json:"password" api:"required"`
+	// SIP URI to dial. Configure it in your SIP provider or PBX.
+	SipURI string `json:"sip_uri" api:"required"`
+	// Username for SIP digest authentication.
+	Username string                        `json:"username" api:"required"`
+	JSON     meetingGetResponseDataSipJSON `json:"-"`
+}
+
+// meetingGetResponseDataSipJSON contains the JSON metadata for the struct
+// [MeetingGetResponseDataSip]
+type meetingGetResponseDataSipJSON struct {
+	Password    apijson.Field
+	SipURI      apijson.Field
+	Username    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *MeetingGetResponseDataSip) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r meetingGetResponseDataSipJSON) RawJSON() string {
+	return r.raw
+}
+
 // Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 // `INACTIVE` meeting.
 type MeetingGetResponseDataStatus string
@@ -1930,6 +2042,8 @@ type MeetingGetMeetingByIDResponseData struct {
 	// Time in seconds, for which a session remains active, after the last participant
 	// has left the meeting.
 	SessionKeepAliveTimeInSecs float64 `json:"session_keep_alive_time_in_secs"`
+	// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+	Sip MeetingGetMeetingByIDResponseDataSip `json:"sip" api:"nullable"`
 	// Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 	// `INACTIVE` meeting.
 	Status MeetingGetMeetingByIDResponseDataStatus `json:"status"`
@@ -1955,6 +2069,7 @@ type meetingGetMeetingByIDResponseDataJSON struct {
 	RecordOnStart              apijson.Field
 	RecordingConfig            apijson.Field
 	SessionKeepAliveTimeInSecs apijson.Field
+	Sip                        apijson.Field
 	Status                     apijson.Field
 	SummarizeOnEnd             apijson.Field
 	Title                      apijson.Field
@@ -2278,6 +2393,9 @@ func (r meetingGetMeetingByIDResponseDataRecordingConfigRealtimekitBucketConfigJ
 type MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -2289,7 +2407,9 @@ type MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                                       `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                                       `json:"secret"`
 	Type   MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                            `json:"username"`
@@ -2302,12 +2422,14 @@ type MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfig]
 type meetingGetMeetingByIDResponseDataRecordingConfigStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -2335,12 +2457,16 @@ func (r *MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfig) Unmarsha
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject].
 func (r MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfig) AsUnion() MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by
+// [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject] or
@@ -2369,10 +2495,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
+		},
 	)
 }
 
 type MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -2395,6 +2532,7 @@ type MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject struct 
 // the JSON metadata for the struct
 // [MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObject]
 type meetingGetMeetingByIDResponseDataRecordingConfigStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -2472,11 +2610,12 @@ const (
 	MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure        MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigType = "azure"
 	MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigType = "digitalocean"
 	MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp         MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigType = "sftp"
+	MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeCloudflare   MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeGcs, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeAws, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp:
+	case MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeGcs, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeAws, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp, MeetingGetMeetingByIDResponseDataRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -2606,6 +2745,35 @@ func (r *MeetingGetMeetingByIDResponseDataRecordingConfigVideoConfigWatermarkSiz
 }
 
 func (r meetingGetMeetingByIDResponseDataRecordingConfigVideoConfigWatermarkSizeJSON) RawJSON() string {
+	return r.raw
+}
+
+// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+type MeetingGetMeetingByIDResponseDataSip struct {
+	// Password for SIP digest authentication. Keep it secret.
+	Password string `json:"password" api:"required"`
+	// SIP URI to dial. Configure it in your SIP provider or PBX.
+	SipURI string `json:"sip_uri" api:"required"`
+	// Username for SIP digest authentication.
+	Username string                                   `json:"username" api:"required"`
+	JSON     meetingGetMeetingByIDResponseDataSipJSON `json:"-"`
+}
+
+// meetingGetMeetingByIDResponseDataSipJSON contains the JSON metadata for the
+// struct [MeetingGetMeetingByIDResponseDataSip]
+type meetingGetMeetingByIDResponseDataSipJSON struct {
+	Password    apijson.Field
+	SipURI      apijson.Field
+	Username    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *MeetingGetMeetingByIDResponseDataSip) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r meetingGetMeetingByIDResponseDataSipJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -2887,6 +3055,8 @@ type MeetingReplaceMeetingByIDResponseData struct {
 	// Time in seconds, for which a session remains active, after the last participant
 	// has left the meeting.
 	SessionKeepAliveTimeInSecs float64 `json:"session_keep_alive_time_in_secs"`
+	// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+	Sip MeetingReplaceMeetingByIDResponseDataSip `json:"sip" api:"nullable"`
 	// Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 	// `INACTIVE` meeting.
 	Status MeetingReplaceMeetingByIDResponseDataStatus `json:"status"`
@@ -2912,6 +3082,7 @@ type meetingReplaceMeetingByIDResponseDataJSON struct {
 	RecordOnStart              apijson.Field
 	RecordingConfig            apijson.Field
 	SessionKeepAliveTimeInSecs apijson.Field
+	Sip                        apijson.Field
 	Status                     apijson.Field
 	SummarizeOnEnd             apijson.Field
 	Title                      apijson.Field
@@ -3237,6 +3408,9 @@ func (r meetingReplaceMeetingByIDResponseDataRecordingConfigRealtimekitBucketCon
 type MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -3248,7 +3422,9 @@ type MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                                           `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                                           `json:"secret"`
 	Type   MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                                `json:"username"`
@@ -3261,12 +3437,14 @@ type MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfig]
 type meetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -3294,12 +3472,16 @@ func (r *MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfig) Unma
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject].
 func (r MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfig) AsUnion() MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by
+// [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject] or
@@ -3328,10 +3510,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
+		},
 	)
 }
 
 type MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -3354,6 +3547,7 @@ type MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject str
 // contains the JSON metadata for the struct
 // [MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObject]
 type meetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -3431,11 +3625,12 @@ const (
 	MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure        MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigType = "azure"
 	MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigType = "digitalocean"
 	MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp         MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigType = "sftp"
+	MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeCloudflare   MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeGcs, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeAws, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp:
+	case MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeGcs, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeAws, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp, MeetingReplaceMeetingByIDResponseDataRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -3565,6 +3760,35 @@ func (r *MeetingReplaceMeetingByIDResponseDataRecordingConfigVideoConfigWatermar
 }
 
 func (r meetingReplaceMeetingByIDResponseDataRecordingConfigVideoConfigWatermarkSizeJSON) RawJSON() string {
+	return r.raw
+}
+
+// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+type MeetingReplaceMeetingByIDResponseDataSip struct {
+	// Password for SIP digest authentication. Keep it secret.
+	Password string `json:"password" api:"required"`
+	// SIP URI to dial. Configure it in your SIP provider or PBX.
+	SipURI string `json:"sip_uri" api:"required"`
+	// Username for SIP digest authentication.
+	Username string                                       `json:"username" api:"required"`
+	JSON     meetingReplaceMeetingByIDResponseDataSipJSON `json:"-"`
+}
+
+// meetingReplaceMeetingByIDResponseDataSipJSON contains the JSON metadata for the
+// struct [MeetingReplaceMeetingByIDResponseDataSip]
+type meetingReplaceMeetingByIDResponseDataSipJSON struct {
+	Password    apijson.Field
+	SipURI      apijson.Field
+	Username    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *MeetingReplaceMeetingByIDResponseDataSip) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r meetingReplaceMeetingByIDResponseDataSipJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -3760,6 +3984,8 @@ type MeetingUpdateMeetingByIDResponseData struct {
 	// Time in seconds, for which a session remains active, after the last participant
 	// has left the meeting.
 	SessionKeepAliveTimeInSecs float64 `json:"session_keep_alive_time_in_secs"`
+	// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+	Sip MeetingUpdateMeetingByIDResponseDataSip `json:"sip" api:"nullable"`
 	// Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 	// `INACTIVE` meeting.
 	Status MeetingUpdateMeetingByIDResponseDataStatus `json:"status"`
@@ -3785,6 +4011,7 @@ type meetingUpdateMeetingByIDResponseDataJSON struct {
 	RecordOnStart              apijson.Field
 	RecordingConfig            apijson.Field
 	SessionKeepAliveTimeInSecs apijson.Field
+	Sip                        apijson.Field
 	Status                     apijson.Field
 	SummarizeOnEnd             apijson.Field
 	Title                      apijson.Field
@@ -4110,6 +4337,9 @@ func (r meetingUpdateMeetingByIDResponseDataRecordingConfigRealtimekitBucketConf
 type MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 	// This field can have the runtime type of [string], [interface{}].
 	AccessKey interface{} `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -4121,7 +4351,9 @@ type MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 	// SSH destination server port for SFTP type storage medium
 	Port float64 `json:"port"`
 	// This field can have the runtime type of [string], [interface{}].
-	Region interface{}                                                          `json:"region"`
+	Region interface{} `json:"region"`
+	// This field can have the runtime type of [string], [interface{}].
+	Secret interface{}                                                          `json:"secret"`
 	Type   MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigType `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username string                                                               `json:"username"`
@@ -4134,12 +4366,14 @@ type MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfig struct {
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfig]
 type meetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigJSON struct {
 	AccessKey   apijson.Field
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
 	Path        apijson.Field
 	Port        apijson.Field
 	Region      apijson.Field
+	Secret      apijson.Field
 	Type        apijson.Field
 	Username    apijson.Field
 	raw         string
@@ -4167,12 +4401,16 @@ func (r *MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfig) Unmar
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject].
 func (r MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfig) AsUnion() MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigUnion {
 	return r.union
 }
 
 // Union satisfied by
+// [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
+// [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject],
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject] or
@@ -4201,10 +4439,21 @@ func init() {
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
 		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject{}),
+		},
 	)
 }
 
 type MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject struct {
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID string `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObjectAuthMethod `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -4227,6 +4476,7 @@ type MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject stru
 // contains the JSON metadata for the struct
 // [MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObject]
 type meetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigObjectJSON struct {
+	AccountID   apijson.Field
 	AuthMethod  apijson.Field
 	Bucket      apijson.Field
 	Host        apijson.Field
@@ -4304,11 +4554,12 @@ const (
 	MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure        MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigType = "azure"
 	MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigType = "digitalocean"
 	MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp         MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigType = "sftp"
+	MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeCloudflare   MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeGcs, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeAws, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp:
+	case MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeGcs, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeAws, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeAzure, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeDigitalocean, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeSftp, MeetingUpdateMeetingByIDResponseDataRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -4441,6 +4692,35 @@ func (r meetingUpdateMeetingByIDResponseDataRecordingConfigVideoConfigWatermarkS
 	return r.raw
 }
 
+// SIP dial-in details. `null` if SIP is not enabled for the meeting.
+type MeetingUpdateMeetingByIDResponseDataSip struct {
+	// Password for SIP digest authentication. Keep it secret.
+	Password string `json:"password" api:"required"`
+	// SIP URI to dial. Configure it in your SIP provider or PBX.
+	SipURI string `json:"sip_uri" api:"required"`
+	// Username for SIP digest authentication.
+	Username string                                      `json:"username" api:"required"`
+	JSON     meetingUpdateMeetingByIDResponseDataSipJSON `json:"-"`
+}
+
+// meetingUpdateMeetingByIDResponseDataSipJSON contains the JSON metadata for the
+// struct [MeetingUpdateMeetingByIDResponseDataSip]
+type meetingUpdateMeetingByIDResponseDataSipJSON struct {
+	Password    apijson.Field
+	SipURI      apijson.Field
+	Username    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *MeetingUpdateMeetingByIDResponseDataSip) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r meetingUpdateMeetingByIDResponseDataSipJSON) RawJSON() string {
+	return r.raw
+}
+
 // Whether the meeting is `ACTIVE` or `INACTIVE`. Users will not be able to join an
 // `INACTIVE` meeting.
 type MeetingUpdateMeetingByIDResponseDataStatus string
@@ -4464,6 +4744,9 @@ type MeetingNewParams struct {
 	// The AI Config allows you to customize the behavior of meeting transcriptions and
 	// summaries
 	AIConfig param.Field[MeetingNewParamsAIConfig] `json:"ai_config"`
+	// Lets phones and SIP systems dial in to the meeting. The response includes the
+	// SIP URI and credentials in `sip`. Ignored when replacing a meeting with `PUT`.
+	EnableSip param.Field[bool] `json:"enable_sip"`
 	// Specifies if the meeting should start getting livestreamed on start.
 	LiveStreamOnStart param.Field[bool] `json:"live_stream_on_start"`
 	// If a meeting is set to persist_chat, meeting chat would remain for a week within
@@ -4691,6 +4974,9 @@ func (r MeetingNewParamsRecordingConfigRealtimekitBucketConfig) MarshalJSON() (d
 
 type MeetingNewParamsRecordingConfigStorageConfig struct {
 	AccessKey param.Field[interface{}] `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID param.Field[string] `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod param.Field[MeetingNewParamsRecordingConfigStorageConfigAuthMethod] `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -4707,12 +4993,10 @@ type MeetingNewParamsRecordingConfigStorageConfig struct {
 	Port param.Field[float64] `json:"port"`
 	// Private key used to login to destination SSH server for SFTP type storage
 	// medium, when auth_method used is "KEY"
-	PrivateKey param.Field[string]      `json:"private_key"`
-	Region     param.Field[interface{}] `json:"region"`
-	// Secret key of the storage medium. Similar to `access_key`, it is only writeable
-	// by clients, not readable.
-	Secret param.Field[string]                                           `json:"secret"`
-	Type   param.Field[MeetingNewParamsRecordingConfigStorageConfigType] `json:"type"`
+	PrivateKey param.Field[string]                                           `json:"private_key"`
+	Region     param.Field[interface{}]                                      `json:"region"`
+	Secret     param.Field[interface{}]                                      `json:"secret"`
+	Type       param.Field[MeetingNewParamsRecordingConfigStorageConfigType] `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username param.Field[string] `json:"username"`
 }
@@ -4728,6 +5012,8 @@ func (r MeetingNewParamsRecordingConfigStorageConfig) implementsMeetingNewParams
 // [realtime_kit.MeetingNewParamsRecordingConfigStorageConfigObject],
 // [realtime_kit.MeetingNewParamsRecordingConfigStorageConfigObject],
 // [realtime_kit.MeetingNewParamsRecordingConfigStorageConfigObject],
+// [realtime_kit.MeetingNewParamsRecordingConfigStorageConfigObject],
+// [realtime_kit.MeetingNewParamsRecordingConfigStorageConfigObject],
 // [MeetingNewParamsRecordingConfigStorageConfig].
 type MeetingNewParamsRecordingConfigStorageConfigUnion interface {
 	implementsMeetingNewParamsRecordingConfigStorageConfigUnion()
@@ -4739,6 +5025,9 @@ type MeetingNewParamsRecordingConfigStorageConfigObject struct {
 	//
 	// Note that this field is not readable by clients, only writeable.
 	AccessKey param.Field[string] `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID param.Field[string] `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod param.Field[MeetingNewParamsRecordingConfigStorageConfigObjectAuthMethod] `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -4758,8 +5047,8 @@ type MeetingNewParamsRecordingConfigStorageConfigObject struct {
 	PrivateKey param.Field[string] `json:"private_key"`
 	// Region of the storage medium.
 	Region param.Field[string] `json:"region"`
-	// Secret key of the storage medium. Similar to `access_key`, it is only writeable
-	// by clients, not readable.
+	// Secret key of the storage medium. Required for `aws` storage. Similar to
+	// `access_key`, it is only writeable by clients, not readable.
 	Secret param.Field[string]                                                 `json:"secret"`
 	Type   param.Field[MeetingNewParamsRecordingConfigStorageConfigObjectType] `json:"type"`
 	// SSH destination server username for SFTP type storage medium
@@ -4827,11 +5116,12 @@ const (
 	MeetingNewParamsRecordingConfigStorageConfigTypeAzure        MeetingNewParamsRecordingConfigStorageConfigType = "azure"
 	MeetingNewParamsRecordingConfigStorageConfigTypeDigitalocean MeetingNewParamsRecordingConfigStorageConfigType = "digitalocean"
 	MeetingNewParamsRecordingConfigStorageConfigTypeSftp         MeetingNewParamsRecordingConfigStorageConfigType = "sftp"
+	MeetingNewParamsRecordingConfigStorageConfigTypeCloudflare   MeetingNewParamsRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r MeetingNewParamsRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case MeetingNewParamsRecordingConfigStorageConfigTypeGcs, MeetingNewParamsRecordingConfigStorageConfigTypeAws, MeetingNewParamsRecordingConfigStorageConfigTypeAzure, MeetingNewParamsRecordingConfigStorageConfigTypeDigitalocean, MeetingNewParamsRecordingConfigStorageConfigTypeSftp:
+	case MeetingNewParamsRecordingConfigStorageConfigTypeGcs, MeetingNewParamsRecordingConfigStorageConfigTypeAws, MeetingNewParamsRecordingConfigStorageConfigTypeAzure, MeetingNewParamsRecordingConfigStorageConfigTypeDigitalocean, MeetingNewParamsRecordingConfigStorageConfigTypeSftp, MeetingNewParamsRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -5075,6 +5365,9 @@ type MeetingReplaceMeetingByIDParams struct {
 	// The AI Config allows you to customize the behavior of meeting transcriptions and
 	// summaries
 	AIConfig param.Field[MeetingReplaceMeetingByIDParamsAIConfig] `json:"ai_config"`
+	// Lets phones and SIP systems dial in to the meeting. The response includes the
+	// SIP URI and credentials in `sip`. Ignored when replacing a meeting with `PUT`.
+	EnableSip param.Field[bool] `json:"enable_sip"`
 	// Specifies if the meeting should start getting livestreamed on start.
 	LiveStreamOnStart param.Field[bool] `json:"live_stream_on_start"`
 	// If a meeting is set to persist_chat, meeting chat would remain for a week within
@@ -5302,6 +5595,9 @@ func (r MeetingReplaceMeetingByIDParamsRecordingConfigRealtimekitBucketConfig) M
 
 type MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfig struct {
 	AccessKey param.Field[interface{}] `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID param.Field[string] `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod param.Field[MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigAuthMethod] `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -5318,12 +5614,10 @@ type MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfig struct {
 	Port param.Field[float64] `json:"port"`
 	// Private key used to login to destination SSH server for SFTP type storage
 	// medium, when auth_method used is "KEY"
-	PrivateKey param.Field[string]      `json:"private_key"`
-	Region     param.Field[interface{}] `json:"region"`
-	// Secret key of the storage medium. Similar to `access_key`, it is only writeable
-	// by clients, not readable.
-	Secret param.Field[string]                                                          `json:"secret"`
-	Type   param.Field[MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigType] `json:"type"`
+	PrivateKey param.Field[string]                                                          `json:"private_key"`
+	Region     param.Field[interface{}]                                                     `json:"region"`
+	Secret     param.Field[interface{}]                                                     `json:"secret"`
+	Type       param.Field[MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigType] `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username param.Field[string] `json:"username"`
 }
@@ -5340,6 +5634,8 @@ func (r MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfig) implementsM
 // [realtime_kit.MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObject],
 // [realtime_kit.MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObject],
 // [realtime_kit.MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObject],
+// [realtime_kit.MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObject],
+// [realtime_kit.MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObject],
 // [MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfig].
 type MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigUnion interface {
 	implementsMeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigUnion()
@@ -5351,6 +5647,9 @@ type MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObject struct {
 	//
 	// Note that this field is not readable by clients, only writeable.
 	AccessKey param.Field[string] `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID param.Field[string] `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod param.Field[MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObjectAuthMethod] `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -5370,8 +5669,8 @@ type MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObject struct {
 	PrivateKey param.Field[string] `json:"private_key"`
 	// Region of the storage medium.
 	Region param.Field[string] `json:"region"`
-	// Secret key of the storage medium. Similar to `access_key`, it is only writeable
-	// by clients, not readable.
+	// Secret key of the storage medium. Required for `aws` storage. Similar to
+	// `access_key`, it is only writeable by clients, not readable.
 	Secret param.Field[string]                                                                `json:"secret"`
 	Type   param.Field[MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigObjectType] `json:"type"`
 	// SSH destination server username for SFTP type storage medium
@@ -5439,11 +5738,12 @@ const (
 	MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeAzure        MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigType = "azure"
 	MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeDigitalocean MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigType = "digitalocean"
 	MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeSftp         MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigType = "sftp"
+	MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeCloudflare   MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeGcs, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeAws, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeAzure, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeDigitalocean, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeSftp:
+	case MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeGcs, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeAws, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeAzure, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeDigitalocean, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeSftp, MeetingReplaceMeetingByIDParamsRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false
@@ -5555,6 +5855,10 @@ type MeetingUpdateMeetingByIDParams struct {
 	// The AI Config allows you to customize the behavior of meeting transcriptions and
 	// summaries
 	AIConfig param.Field[MeetingUpdateMeetingByIDParamsAIConfig] `json:"ai_config"`
+	// Turns SIP dial-in on or off. Turning it off deletes the SIP URI and credentials;
+	// calls already in progress continue. Turning it on again creates a new SIP URI
+	// and credentials.
+	EnableSip param.Field[bool] `json:"enable_sip"`
 	// Specifies if the meeting should start getting livestreamed on start.
 	LiveStreamOnStart param.Field[bool] `json:"live_stream_on_start"`
 	// If a meeting is updated to persist_chat, meeting chat would remain for a week
@@ -5785,6 +6089,9 @@ func (r MeetingUpdateMeetingByIDParamsRecordingConfigRealtimekitBucketConfig) Ma
 
 type MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfig struct {
 	AccessKey param.Field[interface{}] `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID param.Field[string] `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod param.Field[MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigAuthMethod] `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -5801,12 +6108,10 @@ type MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfig struct {
 	Port param.Field[float64] `json:"port"`
 	// Private key used to login to destination SSH server for SFTP type storage
 	// medium, when auth_method used is "KEY"
-	PrivateKey param.Field[string]      `json:"private_key"`
-	Region     param.Field[interface{}] `json:"region"`
-	// Secret key of the storage medium. Similar to `access_key`, it is only writeable
-	// by clients, not readable.
-	Secret param.Field[string]                                                         `json:"secret"`
-	Type   param.Field[MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigType] `json:"type"`
+	PrivateKey param.Field[string]                                                         `json:"private_key"`
+	Region     param.Field[interface{}]                                                    `json:"region"`
+	Secret     param.Field[interface{}]                                                    `json:"secret"`
+	Type       param.Field[MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigType] `json:"type"`
 	// SSH destination server username for SFTP type storage medium
 	Username param.Field[string] `json:"username"`
 }
@@ -5823,6 +6128,8 @@ func (r MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfig) implementsMe
 // [realtime_kit.MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObject],
 // [realtime_kit.MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObject],
 // [realtime_kit.MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObject],
+// [realtime_kit.MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObject],
+// [realtime_kit.MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObject],
 // [MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfig].
 type MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigUnion interface {
 	implementsMeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigUnion()
@@ -5834,6 +6141,9 @@ type MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObject struct {
 	//
 	// Note that this field is not readable by clients, only writeable.
 	AccessKey param.Field[string] `json:"access_key"`
+	// Cloudflare account ID, a 32-character hexadecimal string. Required for
+	// `cloudflare` storage.
+	AccountID param.Field[string] `json:"account_id"`
 	// Authentication method used for "sftp" type storage medium
 	AuthMethod param.Field[MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObjectAuthMethod] `json:"auth_method"`
 	// Name of the storage medium's bucket.
@@ -5853,8 +6163,8 @@ type MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObject struct {
 	PrivateKey param.Field[string] `json:"private_key"`
 	// Region of the storage medium.
 	Region param.Field[string] `json:"region"`
-	// Secret key of the storage medium. Similar to `access_key`, it is only writeable
-	// by clients, not readable.
+	// Secret key of the storage medium. Required for `aws` storage. Similar to
+	// `access_key`, it is only writeable by clients, not readable.
 	Secret param.Field[string]                                                               `json:"secret"`
 	Type   param.Field[MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigObjectType] `json:"type"`
 	// SSH destination server username for SFTP type storage medium
@@ -5922,11 +6232,12 @@ const (
 	MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeAzure        MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigType = "azure"
 	MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeDigitalocean MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigType = "digitalocean"
 	MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeSftp         MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigType = "sftp"
+	MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeCloudflare   MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigType = "cloudflare"
 )
 
 func (r MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigType) IsKnown() bool {
 	switch r {
-	case MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeGcs, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeAws, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeAzure, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeDigitalocean, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeSftp:
+	case MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeGcs, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeAws, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeAzure, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeDigitalocean, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeSftp, MeetingUpdateMeetingByIDParamsRecordingConfigStorageConfigTypeCloudflare:
 		return true
 	}
 	return false

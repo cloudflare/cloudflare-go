@@ -500,6 +500,8 @@ func (r VersionGraphResponseGraphWorkflowFunctionsType) IsKnown() bool {
 	return false
 }
 
+// A step.runner() call (managed CI): a shell command run in a container as one
+// durable step.
 type VersionGraphResponseGraphWorkflowNode struct {
 	Type VersionGraphResponseGraphWorkflowNodesType `json:"type" api:"required"`
 	// This field can have the runtime type of
@@ -515,13 +517,15 @@ type VersionGraphResponseGraphWorkflowNode struct {
 	Discriminant string      `json:"discriminant"`
 	// This field can have the runtime type of
 	// [VersionGraphResponseGraphWorkflowNodesObjectDurationUnion].
-	Duration interface{} `json:"duration"`
+	Duration   interface{} `json:"duration"`
+	Entrypoint string      `json:"entrypoint" api:"nullable"`
 	// This field can have the runtime type of
 	// [VersionGraphResponseGraphWorkflowNodesObjectFinallyBlock].
 	FinallyBlock interface{} `json:"finally_block"`
 	// This field can have the runtime type of
 	// [map[string]VersionGraphResponseGraphWorkflowNodesObjectFunction].
-	Functions interface{} `json:"functions"`
+	Functions    interface{} `json:"functions"`
+	IsolationKey string      `json:"isolation_key" api:"nullable"`
 	// Parallel execution strategy.
 	Kind VersionGraphResponseGraphWorkflowNodesKind `json:"kind"`
 	Name string                                     `json:"name"`
@@ -553,8 +557,10 @@ type versionGraphResponseGraphWorkflowNodeJSON struct {
 	Config       apijson.Field
 	Discriminant apijson.Field
 	Duration     apijson.Field
+	Entrypoint   apijson.Field
 	FinallyBlock apijson.Field
 	Functions    apijson.Field
+	IsolationKey apijson.Field
 	Kind         apijson.Field
 	Name         apijson.Field
 	Nodes        apijson.Field
@@ -598,12 +604,19 @@ func (r *VersionGraphResponseGraphWorkflowNode) UnmarshalJSON(data []byte) (err 
 // [VersionGraphResponseGraphWorkflowNodesObject],
 // [VersionGraphResponseGraphWorkflowNodesObject],
 // [VersionGraphResponseGraphWorkflowNodesObject],
+// [VersionGraphResponseGraphWorkflowNodesObject],
+// [VersionGraphResponseGraphWorkflowNodesObject],
 // [VersionGraphResponseGraphWorkflowNodesObject].
 func (r VersionGraphResponseGraphWorkflowNode) AsUnion() VersionGraphResponseGraphWorkflowNodesUnion {
 	return r.union
 }
 
+// A step.runner() call (managed CI): a shell command run in a container as one
+// durable step.
+//
 // Union satisfied by [VersionGraphResponseGraphWorkflowNodesObject],
+// [VersionGraphResponseGraphWorkflowNodesObject],
+// [VersionGraphResponseGraphWorkflowNodesObject],
 // [VersionGraphResponseGraphWorkflowNodesObject],
 // [VersionGraphResponseGraphWorkflowNodesObject],
 // [VersionGraphResponseGraphWorkflowNodesObject],
@@ -625,6 +638,14 @@ func init() {
 	apijson.RegisterUnion(
 		reflect.TypeOf((*VersionGraphResponseGraphWorkflowNodesUnion)(nil)).Elem(),
 		"",
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(VersionGraphResponseGraphWorkflowNodesObject{}),
+		},
+		apijson.UnionVariant{
+			TypeFilter: gjson.JSON,
+			Type:       reflect.TypeOf(VersionGraphResponseGraphWorkflowNodesObject{}),
+		},
 		apijson.UnionVariant{
 			TypeFilter: gjson.JSON,
 			Type:       reflect.TypeOf(VersionGraphResponseGraphWorkflowNodesObject{}),
@@ -760,6 +781,8 @@ const (
 	VersionGraphResponseGraphWorkflowNodesTypeStepDo           VersionGraphResponseGraphWorkflowNodesType = "step_do"
 	VersionGraphResponseGraphWorkflowNodesTypeStepWaitForEvent VersionGraphResponseGraphWorkflowNodesType = "step_wait_for_event"
 	VersionGraphResponseGraphWorkflowNodesTypeStepSleepUntil   VersionGraphResponseGraphWorkflowNodesType = "step_sleep_until"
+	VersionGraphResponseGraphWorkflowNodesTypeStepRunner       VersionGraphResponseGraphWorkflowNodesType = "step_runner"
+	VersionGraphResponseGraphWorkflowNodesTypeStepDynamic      VersionGraphResponseGraphWorkflowNodesType = "step_dynamic"
 	VersionGraphResponseGraphWorkflowNodesTypeLoop             VersionGraphResponseGraphWorkflowNodesType = "loop"
 	VersionGraphResponseGraphWorkflowNodesTypeParallel         VersionGraphResponseGraphWorkflowNodesType = "parallel"
 	VersionGraphResponseGraphWorkflowNodesTypeTry              VersionGraphResponseGraphWorkflowNodesType = "try"
@@ -774,7 +797,7 @@ const (
 
 func (r VersionGraphResponseGraphWorkflowNodesType) IsKnown() bool {
 	switch r {
-	case VersionGraphResponseGraphWorkflowNodesTypeStepSleep, VersionGraphResponseGraphWorkflowNodesTypeStepDo, VersionGraphResponseGraphWorkflowNodesTypeStepWaitForEvent, VersionGraphResponseGraphWorkflowNodesTypeStepSleepUntil, VersionGraphResponseGraphWorkflowNodesTypeLoop, VersionGraphResponseGraphWorkflowNodesTypeParallel, VersionGraphResponseGraphWorkflowNodesTypeTry, VersionGraphResponseGraphWorkflowNodesTypeBlock, VersionGraphResponseGraphWorkflowNodesTypeIf, VersionGraphResponseGraphWorkflowNodesTypeSwitch, VersionGraphResponseGraphWorkflowNodesTypeStart, VersionGraphResponseGraphWorkflowNodesTypeFunctionCall, VersionGraphResponseGraphWorkflowNodesTypeFunctionDef, VersionGraphResponseGraphWorkflowNodesTypeBreak:
+	case VersionGraphResponseGraphWorkflowNodesTypeStepSleep, VersionGraphResponseGraphWorkflowNodesTypeStepDo, VersionGraphResponseGraphWorkflowNodesTypeStepWaitForEvent, VersionGraphResponseGraphWorkflowNodesTypeStepSleepUntil, VersionGraphResponseGraphWorkflowNodesTypeStepRunner, VersionGraphResponseGraphWorkflowNodesTypeStepDynamic, VersionGraphResponseGraphWorkflowNodesTypeLoop, VersionGraphResponseGraphWorkflowNodesTypeParallel, VersionGraphResponseGraphWorkflowNodesTypeTry, VersionGraphResponseGraphWorkflowNodesTypeBlock, VersionGraphResponseGraphWorkflowNodesTypeIf, VersionGraphResponseGraphWorkflowNodesTypeSwitch, VersionGraphResponseGraphWorkflowNodesTypeStart, VersionGraphResponseGraphWorkflowNodesTypeFunctionCall, VersionGraphResponseGraphWorkflowNodesTypeFunctionDef, VersionGraphResponseGraphWorkflowNodesTypeBreak:
 		return true
 	}
 	return false

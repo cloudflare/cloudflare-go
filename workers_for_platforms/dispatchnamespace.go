@@ -55,6 +55,27 @@ func (r *DispatchNamespaceService) New(ctx context.Context, params DispatchNames
 	return res, nil
 }
 
+// Update a Workers for Platforms dispatch namespace.
+func (r *DispatchNamespaceService) Update(ctx context.Context, dispatchNamespace string, params DispatchNamespaceUpdateParams, opts ...option.RequestOption) (res *DispatchNamespaceUpdateResponse, err error) {
+	var env DispatchNamespaceUpdateResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if dispatchNamespace == "" {
+		err = errors.New("missing required dispatch_namespace parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/workers/dispatch/namespaces/%s", params.AccountID, dispatchNamespace)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, params, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
 // Fetch a list of Workers for Platforms dispatch namespaces.
 func (r *DispatchNamespaceService) List(ctx context.Context, query DispatchNamespaceListParams, opts ...option.RequestOption) (res *pagination.SinglePage[DispatchNamespaceListResponse], err error) {
 	var raw *http.Response
@@ -96,6 +117,28 @@ func (r *DispatchNamespaceService) Delete(ctx context.Context, dispatchNamespace
 	}
 	path := fmt.Sprintf("accounts/%s/workers/dispatch/namespaces/%s", body.AccountID, dispatchNamespace)
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
+// Patch a Workers for Platforms dispatch namespace. Omitted fields are left
+// unchanged.
+func (r *DispatchNamespaceService) Edit(ctx context.Context, dispatchNamespace string, params DispatchNamespaceEditParams, opts ...option.RequestOption) (res *DispatchNamespaceEditResponse, err error) {
+	var env DispatchNamespaceEditResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if dispatchNamespace == "" {
+		err = errors.New("missing required dispatch_namespace parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/workers/dispatch/namespaces/%s", params.AccountID, dispatchNamespace)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, params, &env, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -171,6 +214,53 @@ func (r dispatchNamespaceNewResponseJSON) RawJSON() string {
 	return r.raw
 }
 
+type DispatchNamespaceUpdateResponse struct {
+	// Identifier.
+	CreatedBy string `json:"created_by"`
+	// When the script was created.
+	CreatedOn time.Time `json:"created_on" format:"date-time"`
+	// Identifier.
+	ModifiedBy string `json:"modified_by"`
+	// When the script was last modified.
+	ModifiedOn time.Time `json:"modified_on" format:"date-time"`
+	// API Resource UUID tag.
+	NamespaceID string `json:"namespace_id"`
+	// Name of the Workers for Platforms dispatch namespace.
+	NamespaceName string `json:"namespace_name"`
+	// The current number of scripts in this Dispatch Namespace.
+	ScriptCount int64 `json:"script_count"`
+	// Whether the Workers in the namespace are executed in a "trusted" manner. When a
+	// Worker is trusted, it has access to the shared caches for the zone in the Cache
+	// API, and has access to the `request.cf` object on incoming Requests. When a
+	// Worker is untrusted, caches are not shared across the zone, and `request.cf` is
+	// undefined. By default, Workers in a namespace are "untrusted".
+	TrustedWorkers bool                                `json:"trusted_workers"`
+	JSON           dispatchNamespaceUpdateResponseJSON `json:"-"`
+}
+
+// dispatchNamespaceUpdateResponseJSON contains the JSON metadata for the struct
+// [DispatchNamespaceUpdateResponse]
+type dispatchNamespaceUpdateResponseJSON struct {
+	CreatedBy      apijson.Field
+	CreatedOn      apijson.Field
+	ModifiedBy     apijson.Field
+	ModifiedOn     apijson.Field
+	NamespaceID    apijson.Field
+	NamespaceName  apijson.Field
+	ScriptCount    apijson.Field
+	TrustedWorkers apijson.Field
+	raw            string
+	ExtraFields    map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceUpdateResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceUpdateResponseJSON) RawJSON() string {
+	return r.raw
+}
+
 type DispatchNamespaceListResponse struct {
 	// Identifier.
 	CreatedBy string `json:"created_by"`
@@ -219,6 +309,53 @@ func (r dispatchNamespaceListResponseJSON) RawJSON() string {
 }
 
 type DispatchNamespaceDeleteResponse = interface{}
+
+type DispatchNamespaceEditResponse struct {
+	// Identifier.
+	CreatedBy string `json:"created_by"`
+	// When the script was created.
+	CreatedOn time.Time `json:"created_on" format:"date-time"`
+	// Identifier.
+	ModifiedBy string `json:"modified_by"`
+	// When the script was last modified.
+	ModifiedOn time.Time `json:"modified_on" format:"date-time"`
+	// API Resource UUID tag.
+	NamespaceID string `json:"namespace_id"`
+	// Name of the Workers for Platforms dispatch namespace.
+	NamespaceName string `json:"namespace_name"`
+	// The current number of scripts in this Dispatch Namespace.
+	ScriptCount int64 `json:"script_count"`
+	// Whether the Workers in the namespace are executed in a "trusted" manner. When a
+	// Worker is trusted, it has access to the shared caches for the zone in the Cache
+	// API, and has access to the `request.cf` object on incoming Requests. When a
+	// Worker is untrusted, caches are not shared across the zone, and `request.cf` is
+	// undefined. By default, Workers in a namespace are "untrusted".
+	TrustedWorkers bool                              `json:"trusted_workers"`
+	JSON           dispatchNamespaceEditResponseJSON `json:"-"`
+}
+
+// dispatchNamespaceEditResponseJSON contains the JSON metadata for the struct
+// [DispatchNamespaceEditResponse]
+type dispatchNamespaceEditResponseJSON struct {
+	CreatedBy      apijson.Field
+	CreatedOn      apijson.Field
+	ModifiedBy     apijson.Field
+	ModifiedOn     apijson.Field
+	NamespaceID    apijson.Field
+	NamespaceName  apijson.Field
+	ScriptCount    apijson.Field
+	TrustedWorkers apijson.Field
+	raw            string
+	ExtraFields    map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceEditResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceEditResponseJSON) RawJSON() string {
+	return r.raw
+}
 
 type DispatchNamespaceGetResponse struct {
 	// Identifier.
@@ -272,6 +409,12 @@ type DispatchNamespaceNewParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
 	// The name of the dispatch namespace.
 	Name param.Field[string] `json:"name"`
+	// Whether the Workers in the namespace are executed in a "trusted" manner. When a
+	// Worker is trusted, it has access to the shared caches for the zone in the Cache
+	// API, and has access to the `request.cf` object on incoming Requests. When a
+	// Worker is untrusted, caches are not shared across the zone, and `request.cf` is
+	// undefined. By default, Workers in a namespace are "untrusted".
+	TrustedWorkers param.Field[bool] `json:"trusted_workers"`
 }
 
 func (r DispatchNamespaceNewParams) MarshalJSON() (data []byte, err error) {
@@ -412,6 +555,163 @@ const (
 func (r DispatchNamespaceNewResponseEnvelopeSuccess) IsKnown() bool {
 	switch r {
 	case DispatchNamespaceNewResponseEnvelopeSuccessTrue:
+		return true
+	}
+	return false
+}
+
+type DispatchNamespaceUpdateParams struct {
+	// Identifier.
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// The name of the dispatch namespace. Must match the namespace's current name.
+	// Dispatch namespaces cannot be renamed.
+	Name param.Field[string] `json:"name"`
+	// Whether the Workers in the namespace are executed in a "trusted" manner. When a
+	// Worker is trusted, it has access to the shared caches for the zone in the Cache
+	// API, and has access to the `request.cf` object on incoming Requests. When a
+	// Worker is untrusted, caches are not shared across the zone, and `request.cf` is
+	// undefined. By default, Workers in a namespace are "untrusted".
+	TrustedWorkers param.Field[bool] `json:"trusted_workers"`
+}
+
+func (r DispatchNamespaceUpdateParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+type DispatchNamespaceUpdateResponseEnvelope struct {
+	Errors   []DispatchNamespaceUpdateResponseEnvelopeErrors   `json:"errors" api:"required"`
+	Messages []DispatchNamespaceUpdateResponseEnvelopeMessages `json:"messages" api:"required"`
+	// Whether the API call was successful.
+	Success DispatchNamespaceUpdateResponseEnvelopeSuccess `json:"success" api:"required"`
+	Result  DispatchNamespaceUpdateResponse                `json:"result"`
+	JSON    dispatchNamespaceUpdateResponseEnvelopeJSON    `json:"-"`
+}
+
+// dispatchNamespaceUpdateResponseEnvelopeJSON contains the JSON metadata for the
+// struct [DispatchNamespaceUpdateResponseEnvelope]
+type dispatchNamespaceUpdateResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceUpdateResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceUpdateResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type DispatchNamespaceUpdateResponseEnvelopeErrors struct {
+	Code             int64                                               `json:"code" api:"required"`
+	Message          string                                              `json:"message" api:"required"`
+	DocumentationURL string                                              `json:"documentation_url"`
+	Source           DispatchNamespaceUpdateResponseEnvelopeErrorsSource `json:"source"`
+	JSON             dispatchNamespaceUpdateResponseEnvelopeErrorsJSON   `json:"-"`
+}
+
+// dispatchNamespaceUpdateResponseEnvelopeErrorsJSON contains the JSON metadata for
+// the struct [DispatchNamespaceUpdateResponseEnvelopeErrors]
+type dispatchNamespaceUpdateResponseEnvelopeErrorsJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceUpdateResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceUpdateResponseEnvelopeErrorsJSON) RawJSON() string {
+	return r.raw
+}
+
+type DispatchNamespaceUpdateResponseEnvelopeErrorsSource struct {
+	Pointer string                                                  `json:"pointer"`
+	JSON    dispatchNamespaceUpdateResponseEnvelopeErrorsSourceJSON `json:"-"`
+}
+
+// dispatchNamespaceUpdateResponseEnvelopeErrorsSourceJSON contains the JSON
+// metadata for the struct [DispatchNamespaceUpdateResponseEnvelopeErrorsSource]
+type dispatchNamespaceUpdateResponseEnvelopeErrorsSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceUpdateResponseEnvelopeErrorsSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceUpdateResponseEnvelopeErrorsSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+type DispatchNamespaceUpdateResponseEnvelopeMessages struct {
+	Code             int64                                                 `json:"code" api:"required"`
+	Message          string                                                `json:"message" api:"required"`
+	DocumentationURL string                                                `json:"documentation_url"`
+	Source           DispatchNamespaceUpdateResponseEnvelopeMessagesSource `json:"source"`
+	JSON             dispatchNamespaceUpdateResponseEnvelopeMessagesJSON   `json:"-"`
+}
+
+// dispatchNamespaceUpdateResponseEnvelopeMessagesJSON contains the JSON metadata
+// for the struct [DispatchNamespaceUpdateResponseEnvelopeMessages]
+type dispatchNamespaceUpdateResponseEnvelopeMessagesJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceUpdateResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceUpdateResponseEnvelopeMessagesJSON) RawJSON() string {
+	return r.raw
+}
+
+type DispatchNamespaceUpdateResponseEnvelopeMessagesSource struct {
+	Pointer string                                                    `json:"pointer"`
+	JSON    dispatchNamespaceUpdateResponseEnvelopeMessagesSourceJSON `json:"-"`
+}
+
+// dispatchNamespaceUpdateResponseEnvelopeMessagesSourceJSON contains the JSON
+// metadata for the struct [DispatchNamespaceUpdateResponseEnvelopeMessagesSource]
+type dispatchNamespaceUpdateResponseEnvelopeMessagesSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceUpdateResponseEnvelopeMessagesSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceUpdateResponseEnvelopeMessagesSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+// Whether the API call was successful.
+type DispatchNamespaceUpdateResponseEnvelopeSuccess bool
+
+const (
+	DispatchNamespaceUpdateResponseEnvelopeSuccessTrue DispatchNamespaceUpdateResponseEnvelopeSuccess = true
+)
+
+func (r DispatchNamespaceUpdateResponseEnvelopeSuccess) IsKnown() bool {
+	switch r {
+	case DispatchNamespaceUpdateResponseEnvelopeSuccessTrue:
 		return true
 	}
 	return false
@@ -561,6 +861,163 @@ const (
 func (r DispatchNamespaceDeleteResponseEnvelopeSuccess) IsKnown() bool {
 	switch r {
 	case DispatchNamespaceDeleteResponseEnvelopeSuccessTrue:
+		return true
+	}
+	return false
+}
+
+type DispatchNamespaceEditParams struct {
+	// Identifier.
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// The name of the dispatch namespace. If set, must match the namespace's current
+	// name. Dispatch namespaces cannot be renamed.
+	Name param.Field[string] `json:"name"`
+	// Whether the Workers in the namespace are executed in a "trusted" manner. When a
+	// Worker is trusted, it has access to the shared caches for the zone in the Cache
+	// API, and has access to the `request.cf` object on incoming Requests. When a
+	// Worker is untrusted, caches are not shared across the zone, and `request.cf` is
+	// undefined. By default, Workers in a namespace are "untrusted".
+	TrustedWorkers param.Field[bool] `json:"trusted_workers"`
+}
+
+func (r DispatchNamespaceEditParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+type DispatchNamespaceEditResponseEnvelope struct {
+	Errors   []DispatchNamespaceEditResponseEnvelopeErrors   `json:"errors" api:"required"`
+	Messages []DispatchNamespaceEditResponseEnvelopeMessages `json:"messages" api:"required"`
+	// Whether the API call was successful.
+	Success DispatchNamespaceEditResponseEnvelopeSuccess `json:"success" api:"required"`
+	Result  DispatchNamespaceEditResponse                `json:"result"`
+	JSON    dispatchNamespaceEditResponseEnvelopeJSON    `json:"-"`
+}
+
+// dispatchNamespaceEditResponseEnvelopeJSON contains the JSON metadata for the
+// struct [DispatchNamespaceEditResponseEnvelope]
+type dispatchNamespaceEditResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceEditResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceEditResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type DispatchNamespaceEditResponseEnvelopeErrors struct {
+	Code             int64                                             `json:"code" api:"required"`
+	Message          string                                            `json:"message" api:"required"`
+	DocumentationURL string                                            `json:"documentation_url"`
+	Source           DispatchNamespaceEditResponseEnvelopeErrorsSource `json:"source"`
+	JSON             dispatchNamespaceEditResponseEnvelopeErrorsJSON   `json:"-"`
+}
+
+// dispatchNamespaceEditResponseEnvelopeErrorsJSON contains the JSON metadata for
+// the struct [DispatchNamespaceEditResponseEnvelopeErrors]
+type dispatchNamespaceEditResponseEnvelopeErrorsJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceEditResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceEditResponseEnvelopeErrorsJSON) RawJSON() string {
+	return r.raw
+}
+
+type DispatchNamespaceEditResponseEnvelopeErrorsSource struct {
+	Pointer string                                                `json:"pointer"`
+	JSON    dispatchNamespaceEditResponseEnvelopeErrorsSourceJSON `json:"-"`
+}
+
+// dispatchNamespaceEditResponseEnvelopeErrorsSourceJSON contains the JSON metadata
+// for the struct [DispatchNamespaceEditResponseEnvelopeErrorsSource]
+type dispatchNamespaceEditResponseEnvelopeErrorsSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceEditResponseEnvelopeErrorsSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceEditResponseEnvelopeErrorsSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+type DispatchNamespaceEditResponseEnvelopeMessages struct {
+	Code             int64                                               `json:"code" api:"required"`
+	Message          string                                              `json:"message" api:"required"`
+	DocumentationURL string                                              `json:"documentation_url"`
+	Source           DispatchNamespaceEditResponseEnvelopeMessagesSource `json:"source"`
+	JSON             dispatchNamespaceEditResponseEnvelopeMessagesJSON   `json:"-"`
+}
+
+// dispatchNamespaceEditResponseEnvelopeMessagesJSON contains the JSON metadata for
+// the struct [DispatchNamespaceEditResponseEnvelopeMessages]
+type dispatchNamespaceEditResponseEnvelopeMessagesJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceEditResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceEditResponseEnvelopeMessagesJSON) RawJSON() string {
+	return r.raw
+}
+
+type DispatchNamespaceEditResponseEnvelopeMessagesSource struct {
+	Pointer string                                                  `json:"pointer"`
+	JSON    dispatchNamespaceEditResponseEnvelopeMessagesSourceJSON `json:"-"`
+}
+
+// dispatchNamespaceEditResponseEnvelopeMessagesSourceJSON contains the JSON
+// metadata for the struct [DispatchNamespaceEditResponseEnvelopeMessagesSource]
+type dispatchNamespaceEditResponseEnvelopeMessagesSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DispatchNamespaceEditResponseEnvelopeMessagesSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r dispatchNamespaceEditResponseEnvelopeMessagesSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+// Whether the API call was successful.
+type DispatchNamespaceEditResponseEnvelopeSuccess bool
+
+const (
+	DispatchNamespaceEditResponseEnvelopeSuccessTrue DispatchNamespaceEditResponseEnvelopeSuccess = true
+)
+
+func (r DispatchNamespaceEditResponseEnvelopeSuccess) IsKnown() bool {
+	switch r {
+	case DispatchNamespaceEditResponseEnvelopeSuccessTrue:
 		return true
 	}
 	return false

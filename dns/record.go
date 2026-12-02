@@ -96,7 +96,13 @@ func (r *RecordService) Update(ctx context.Context, dnsRecordID string, params R
 	return res, nil
 }
 
-// List, search, sort, and filter a zones' DNS records.
+// List, search, sort, and filter a zone's DNS records. Requests with `cursor` or
+// `prev_cursor` use cursor pagination. Otherwise, the endpoint uses offset
+// pagination. To start cursor pagination, set `cursor` to an empty value, then
+// pass `result_info.cursor` from the previous response to request the next page.
+// Cursor-paginated responses do not include `page`, `total_count`, or
+// `total_pages`. Cursor tokens are opaque and can vary in length. Pass them back
+// unchanged and do not assume a fixed length.
 func (r *RecordService) List(ctx context.Context, params RecordListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[RecordResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -118,7 +124,13 @@ func (r *RecordService) List(ctx context.Context, params RecordListParams, opts 
 	return res, nil
 }
 
-// List, search, sort, and filter a zones' DNS records.
+// List, search, sort, and filter a zone's DNS records. Requests with `cursor` or
+// `prev_cursor` use cursor pagination. Otherwise, the endpoint uses offset
+// pagination. To start cursor pagination, set `cursor` to an empty value, then
+// pass `result_info.cursor` from the previous response to request the next page.
+// Cursor-paginated responses do not include `page`, `total_count`, or
+// `total_pages`. Cursor tokens are opaque and can vary in length. Pass them back
+// unchanged and do not assume a fixed length.
 func (r *RecordService) ListAutoPaging(ctx context.Context, params RecordListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[RecordResponse] {
 	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
 }
@@ -209,22 +221,39 @@ func (r *RecordService) Edit(ctx context.Context, dnsRecordID string, params Rec
 	return res, nil
 }
 
-// You can export your
-// [BIND config](https://en.wikipedia.org/wiki/Zone_file "Zone file") through this
-// endpoint.
+// Export your [BIND config](https://en.wikipedia.org/wiki/Zone_file "Zone file")
+// through this endpoint. Use the same record filters as the List DNS Records
+// endpoint to export only matching stored records.
+//
+// By default, the SOA record (stored or generated) and assigned apex NS records,
+// where applicable, are included regardless of filters. Secondary zones must have
+// a stored SOA record to export in this mode. Set
+// `include_generated_records=false` to export only matching stored records,
+// without adding the SOA/nameserver section or requiring secondary zones to have
+// an SOA record. Matching stored SOA and NS records are still exported. This may
+// produce a partial zone rather than a complete zone. Workers-managed records are
+// never exported.
+//
+// The export returns at most 5,000,000 matching stored records, in addition to any
+// automatically included SOA and assigned apex NS records. It is not paginated and
+// does not support `page`, `per_page`, `order`, `direction`, `cursor`, or
+// `prev_cursor`.
+//
+// `include_shadow_metadata=true` is required when using `shadowed_by_name`; it
+// does not add shadow metadata to the BIND output.
 //
 // See
 // [the documentation](https://developers.cloudflare.com/dns/manage-dns-records/how-to/import-and-export/ "Import and export records")
 // for more information.
-func (r *RecordService) Export(ctx context.Context, query RecordExportParams, opts ...option.RequestOption) (res *string, err error) {
+func (r *RecordService) Export(ctx context.Context, params RecordExportParams, opts ...option.RequestOption) (res *string, err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "text/plain")}, opts...)
-	if query.ZoneID.Value == "" {
+	if params.ZoneID.Value == "" {
 		err = errors.New("missing required zone_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("zones/%s/dns_records/export", query.ZoneID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("zones/%s/dns_records/export", params.ZoneID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, params, &res, opts...)
 	return res, err
 }
 
@@ -253,6 +282,12 @@ func (r *RecordService) Get(ctx context.Context, dnsRecordID string, params Reco
 // [BIND config](https://en.wikipedia.org/wiki/Zone_file "Zone file") through this
 // endpoint. It assumes that cURL is called from a location with bind_config.txt
 // (valid BIND config) present.
+//
+// Each import accepts zone files up to 32 MiB and parses at most the zone or
+// account record quota plus a small buffer for skipped records, including records
+// expanded by `$GENERATE` directives, which may expand to at most 1,000,000
+// records in total. Up to 1,000 warning or error messages are returned per import,
+// followed by a warning with the number of messages left out, if any.
 //
 // See
 // [the documentation](https://developers.cloudflare.com/dns/manage-dns-records/how-to/import-and-export/ "Import and export records")
@@ -7650,6 +7685,10 @@ type RecordListParams struct {
 	ZoneID  param.Field[string]                  `path:"zone_id" api:"required"`
 	Comment param.Field[RecordListParamsComment] `query:"comment"`
 	Content param.Field[RecordListParamsContent] `query:"content"`
+	// Opaque token for cursor pagination, obtained from `result_info.cursor` of the
+	// previous response. An empty value starts cursor pagination. Mutually exclusive
+	// with `page` and `prev_cursor`.
+	Cursor param.Field[string] `query:"cursor"`
 	// Direction to order DNS records in.
 	Direction param.Field[shared.SortDirection] `query:"direction"`
 	// Whether to include shadow metadata in the `meta` field of each record in the
@@ -7664,10 +7703,14 @@ type RecordListParams struct {
 	Name  param.Field[RecordListParamsName]  `query:"name"`
 	// Field to order DNS records by.
 	Order param.Field[RecordListParamsOrder] `query:"order"`
-	// Page number of paginated results.
+	// Page number for offset pagination.
 	Page param.Field[float64] `query:"page"`
 	// Number of DNS records per page.
 	PerPage param.Field[float64] `query:"per_page"`
+	// Opaque token for requesting the previous page in cursor pagination, obtained
+	// from `result_info.prev_cursor` of the previous response. Mutually exclusive with
+	// `page` and `cursor`.
+	PrevCursor param.Field[string] `query:"prev_cursor"`
 	// Whether the record is receiving the performance and security benefits of
 	// Cloudflare.
 	Proxied param.Field[bool] `query:"proxied"`
@@ -7694,6 +7737,7 @@ type RecordListParams struct {
 	// `all`, acts like a logical AND between tag filters. If set to `any`, acts like a
 	// logical OR instead. Note that the regular `match` parameter is still used to
 	// combine the resulting condition with other filters that aren't related to tags.
+	// The legacy `tag-match` parameter is an alias for this parameter.
 	TagMatch param.Field[RecordListParamsTagMatch] `query:"tag_match"`
 	// Record type.
 	Type param.Field[RecordListParamsType] `query:"type"`
@@ -7793,16 +7837,18 @@ func (r RecordListParamsName) URLQuery() (v url.Values) {
 type RecordListParamsOrder string
 
 const (
-	RecordListParamsOrderType    RecordListParamsOrder = "type"
-	RecordListParamsOrderName    RecordListParamsOrder = "name"
-	RecordListParamsOrderContent RecordListParamsOrder = "content"
-	RecordListParamsOrderTTL     RecordListParamsOrder = "ttl"
-	RecordListParamsOrderProxied RecordListParamsOrder = "proxied"
+	RecordListParamsOrderType       RecordListParamsOrder = "type"
+	RecordListParamsOrderName       RecordListParamsOrder = "name"
+	RecordListParamsOrderContent    RecordListParamsOrder = "content"
+	RecordListParamsOrderTTL        RecordListParamsOrder = "ttl"
+	RecordListParamsOrderProxied    RecordListParamsOrder = "proxied"
+	RecordListParamsOrderCreatedOn  RecordListParamsOrder = "created_on"
+	RecordListParamsOrderModifiedOn RecordListParamsOrder = "modified_on"
 )
 
 func (r RecordListParamsOrder) IsKnown() bool {
 	switch r {
-	case RecordListParamsOrderType, RecordListParamsOrderName, RecordListParamsOrderContent, RecordListParamsOrderTTL, RecordListParamsOrderProxied:
+	case RecordListParamsOrderType, RecordListParamsOrderName, RecordListParamsOrderContent, RecordListParamsOrderTTL, RecordListParamsOrderProxied, RecordListParamsOrderCreatedOn, RecordListParamsOrderModifiedOn:
 		return true
 	}
 	return false
@@ -7845,6 +7891,7 @@ func (r RecordListParamsTag) URLQuery() (v url.Values) {
 // `all`, acts like a logical AND between tag filters. If set to `any`, acts like a
 // logical OR instead. Note that the regular `match` parameter is still used to
 // combine the resulting condition with other filters that aren't related to tags.
+// The legacy `tag-match` parameter is an alias for this parameter.
 type RecordListParamsTagMatch string
 
 const (
@@ -8543,7 +8590,230 @@ func (r RecordEditResponseEnvelopeSuccess) IsKnown() bool {
 
 type RecordExportParams struct {
 	// Identifier.
-	ZoneID param.Field[string] `path:"zone_id" api:"required"`
+	ZoneID  param.Field[string]                    `path:"zone_id" api:"required"`
+	Comment param.Field[RecordExportParamsComment] `query:"comment"`
+	Content param.Field[RecordExportParamsContent] `query:"content"`
+	// Whether to add the SOA and assigned apex NS records independently of the record
+	// filters. Set to `false` to export only matching stored records. Matching stored
+	// SOA and NS records are still exported.
+	IncludeGeneratedRecords param.Field[bool] `query:"include_generated_records"`
+	// Set to `true` to enable the `shadowed_by_name` filter. This does not add shadow
+	// metadata to the BIND output.
+	IncludeShadowMetadata param.Field[bool] `query:"include_shadow_metadata"`
+	// Whether to match all search requirements or at least one (any). If set to `all`,
+	// acts like a logical AND between filters. If set to `any`, acts like a logical OR
+	// instead. Note that the interaction between tag filters is controlled by the
+	// `tag-match` parameter instead.
+	Match param.Field[RecordExportParamsMatch] `query:"match"`
+	Name  param.Field[RecordExportParamsName]  `query:"name"`
+	// Whether the record is receiving the performance and security benefits of
+	// Cloudflare.
+	Proxied param.Field[bool] `query:"proxied"`
+	// Allows searching in multiple properties of a DNS record simultaneously. This
+	// parameter is intended for human users, not automation. Its exact behavior is
+	// intentionally left unspecified and is subject to change in the future. This
+	// parameter works independently of the `match` setting. For automated searches,
+	// please use the other available parameters.
+	Search param.Field[string] `query:"search"`
+	// Filters the response to records at or below the specified NS delegation name.
+	// NS, DS, and NSEC records at the delegation name are excluded because they are
+	// not shadowed by that delegation. Those record types are included only when they
+	// exist below the delegation. The value must be a non-apex subdomain of the zone.
+	// Requires `include_shadow_metadata=true`. See
+	// [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
+	ShadowedByName param.Field[string] `query:"shadowed_by_name"`
+	// Returns NS records that shadow the given name, searching at the name itself and
+	// each of its ancestor names within the zone, excluding the zone apex. The value
+	// must be a subdomain of the zone; the zone apex is not accepted. See
+	// [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
+	ShadowingName param.Field[string]                `query:"shadowing_name"`
+	Tag           param.Field[RecordExportParamsTag] `query:"tag"`
+	// Whether to match all tag search requirements or at least one (any). If set to
+	// `all`, acts like a logical AND between tag filters. If set to `any`, acts like a
+	// logical OR instead. Note that the regular `match` parameter is still used to
+	// combine the resulting condition with other filters that aren't related to tags.
+	// The legacy `tag-match` parameter is an alias for this parameter.
+	TagMatch param.Field[RecordExportParamsTagMatch] `query:"tag_match"`
+	// Record type.
+	Type param.Field[RecordExportParamsType] `query:"type"`
+}
+
+// URLQuery serializes [RecordExportParams]'s query parameters as `url.Values`.
+func (r RecordExportParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+type RecordExportParamsComment struct {
+	// If this parameter is present, only records _without_ a comment are returned.
+	Absent param.Field[string] `query:"absent"`
+	// Substring of the DNS record comment. Comment filters are case-insensitive.
+	Contains param.Field[string] `query:"contains"`
+	// Suffix of the DNS record comment. Comment filters are case-insensitive.
+	Endswith param.Field[string] `query:"endswith"`
+	// Exact value of the DNS record comment. Comment filters are case-insensitive.
+	Exact param.Field[string] `query:"exact"`
+	// If this parameter is present, only records _with_ a comment are returned.
+	Present param.Field[string] `query:"present"`
+	// Prefix of the DNS record comment. Comment filters are case-insensitive.
+	Startswith param.Field[string] `query:"startswith"`
+}
+
+// URLQuery serializes [RecordExportParamsComment]'s query parameters as
+// `url.Values`.
+func (r RecordExportParamsComment) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+type RecordExportParamsContent struct {
+	// Substring of the DNS record content. Content filters are case-insensitive.
+	Contains param.Field[string] `query:"contains"`
+	// Suffix of the DNS record content. Content filters are case-insensitive.
+	Endswith param.Field[string] `query:"endswith"`
+	// Exact value of the DNS record content. Content filters are case-insensitive.
+	Exact param.Field[string] `query:"exact"`
+	// Prefix of the DNS record content. Content filters are case-insensitive.
+	Startswith param.Field[string] `query:"startswith"`
+}
+
+// URLQuery serializes [RecordExportParamsContent]'s query parameters as
+// `url.Values`.
+func (r RecordExportParamsContent) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+// Whether to match all search requirements or at least one (any). If set to `all`,
+// acts like a logical AND between filters. If set to `any`, acts like a logical OR
+// instead. Note that the interaction between tag filters is controlled by the
+// `tag-match` parameter instead.
+type RecordExportParamsMatch string
+
+const (
+	RecordExportParamsMatchAny RecordExportParamsMatch = "any"
+	RecordExportParamsMatchAll RecordExportParamsMatch = "all"
+)
+
+func (r RecordExportParamsMatch) IsKnown() bool {
+	switch r {
+	case RecordExportParamsMatchAny, RecordExportParamsMatchAll:
+		return true
+	}
+	return false
+}
+
+type RecordExportParamsName struct {
+	// Substring of the DNS record name. Name filters are case-insensitive.
+	Contains param.Field[string] `query:"contains"`
+	// Suffix of the DNS record name. Name filters are case-insensitive.
+	Endswith param.Field[string] `query:"endswith"`
+	// Exact value of the DNS record name. Name filters are case-insensitive.
+	Exact param.Field[string] `query:"exact"`
+	// Prefix of the DNS record name. Name filters are case-insensitive.
+	Startswith param.Field[string] `query:"startswith"`
+}
+
+// URLQuery serializes [RecordExportParamsName]'s query parameters as `url.Values`.
+func (r RecordExportParamsName) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+type RecordExportParamsTag struct {
+	// Name of a tag which must _not_ be present on the DNS record. Tag filters are
+	// case-insensitive.
+	Absent param.Field[string] `query:"absent"`
+	// A tag and value, of the form `<tag-name>:<tag-value>`. The API will only return
+	// DNS records that have a tag named `<tag-name>` whose value contains
+	// `<tag-value>`. Tag filters are case-insensitive.
+	Contains param.Field[string] `query:"contains"`
+	// A tag and value, of the form `<tag-name>:<tag-value>`. The API will only return
+	// DNS records that have a tag named `<tag-name>` whose value ends with
+	// `<tag-value>`. Tag filters are case-insensitive.
+	Endswith param.Field[string] `query:"endswith"`
+	// A tag and value, of the form `<tag-name>:<tag-value>`. The API will only return
+	// DNS records that have a tag named `<tag-name>` whose value is `<tag-value>`. Tag
+	// filters are case-insensitive.
+	Exact param.Field[string] `query:"exact"`
+	// Name of a tag which must be present on the DNS record. Tag filters are
+	// case-insensitive.
+	Present param.Field[string] `query:"present"`
+	// A tag and value, of the form `<tag-name>:<tag-value>`. The API will only return
+	// DNS records that have a tag named `<tag-name>` whose value starts with
+	// `<tag-value>`. Tag filters are case-insensitive.
+	Startswith param.Field[string] `query:"startswith"`
+}
+
+// URLQuery serializes [RecordExportParamsTag]'s query parameters as `url.Values`.
+func (r RecordExportParamsTag) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+// Whether to match all tag search requirements or at least one (any). If set to
+// `all`, acts like a logical AND between tag filters. If set to `any`, acts like a
+// logical OR instead. Note that the regular `match` parameter is still used to
+// combine the resulting condition with other filters that aren't related to tags.
+// The legacy `tag-match` parameter is an alias for this parameter.
+type RecordExportParamsTagMatch string
+
+const (
+	RecordExportParamsTagMatchAny RecordExportParamsTagMatch = "any"
+	RecordExportParamsTagMatchAll RecordExportParamsTagMatch = "all"
+)
+
+func (r RecordExportParamsTagMatch) IsKnown() bool {
+	switch r {
+	case RecordExportParamsTagMatchAny, RecordExportParamsTagMatchAll:
+		return true
+	}
+	return false
+}
+
+// Record type.
+type RecordExportParamsType string
+
+const (
+	RecordExportParamsTypeA          RecordExportParamsType = "A"
+	RecordExportParamsTypeAAAA       RecordExportParamsType = "AAAA"
+	RecordExportParamsTypeCAA        RecordExportParamsType = "CAA"
+	RecordExportParamsTypeCERT       RecordExportParamsType = "CERT"
+	RecordExportParamsTypeCNAME      RecordExportParamsType = "CNAME"
+	RecordExportParamsTypeDNSKEY     RecordExportParamsType = "DNSKEY"
+	RecordExportParamsTypeDS         RecordExportParamsType = "DS"
+	RecordExportParamsTypeHTTPS      RecordExportParamsType = "HTTPS"
+	RecordExportParamsTypeLOC        RecordExportParamsType = "LOC"
+	RecordExportParamsTypeMX         RecordExportParamsType = "MX"
+	RecordExportParamsTypeNAPTR      RecordExportParamsType = "NAPTR"
+	RecordExportParamsTypeNS         RecordExportParamsType = "NS"
+	RecordExportParamsTypeOpenpgpkey RecordExportParamsType = "OPENPGPKEY"
+	RecordExportParamsTypePTR        RecordExportParamsType = "PTR"
+	RecordExportParamsTypeSMIMEA     RecordExportParamsType = "SMIMEA"
+	RecordExportParamsTypeSRV        RecordExportParamsType = "SRV"
+	RecordExportParamsTypeSSHFP      RecordExportParamsType = "SSHFP"
+	RecordExportParamsTypeSVCB       RecordExportParamsType = "SVCB"
+	RecordExportParamsTypeTLSA       RecordExportParamsType = "TLSA"
+	RecordExportParamsTypeTXT        RecordExportParamsType = "TXT"
+	RecordExportParamsTypeURI        RecordExportParamsType = "URI"
+)
+
+func (r RecordExportParamsType) IsKnown() bool {
+	switch r {
+	case RecordExportParamsTypeA, RecordExportParamsTypeAAAA, RecordExportParamsTypeCAA, RecordExportParamsTypeCERT, RecordExportParamsTypeCNAME, RecordExportParamsTypeDNSKEY, RecordExportParamsTypeDS, RecordExportParamsTypeHTTPS, RecordExportParamsTypeLOC, RecordExportParamsTypeMX, RecordExportParamsTypeNAPTR, RecordExportParamsTypeNS, RecordExportParamsTypeOpenpgpkey, RecordExportParamsTypePTR, RecordExportParamsTypeSMIMEA, RecordExportParamsTypeSRV, RecordExportParamsTypeSSHFP, RecordExportParamsTypeSVCB, RecordExportParamsTypeTLSA, RecordExportParamsTypeTXT, RecordExportParamsTypeURI:
+		return true
+	}
+	return false
 }
 
 type RecordGetParams struct {

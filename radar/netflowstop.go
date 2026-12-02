@@ -615,6 +615,13 @@ func (r netFlowsTopLocationsResponseTop0JSON) RawJSON() string {
 }
 
 type NetFlowsTopAsesParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]NetFlowsTopAsesParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -673,6 +680,23 @@ func (r NetFlowsTopAsesParams) URLQuery() (v url.Values) {
 	})
 }
 
+type NetFlowsTopAsesParamsAsCategory string
+
+const (
+	NetFlowsTopAsesParamsAsCategoryAccessISP           NetFlowsTopAsesParamsAsCategory = "ACCESS_ISP"
+	NetFlowsTopAsesParamsAsCategoryHostingCloudContent NetFlowsTopAsesParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	NetFlowsTopAsesParamsAsCategoryOrganization        NetFlowsTopAsesParamsAsCategory = "ORGANIZATION"
+	NetFlowsTopAsesParamsAsCategoryUnclassified        NetFlowsTopAsesParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r NetFlowsTopAsesParamsAsCategory) IsKnown() bool {
+	switch r {
+	case NetFlowsTopAsesParamsAsCategoryAccessISP, NetFlowsTopAsesParamsAsCategoryHostingCloudContent, NetFlowsTopAsesParamsAsCategoryOrganization, NetFlowsTopAsesParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
+}
+
 // Format in which results will be returned.
 type NetFlowsTopAsesParamsFormat string
 
@@ -713,6 +737,13 @@ func (r netFlowsTopAsesResponseEnvelopeJSON) RawJSON() string {
 }
 
 type NetFlowsTopLocationsParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]NetFlowsTopLocationsParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -770,6 +801,23 @@ func (r NetFlowsTopLocationsParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type NetFlowsTopLocationsParamsAsCategory string
+
+const (
+	NetFlowsTopLocationsParamsAsCategoryAccessISP           NetFlowsTopLocationsParamsAsCategory = "ACCESS_ISP"
+	NetFlowsTopLocationsParamsAsCategoryHostingCloudContent NetFlowsTopLocationsParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	NetFlowsTopLocationsParamsAsCategoryOrganization        NetFlowsTopLocationsParamsAsCategory = "ORGANIZATION"
+	NetFlowsTopLocationsParamsAsCategoryUnclassified        NetFlowsTopLocationsParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r NetFlowsTopLocationsParamsAsCategory) IsKnown() bool {
+	switch r {
+	case NetFlowsTopLocationsParamsAsCategoryAccessISP, NetFlowsTopLocationsParamsAsCategoryHostingCloudContent, NetFlowsTopLocationsParamsAsCategoryOrganization, NetFlowsTopLocationsParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
 }
 
 // Format in which results will be returned.

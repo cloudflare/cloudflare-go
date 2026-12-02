@@ -30,6 +30,7 @@ func TestAttackLayer7TopLocationOriginWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Radar.Attacks.Layer7.Top.Locations.Origin(context.TODO(), radar.AttackLayer7TopLocationOriginParams{
+		AsCategory:        cloudflare.F([]radar.AttackLayer7TopLocationOriginParamsAsCategory{radar.AttackLayer7TopLocationOriginParamsAsCategoryAccessISP}),
 		ASN:               cloudflare.F([]string{"string"}),
 		Continent:         cloudflare.F([]string{"string"}),
 		DateEnd:           cloudflare.F([]time.Time{time.Now()}),

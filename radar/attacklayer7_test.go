@@ -31,8 +31,9 @@ func TestAttackLayer7SummaryV2WithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Radar.Attacks.Layer7.SummaryV2(
 		context.TODO(),
-		radar.AttackLayer7SummaryV2ParamsDimensionHTTPMethod,
+		radar.AttackLayer7SummaryV2ParamsDimensionAsCategory,
 		radar.AttackLayer7SummaryV2Params{
+			AsCategory:        cloudflare.F([]radar.AttackLayer7SummaryV2ParamsAsCategory{radar.AttackLayer7SummaryV2ParamsAsCategoryAccessISP}),
 			ASN:               cloudflare.F([]string{"string"}),
 			Continent:         cloudflare.F([]string{"string"}),
 			DateEnd:           cloudflare.F([]time.Time{time.Now()}),
@@ -73,6 +74,7 @@ func TestAttackLayer7TimeseriesWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Radar.Attacks.Layer7.Timeseries(context.TODO(), radar.AttackLayer7TimeseriesParams{
 		AggInterval:       cloudflare.F(radar.AttackLayer7TimeseriesParamsAggInterval1h),
+		AsCategory:        cloudflare.F([]radar.AttackLayer7TimeseriesParamsAsCategory{radar.AttackLayer7TimeseriesParamsAsCategoryAccessISP}),
 		ASN:               cloudflare.F([]string{"string"}),
 		Continent:         cloudflare.F([]string{"string"}),
 		DateEnd:           cloudflare.F([]time.Time{time.Now()}),
@@ -112,9 +114,10 @@ func TestAttackLayer7TimeseriesGroupsV2WithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Radar.Attacks.Layer7.TimeseriesGroupsV2(
 		context.TODO(),
-		radar.AttackLayer7TimeseriesGroupsV2ParamsDimensionHTTPMethod,
+		radar.AttackLayer7TimeseriesGroupsV2ParamsDimensionAsCategory,
 		radar.AttackLayer7TimeseriesGroupsV2Params{
 			AggInterval:       cloudflare.F(radar.AttackLayer7TimeseriesGroupsV2ParamsAggInterval1h),
+			AsCategory:        cloudflare.F([]radar.AttackLayer7TimeseriesGroupsV2ParamsAsCategory{radar.AttackLayer7TimeseriesGroupsV2ParamsAsCategoryAccessISP}),
 			ASN:               cloudflare.F([]string{"string"}),
 			Continent:         cloudflare.F([]string{"string"}),
 			DateEnd:           cloudflare.F([]time.Time{time.Now()}),

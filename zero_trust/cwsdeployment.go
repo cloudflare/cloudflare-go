@@ -341,10 +341,11 @@ func (r cwsDeploymentNewResponseEnvelopeJSON) RawJSON() string {
 }
 
 type CWSDeploymentNewResponseEnvelopeErrors struct {
-	Code    int64                                        `json:"code" api:"required"`
-	Message string                                       `json:"message" api:"required"`
-	Source  CWSDeploymentNewResponseEnvelopeErrorsSource `json:"source"`
-	JSON    cwsDeploymentNewResponseEnvelopeErrorsJSON   `json:"-"`
+	Code    int64                                         `json:"code" api:"required"`
+	Message string                                        `json:"message" api:"required"`
+	Details CWSDeploymentNewResponseEnvelopeErrorsDetails `json:"details"`
+	Source  CWSDeploymentNewResponseEnvelopeErrorsSource  `json:"source"`
+	JSON    cwsDeploymentNewResponseEnvelopeErrorsJSON    `json:"-"`
 }
 
 // cwsDeploymentNewResponseEnvelopeErrorsJSON contains the JSON metadata for the
@@ -352,6 +353,7 @@ type CWSDeploymentNewResponseEnvelopeErrors struct {
 type cwsDeploymentNewResponseEnvelopeErrorsJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -363,6 +365,70 @@ func (r *CWSDeploymentNewResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err
 
 func (r cwsDeploymentNewResponseEnvelopeErrorsJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSDeploymentNewResponseEnvelopeErrorsDetails struct {
+	References []CWSDeploymentNewResponseEnvelopeErrorsDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsDeploymentNewResponseEnvelopeErrorsDetailsJSON         `json:"-"`
+}
+
+// cwsDeploymentNewResponseEnvelopeErrorsDetailsJSON contains the JSON metadata for
+// the struct [CWSDeploymentNewResponseEnvelopeErrorsDetails]
+type cwsDeploymentNewResponseEnvelopeErrorsDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSDeploymentNewResponseEnvelopeErrorsDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentNewResponseEnvelopeErrorsDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentNewResponseEnvelopeErrorsDetailsReferences struct {
+	ID           string                                                              `json:"id" api:"required" format:"uuid"`
+	Name         string                                                              `json:"name" api:"required"`
+	ResourceType CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsDeploymentNewResponseEnvelopeErrorsDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsDeploymentNewResponseEnvelopeErrorsDetailsReferencesJSON contains the JSON
+// metadata for the struct
+// [CWSDeploymentNewResponseEnvelopeErrorsDetailsReferences]
+type cwsDeploymentNewResponseEnvelopeErrorsDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSDeploymentNewResponseEnvelopeErrorsDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentNewResponseEnvelopeErrorsDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceType string
+
+const (
+	CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceType = "deployment"
+	CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet  CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceType = "policy_set"
+	CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy     CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceType = "policy"
+	CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment, CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet, CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy, CWSDeploymentNewResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSDeploymentNewResponseEnvelopeErrorsSource struct {
@@ -387,10 +453,11 @@ func (r cwsDeploymentNewResponseEnvelopeErrorsSourceJSON) RawJSON() string {
 }
 
 type CWSDeploymentNewResponseEnvelopeMessages struct {
-	Code    int64                                          `json:"code" api:"required"`
-	Message string                                         `json:"message" api:"required"`
-	Source  CWSDeploymentNewResponseEnvelopeMessagesSource `json:"source"`
-	JSON    cwsDeploymentNewResponseEnvelopeMessagesJSON   `json:"-"`
+	Code    int64                                           `json:"code" api:"required"`
+	Message string                                          `json:"message" api:"required"`
+	Details CWSDeploymentNewResponseEnvelopeMessagesDetails `json:"details"`
+	Source  CWSDeploymentNewResponseEnvelopeMessagesSource  `json:"source"`
+	JSON    cwsDeploymentNewResponseEnvelopeMessagesJSON    `json:"-"`
 }
 
 // cwsDeploymentNewResponseEnvelopeMessagesJSON contains the JSON metadata for the
@@ -398,6 +465,7 @@ type CWSDeploymentNewResponseEnvelopeMessages struct {
 type cwsDeploymentNewResponseEnvelopeMessagesJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -409,6 +477,70 @@ func (r *CWSDeploymentNewResponseEnvelopeMessages) UnmarshalJSON(data []byte) (e
 
 func (r cwsDeploymentNewResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSDeploymentNewResponseEnvelopeMessagesDetails struct {
+	References []CWSDeploymentNewResponseEnvelopeMessagesDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsDeploymentNewResponseEnvelopeMessagesDetailsJSON         `json:"-"`
+}
+
+// cwsDeploymentNewResponseEnvelopeMessagesDetailsJSON contains the JSON metadata
+// for the struct [CWSDeploymentNewResponseEnvelopeMessagesDetails]
+type cwsDeploymentNewResponseEnvelopeMessagesDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSDeploymentNewResponseEnvelopeMessagesDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentNewResponseEnvelopeMessagesDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentNewResponseEnvelopeMessagesDetailsReferences struct {
+	ID           string                                                                `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                `json:"name" api:"required"`
+	ResourceType CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsDeploymentNewResponseEnvelopeMessagesDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsDeploymentNewResponseEnvelopeMessagesDetailsReferencesJSON contains the JSON
+// metadata for the struct
+// [CWSDeploymentNewResponseEnvelopeMessagesDetailsReferences]
+type cwsDeploymentNewResponseEnvelopeMessagesDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSDeploymentNewResponseEnvelopeMessagesDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentNewResponseEnvelopeMessagesDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceType string
+
+const (
+	CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceType = "deployment"
+	CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet  CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceType = "policy_set"
+	CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy     CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceType = "policy"
+	CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment, CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet, CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy, CWSDeploymentNewResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSDeploymentNewResponseEnvelopeMessagesSource struct {
@@ -521,10 +653,11 @@ func (r cwsDeploymentUpdateResponseEnvelopeJSON) RawJSON() string {
 }
 
 type CWSDeploymentUpdateResponseEnvelopeErrors struct {
-	Code    int64                                           `json:"code" api:"required"`
-	Message string                                          `json:"message" api:"required"`
-	Source  CWSDeploymentUpdateResponseEnvelopeErrorsSource `json:"source"`
-	JSON    cwsDeploymentUpdateResponseEnvelopeErrorsJSON   `json:"-"`
+	Code    int64                                            `json:"code" api:"required"`
+	Message string                                           `json:"message" api:"required"`
+	Details CWSDeploymentUpdateResponseEnvelopeErrorsDetails `json:"details"`
+	Source  CWSDeploymentUpdateResponseEnvelopeErrorsSource  `json:"source"`
+	JSON    cwsDeploymentUpdateResponseEnvelopeErrorsJSON    `json:"-"`
 }
 
 // cwsDeploymentUpdateResponseEnvelopeErrorsJSON contains the JSON metadata for the
@@ -532,6 +665,7 @@ type CWSDeploymentUpdateResponseEnvelopeErrors struct {
 type cwsDeploymentUpdateResponseEnvelopeErrorsJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -543,6 +677,70 @@ func (r *CWSDeploymentUpdateResponseEnvelopeErrors) UnmarshalJSON(data []byte) (
 
 func (r cwsDeploymentUpdateResponseEnvelopeErrorsJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSDeploymentUpdateResponseEnvelopeErrorsDetails struct {
+	References []CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsDeploymentUpdateResponseEnvelopeErrorsDetailsJSON         `json:"-"`
+}
+
+// cwsDeploymentUpdateResponseEnvelopeErrorsDetailsJSON contains the JSON metadata
+// for the struct [CWSDeploymentUpdateResponseEnvelopeErrorsDetails]
+type cwsDeploymentUpdateResponseEnvelopeErrorsDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSDeploymentUpdateResponseEnvelopeErrorsDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentUpdateResponseEnvelopeErrorsDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferences struct {
+	ID           string                                                                 `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                 `json:"name" api:"required"`
+	ResourceType CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesJSON contains the JSON
+// metadata for the struct
+// [CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferences]
+type cwsDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceType string
+
+const (
+	CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceType = "deployment"
+	CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet  CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceType = "policy_set"
+	CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy     CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceType = "policy"
+	CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment, CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet, CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy, CWSDeploymentUpdateResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSDeploymentUpdateResponseEnvelopeErrorsSource struct {
@@ -567,10 +765,11 @@ func (r cwsDeploymentUpdateResponseEnvelopeErrorsSourceJSON) RawJSON() string {
 }
 
 type CWSDeploymentUpdateResponseEnvelopeMessages struct {
-	Code    int64                                             `json:"code" api:"required"`
-	Message string                                            `json:"message" api:"required"`
-	Source  CWSDeploymentUpdateResponseEnvelopeMessagesSource `json:"source"`
-	JSON    cwsDeploymentUpdateResponseEnvelopeMessagesJSON   `json:"-"`
+	Code    int64                                              `json:"code" api:"required"`
+	Message string                                             `json:"message" api:"required"`
+	Details CWSDeploymentUpdateResponseEnvelopeMessagesDetails `json:"details"`
+	Source  CWSDeploymentUpdateResponseEnvelopeMessagesSource  `json:"source"`
+	JSON    cwsDeploymentUpdateResponseEnvelopeMessagesJSON    `json:"-"`
 }
 
 // cwsDeploymentUpdateResponseEnvelopeMessagesJSON contains the JSON metadata for
@@ -578,6 +777,7 @@ type CWSDeploymentUpdateResponseEnvelopeMessages struct {
 type cwsDeploymentUpdateResponseEnvelopeMessagesJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -589,6 +789,70 @@ func (r *CWSDeploymentUpdateResponseEnvelopeMessages) UnmarshalJSON(data []byte)
 
 func (r cwsDeploymentUpdateResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSDeploymentUpdateResponseEnvelopeMessagesDetails struct {
+	References []CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsDeploymentUpdateResponseEnvelopeMessagesDetailsJSON         `json:"-"`
+}
+
+// cwsDeploymentUpdateResponseEnvelopeMessagesDetailsJSON contains the JSON
+// metadata for the struct [CWSDeploymentUpdateResponseEnvelopeMessagesDetails]
+type cwsDeploymentUpdateResponseEnvelopeMessagesDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSDeploymentUpdateResponseEnvelopeMessagesDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentUpdateResponseEnvelopeMessagesDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferences struct {
+	ID           string                                                                   `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                   `json:"name" api:"required"`
+	ResourceType CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesJSON contains the
+// JSON metadata for the struct
+// [CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferences]
+type cwsDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceType string
+
+const (
+	CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceType = "deployment"
+	CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet  CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceType = "policy_set"
+	CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy     CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceType = "policy"
+	CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment, CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet, CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy, CWSDeploymentUpdateResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSDeploymentUpdateResponseEnvelopeMessagesSource struct {
@@ -702,10 +966,11 @@ func (r cwsDeploymentDeleteResponseEnvelopeJSON) RawJSON() string {
 }
 
 type CWSDeploymentDeleteResponseEnvelopeErrors struct {
-	Code    int64                                           `json:"code" api:"required"`
-	Message string                                          `json:"message" api:"required"`
-	Source  CWSDeploymentDeleteResponseEnvelopeErrorsSource `json:"source"`
-	JSON    cwsDeploymentDeleteResponseEnvelopeErrorsJSON   `json:"-"`
+	Code    int64                                            `json:"code" api:"required"`
+	Message string                                           `json:"message" api:"required"`
+	Details CWSDeploymentDeleteResponseEnvelopeErrorsDetails `json:"details"`
+	Source  CWSDeploymentDeleteResponseEnvelopeErrorsSource  `json:"source"`
+	JSON    cwsDeploymentDeleteResponseEnvelopeErrorsJSON    `json:"-"`
 }
 
 // cwsDeploymentDeleteResponseEnvelopeErrorsJSON contains the JSON metadata for the
@@ -713,6 +978,7 @@ type CWSDeploymentDeleteResponseEnvelopeErrors struct {
 type cwsDeploymentDeleteResponseEnvelopeErrorsJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -724,6 +990,70 @@ func (r *CWSDeploymentDeleteResponseEnvelopeErrors) UnmarshalJSON(data []byte) (
 
 func (r cwsDeploymentDeleteResponseEnvelopeErrorsJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSDeploymentDeleteResponseEnvelopeErrorsDetails struct {
+	References []CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsDeploymentDeleteResponseEnvelopeErrorsDetailsJSON         `json:"-"`
+}
+
+// cwsDeploymentDeleteResponseEnvelopeErrorsDetailsJSON contains the JSON metadata
+// for the struct [CWSDeploymentDeleteResponseEnvelopeErrorsDetails]
+type cwsDeploymentDeleteResponseEnvelopeErrorsDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSDeploymentDeleteResponseEnvelopeErrorsDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentDeleteResponseEnvelopeErrorsDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferences struct {
+	ID           string                                                                 `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                 `json:"name" api:"required"`
+	ResourceType CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesJSON contains the JSON
+// metadata for the struct
+// [CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferences]
+type cwsDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceType string
+
+const (
+	CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceType = "deployment"
+	CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet  CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceType = "policy_set"
+	CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy     CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceType = "policy"
+	CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment, CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet, CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy, CWSDeploymentDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSDeploymentDeleteResponseEnvelopeErrorsSource struct {
@@ -748,10 +1078,11 @@ func (r cwsDeploymentDeleteResponseEnvelopeErrorsSourceJSON) RawJSON() string {
 }
 
 type CWSDeploymentDeleteResponseEnvelopeMessages struct {
-	Code    int64                                             `json:"code" api:"required"`
-	Message string                                            `json:"message" api:"required"`
-	Source  CWSDeploymentDeleteResponseEnvelopeMessagesSource `json:"source"`
-	JSON    cwsDeploymentDeleteResponseEnvelopeMessagesJSON   `json:"-"`
+	Code    int64                                              `json:"code" api:"required"`
+	Message string                                             `json:"message" api:"required"`
+	Details CWSDeploymentDeleteResponseEnvelopeMessagesDetails `json:"details"`
+	Source  CWSDeploymentDeleteResponseEnvelopeMessagesSource  `json:"source"`
+	JSON    cwsDeploymentDeleteResponseEnvelopeMessagesJSON    `json:"-"`
 }
 
 // cwsDeploymentDeleteResponseEnvelopeMessagesJSON contains the JSON metadata for
@@ -759,6 +1090,7 @@ type CWSDeploymentDeleteResponseEnvelopeMessages struct {
 type cwsDeploymentDeleteResponseEnvelopeMessagesJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -770,6 +1102,70 @@ func (r *CWSDeploymentDeleteResponseEnvelopeMessages) UnmarshalJSON(data []byte)
 
 func (r cwsDeploymentDeleteResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSDeploymentDeleteResponseEnvelopeMessagesDetails struct {
+	References []CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsDeploymentDeleteResponseEnvelopeMessagesDetailsJSON         `json:"-"`
+}
+
+// cwsDeploymentDeleteResponseEnvelopeMessagesDetailsJSON contains the JSON
+// metadata for the struct [CWSDeploymentDeleteResponseEnvelopeMessagesDetails]
+type cwsDeploymentDeleteResponseEnvelopeMessagesDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSDeploymentDeleteResponseEnvelopeMessagesDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentDeleteResponseEnvelopeMessagesDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferences struct {
+	ID           string                                                                   `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                   `json:"name" api:"required"`
+	ResourceType CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesJSON contains the
+// JSON metadata for the struct
+// [CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferences]
+type cwsDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceType string
+
+const (
+	CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceType = "deployment"
+	CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet  CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceType = "policy_set"
+	CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy     CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceType = "policy"
+	CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment, CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet, CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy, CWSDeploymentDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSDeploymentDeleteResponseEnvelopeMessagesSource struct {
@@ -826,10 +1222,11 @@ func (r cwsDeploymentGetResponseEnvelopeJSON) RawJSON() string {
 }
 
 type CWSDeploymentGetResponseEnvelopeErrors struct {
-	Code    int64                                        `json:"code" api:"required"`
-	Message string                                       `json:"message" api:"required"`
-	Source  CWSDeploymentGetResponseEnvelopeErrorsSource `json:"source"`
-	JSON    cwsDeploymentGetResponseEnvelopeErrorsJSON   `json:"-"`
+	Code    int64                                         `json:"code" api:"required"`
+	Message string                                        `json:"message" api:"required"`
+	Details CWSDeploymentGetResponseEnvelopeErrorsDetails `json:"details"`
+	Source  CWSDeploymentGetResponseEnvelopeErrorsSource  `json:"source"`
+	JSON    cwsDeploymentGetResponseEnvelopeErrorsJSON    `json:"-"`
 }
 
 // cwsDeploymentGetResponseEnvelopeErrorsJSON contains the JSON metadata for the
@@ -837,6 +1234,7 @@ type CWSDeploymentGetResponseEnvelopeErrors struct {
 type cwsDeploymentGetResponseEnvelopeErrorsJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -848,6 +1246,70 @@ func (r *CWSDeploymentGetResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err
 
 func (r cwsDeploymentGetResponseEnvelopeErrorsJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSDeploymentGetResponseEnvelopeErrorsDetails struct {
+	References []CWSDeploymentGetResponseEnvelopeErrorsDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsDeploymentGetResponseEnvelopeErrorsDetailsJSON         `json:"-"`
+}
+
+// cwsDeploymentGetResponseEnvelopeErrorsDetailsJSON contains the JSON metadata for
+// the struct [CWSDeploymentGetResponseEnvelopeErrorsDetails]
+type cwsDeploymentGetResponseEnvelopeErrorsDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSDeploymentGetResponseEnvelopeErrorsDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentGetResponseEnvelopeErrorsDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentGetResponseEnvelopeErrorsDetailsReferences struct {
+	ID           string                                                              `json:"id" api:"required" format:"uuid"`
+	Name         string                                                              `json:"name" api:"required"`
+	ResourceType CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsDeploymentGetResponseEnvelopeErrorsDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsDeploymentGetResponseEnvelopeErrorsDetailsReferencesJSON contains the JSON
+// metadata for the struct
+// [CWSDeploymentGetResponseEnvelopeErrorsDetailsReferences]
+type cwsDeploymentGetResponseEnvelopeErrorsDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSDeploymentGetResponseEnvelopeErrorsDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentGetResponseEnvelopeErrorsDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceType string
+
+const (
+	CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceType = "deployment"
+	CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet  CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceType = "policy_set"
+	CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy     CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceType = "policy"
+	CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment, CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet, CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy, CWSDeploymentGetResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSDeploymentGetResponseEnvelopeErrorsSource struct {
@@ -872,10 +1334,11 @@ func (r cwsDeploymentGetResponseEnvelopeErrorsSourceJSON) RawJSON() string {
 }
 
 type CWSDeploymentGetResponseEnvelopeMessages struct {
-	Code    int64                                          `json:"code" api:"required"`
-	Message string                                         `json:"message" api:"required"`
-	Source  CWSDeploymentGetResponseEnvelopeMessagesSource `json:"source"`
-	JSON    cwsDeploymentGetResponseEnvelopeMessagesJSON   `json:"-"`
+	Code    int64                                           `json:"code" api:"required"`
+	Message string                                          `json:"message" api:"required"`
+	Details CWSDeploymentGetResponseEnvelopeMessagesDetails `json:"details"`
+	Source  CWSDeploymentGetResponseEnvelopeMessagesSource  `json:"source"`
+	JSON    cwsDeploymentGetResponseEnvelopeMessagesJSON    `json:"-"`
 }
 
 // cwsDeploymentGetResponseEnvelopeMessagesJSON contains the JSON metadata for the
@@ -883,6 +1346,7 @@ type CWSDeploymentGetResponseEnvelopeMessages struct {
 type cwsDeploymentGetResponseEnvelopeMessagesJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -894,6 +1358,70 @@ func (r *CWSDeploymentGetResponseEnvelopeMessages) UnmarshalJSON(data []byte) (e
 
 func (r cwsDeploymentGetResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSDeploymentGetResponseEnvelopeMessagesDetails struct {
+	References []CWSDeploymentGetResponseEnvelopeMessagesDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsDeploymentGetResponseEnvelopeMessagesDetailsJSON         `json:"-"`
+}
+
+// cwsDeploymentGetResponseEnvelopeMessagesDetailsJSON contains the JSON metadata
+// for the struct [CWSDeploymentGetResponseEnvelopeMessagesDetails]
+type cwsDeploymentGetResponseEnvelopeMessagesDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSDeploymentGetResponseEnvelopeMessagesDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentGetResponseEnvelopeMessagesDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentGetResponseEnvelopeMessagesDetailsReferences struct {
+	ID           string                                                                `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                `json:"name" api:"required"`
+	ResourceType CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsDeploymentGetResponseEnvelopeMessagesDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsDeploymentGetResponseEnvelopeMessagesDetailsReferencesJSON contains the JSON
+// metadata for the struct
+// [CWSDeploymentGetResponseEnvelopeMessagesDetailsReferences]
+type cwsDeploymentGetResponseEnvelopeMessagesDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSDeploymentGetResponseEnvelopeMessagesDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsDeploymentGetResponseEnvelopeMessagesDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceType string
+
+const (
+	CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceType = "deployment"
+	CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet  CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceType = "policy_set"
+	CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy     CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceType = "policy"
+	CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment, CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet, CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy, CWSDeploymentGetResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSDeploymentGetResponseEnvelopeMessagesSource struct {

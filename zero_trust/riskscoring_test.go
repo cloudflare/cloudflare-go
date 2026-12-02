@@ -14,7 +14,7 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
 )
 
-func TestRiskScoringGet(t *testing.T) {
+func TestRiskScoringGetWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -30,9 +30,17 @@ func TestRiskScoringGet(t *testing.T) {
 	)
 	_, err := client.ZeroTrust.RiskScoring.Get(
 		context.TODO(),
-		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+		"f174e90a-fafe-4643-bbbc-4a0ed4fc8415",
 		zero_trust.RiskScoringGetParams{
-			AccountID: cloudflare.F("account_id"),
+			AccountID: cloudflare.F("0ee7ea44703746e777422a5a11d797b9"),
+			Direction: cloudflare.F(zero_trust.RiskScoringGetParamsDirectionAsc),
+			OrderBy:   cloudflare.F(zero_trust.RiskScoringGetParamsOrderByTimestamp),
+			Page:      cloudflare.F(int64(1)),
+			PerPage:   cloudflare.F(int64(1)),
+			TimeZone:  cloudflare.F("America/Chicago"),
+			Timestamp: cloudflare.F(zero_trust.RiskScoringGetParamsTimestamp{
+				Between: cloudflare.F("1790812800:1790899200"),
+			}),
 		},
 	)
 	if err != nil {
@@ -60,9 +68,9 @@ func TestRiskScoringReset(t *testing.T) {
 	)
 	_, err := client.ZeroTrust.RiskScoring.Reset(
 		context.TODO(),
-		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+		"f174e90a-fafe-4643-bbbc-4a0ed4fc8415",
 		zero_trust.RiskScoringResetParams{
-			AccountID: cloudflare.F("account_id"),
+			AccountID: cloudflare.F("0ee7ea44703746e777422a5a11d797b9"),
 		},
 	)
 	if err != nil {

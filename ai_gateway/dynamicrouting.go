@@ -231,9 +231,9 @@ func (r *DynamicRoutingService) GetVersion(ctx context.Context, gatewayID string
 }
 
 // Lists the deployment history of a dynamic route.
-func (r *DynamicRoutingService) ListDeployments(ctx context.Context, gatewayID string, id string, query DynamicRoutingListDeploymentsParams, opts ...option.RequestOption) (res *DynamicRoutingListDeploymentsResponse, err error) {
+func (r *DynamicRoutingService) ListDeployments(ctx context.Context, gatewayID string, id string, params DynamicRoutingListDeploymentsParams, opts ...option.RequestOption) (res *DynamicRoutingListDeploymentsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
-	if query.AccountID.Value == "" {
+	if params.AccountID.Value == "" {
 		err = errors.New("missing required account_id parameter")
 		return nil, err
 	}
@@ -245,15 +245,15 @@ func (r *DynamicRoutingService) ListDeployments(ctx context.Context, gatewayID s
 		err = errors.New("missing required id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("accounts/%s/ai-gateway/gateways/%s/routes/%s/deployments", query.AccountID, gatewayID, id)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("accounts/%s/ai-gateway/gateways/%s/routes/%s/deployments", params.AccountID, gatewayID, id)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, params, &res, opts...)
 	return res, err
 }
 
 // Lists the saved versions of a dynamic route.
-func (r *DynamicRoutingService) ListVersions(ctx context.Context, gatewayID string, id string, query DynamicRoutingListVersionsParams, opts ...option.RequestOption) (res *DynamicRoutingListVersionsResponse, err error) {
+func (r *DynamicRoutingService) ListVersions(ctx context.Context, gatewayID string, id string, params DynamicRoutingListVersionsParams, opts ...option.RequestOption) (res *DynamicRoutingListVersionsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
-	if query.AccountID.Value == "" {
+	if params.AccountID.Value == "" {
 		err = errors.New("missing required account_id parameter")
 		return nil, err
 	}
@@ -265,8 +265,8 @@ func (r *DynamicRoutingService) ListVersions(ctx context.Context, gatewayID stri
 		err = errors.New("missing required id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("accounts/%s/ai-gateway/gateways/%s/routes/%s/versions", query.AccountID, gatewayID, id)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("accounts/%s/ai-gateway/gateways/%s/routes/%s/versions", params.AccountID, gatewayID, id)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, params, &res, opts...)
 	return res, err
 }
 
@@ -3035,8 +3035,34 @@ func (r dynamicRoutingGetVersionResponseEnvelopeJSON) RawJSON() string {
 
 type DynamicRoutingListDeploymentsParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Page number
+	Page param.Field[int64] `query:"page"`
+	// Number of deployments per page
+	PerPage param.Field[int64] `query:"per_page"`
+}
+
+// URLQuery serializes [DynamicRoutingListDeploymentsParams]'s query parameters as
+// `url.Values`.
+func (r DynamicRoutingListDeploymentsParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }
 
 type DynamicRoutingListVersionsParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Page number
+	Page param.Field[int64] `query:"page"`
+	// Number of versions per page
+	PerPage param.Field[int64] `query:"per_page"`
+}
+
+// URLQuery serializes [DynamicRoutingListVersionsParams]'s query parameters as
+// `url.Values`.
+func (r DynamicRoutingListVersionsParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }

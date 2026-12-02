@@ -85,7 +85,8 @@ type AccountRule struct {
 	Actions []Action `json:"actions"`
 	// Routing rule status.
 	Enabled AccountRuleEnabled `json:"enabled"`
-	// Matching patterns to forward to your actions.
+	// Matching patterns to forward to your actions. Creating or updating a rule
+	// requires exactly one matcher.
 	Matchers []Matcher `json:"matchers"`
 	// Routing rule name.
 	Name string `json:"name"`

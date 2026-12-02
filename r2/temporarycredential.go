@@ -36,7 +36,8 @@ func NewTemporaryCredentialService(opts ...option.RequestOption) (r *TemporaryCr
 }
 
 // Creates temporary access credentials on a bucket that can be optionally scoped
-// to prefixes or objects.
+// to prefixes or objects. The credentials grant either a permission level or an
+// explicit list of S3 actions.
 func (r *TemporaryCredentialService) New(ctx context.Context, params TemporaryCredentialNewParams, opts ...option.RequestOption) (res *TemporaryCredentialNewResponse, err error) {
 	var env TemporaryCredentialNewResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -59,12 +60,19 @@ type TemporaryCredentialParam struct {
 	// Access key ID of the parent R2 API token. The temporary credentials cannot
 	// exceed this token's permissions.
 	ParentAccessKeyID param.Field[string] `json:"parentAccessKeyId" api:"required"`
-	// Permissions allowed on the credentials.
-	Permission param.Field[TemporaryCredentialPermission] `json:"permission" api:"required"`
 	// Lifetime of the temporary credentials in seconds, up to 604800 seconds (7 days).
 	TTLSeconds param.Field[float64] `json:"ttlSeconds" api:"required"`
+	// S3 actions allowed on the credentials; requests for any other action are denied.
+	// For example, `["GetObject", "HeadObject"]` allows reading objects without
+	// listing them. Exactly one of `permission` or `actions` must be provided. The
+	// parent token must have Object Read & Write permission if any action writes, and
+	// Object Read otherwise.
+	Actions param.Field[[]TemporaryCredentialAction] `json:"actions"`
 	// Optional object paths to scope the credentials to.
 	Objects param.Field[[]string] `json:"objects"`
+	// Permissions allowed on the credentials. Exactly one of `permission` or `actions`
+	// must be provided.
+	Permission param.Field[TemporaryCredentialPermission] `json:"permission"`
 	// Optional prefix paths to scope the credentials to.
 	Prefixes param.Field[[]string] `json:"prefixes"`
 }
@@ -73,7 +81,39 @@ func (r TemporaryCredentialParam) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
-// Permissions allowed on the credentials.
+type TemporaryCredentialAction string
+
+const (
+	TemporaryCredentialActionHeadBucket              TemporaryCredentialAction = "HeadBucket"
+	TemporaryCredentialActionHeadObject              TemporaryCredentialAction = "HeadObject"
+	TemporaryCredentialActionGetObject               TemporaryCredentialAction = "GetObject"
+	TemporaryCredentialActionGetBucketLocation       TemporaryCredentialAction = "GetBucketLocation"
+	TemporaryCredentialActionListObjectsV1           TemporaryCredentialAction = "ListObjectsV1"
+	TemporaryCredentialActionListObjectsV2           TemporaryCredentialAction = "ListObjectsV2"
+	TemporaryCredentialActionListMultipartUploads    TemporaryCredentialAction = "ListMultipartUploads"
+	TemporaryCredentialActionListParts               TemporaryCredentialAction = "ListParts"
+	TemporaryCredentialActionPutObject               TemporaryCredentialAction = "PutObject"
+	TemporaryCredentialActionDeleteObject            TemporaryCredentialAction = "DeleteObject"
+	TemporaryCredentialActionDeleteObjects           TemporaryCredentialAction = "DeleteObjects"
+	TemporaryCredentialActionDeleteObjectsByPrefix   TemporaryCredentialAction = "DeleteObjectsByPrefix"
+	TemporaryCredentialActionCopyObject              TemporaryCredentialAction = "CopyObject"
+	TemporaryCredentialActionCreateMultipartUpload   TemporaryCredentialAction = "CreateMultipartUpload"
+	TemporaryCredentialActionUploadPart              TemporaryCredentialAction = "UploadPart"
+	TemporaryCredentialActionUploadPartCopy          TemporaryCredentialAction = "UploadPartCopy"
+	TemporaryCredentialActionAbortMultipartUpload    TemporaryCredentialAction = "AbortMultipartUpload"
+	TemporaryCredentialActionCompleteMultipartUpload TemporaryCredentialAction = "CompleteMultipartUpload"
+)
+
+func (r TemporaryCredentialAction) IsKnown() bool {
+	switch r {
+	case TemporaryCredentialActionHeadBucket, TemporaryCredentialActionHeadObject, TemporaryCredentialActionGetObject, TemporaryCredentialActionGetBucketLocation, TemporaryCredentialActionListObjectsV1, TemporaryCredentialActionListObjectsV2, TemporaryCredentialActionListMultipartUploads, TemporaryCredentialActionListParts, TemporaryCredentialActionPutObject, TemporaryCredentialActionDeleteObject, TemporaryCredentialActionDeleteObjects, TemporaryCredentialActionDeleteObjectsByPrefix, TemporaryCredentialActionCopyObject, TemporaryCredentialActionCreateMultipartUpload, TemporaryCredentialActionUploadPart, TemporaryCredentialActionUploadPartCopy, TemporaryCredentialActionAbortMultipartUpload, TemporaryCredentialActionCompleteMultipartUpload:
+		return true
+	}
+	return false
+}
+
+// Permissions allowed on the credentials. Exactly one of `permission` or `actions`
+// must be provided.
 type TemporaryCredentialPermission string
 
 const (

@@ -438,11 +438,25 @@ func (r queryResultMetaTimingsJSON) RawJSON() string {
 type DatabaseListResponse struct {
 	// Specifies the timestamp the resource was created as an ISO8601 string.
 	CreatedAt time.Time `json:"created_at" format:"date-time"`
+	// The D1 database's size, in bytes.
+	FileSize float64 `json:"file_size"`
 	// Specify the location to restrict the D1 database to run and store data. If this
 	// option is present, the location hint is ignored.
 	Jurisdiction DatabaseListResponseJurisdiction `json:"jurisdiction" api:"nullable"`
 	// D1 database name.
 	Name string `json:"name"`
+	// The number of tables in the D1 database. This count is no longer accurate and
+	// should not be relied upon.
+	//
+	// Deprecated: deprecated
+	NumTables float64 `json:"num_tables"`
+	// Number of current index recommendations for the database. To list them, use
+	// `GET /accounts/{account_id}/d1/insights/recommendations?database_id={database_id}`.
+	//
+	// Only returned when requested with `fields`. Left out of every database when D1
+	// Insights is turned off for the account, or when the count is unavailable, so a
+	// missing value means unknown, not `0`.
+	RecommendationCount int64 `json:"recommendation_count"`
 	// D1 database identifier (UUID).
 	UUID    string                   `json:"uuid"`
 	Version string                   `json:"version"`
@@ -452,13 +466,16 @@ type DatabaseListResponse struct {
 // databaseListResponseJSON contains the JSON metadata for the struct
 // [DatabaseListResponse]
 type databaseListResponseJSON struct {
-	CreatedAt    apijson.Field
-	Jurisdiction apijson.Field
-	Name         apijson.Field
-	UUID         apijson.Field
-	Version      apijson.Field
-	raw          string
-	ExtraFields  map[string]apijson.Field
+	CreatedAt           apijson.Field
+	FileSize            apijson.Field
+	Jurisdiction        apijson.Field
+	Name                apijson.Field
+	NumTables           apijson.Field
+	RecommendationCount apijson.Field
+	UUID                apijson.Field
+	Version             apijson.Field
+	raw                 string
+	ExtraFields         map[string]apijson.Field
 }
 
 func (r *DatabaseListResponse) UnmarshalJSON(data []byte) (err error) {
@@ -1156,6 +1173,9 @@ func (r DatabaseUpdateResponseEnvelopeSuccess) IsKnown() bool {
 type DatabaseListParams struct {
 	// Account identifier tag.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Comma-separated list of fields to include for each database. When omitted, every
+	// field except `recommendation_count` is returned.
+	Fields param.Field[[]DatabaseListParamsField] `query:"fields"`
 	// a database name to search for.
 	Name param.Field[string] `query:"name"`
 	// Page number of paginated results.
@@ -1170,6 +1190,27 @@ func (r DatabaseListParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type DatabaseListParamsField string
+
+const (
+	DatabaseListParamsFieldUUID                DatabaseListParamsField = "uuid"
+	DatabaseListParamsFieldName                DatabaseListParamsField = "name"
+	DatabaseListParamsFieldCreatedAt           DatabaseListParamsField = "created_at"
+	DatabaseListParamsFieldVersion             DatabaseListParamsField = "version"
+	DatabaseListParamsFieldJurisdiction        DatabaseListParamsField = "jurisdiction"
+	DatabaseListParamsFieldNumTables           DatabaseListParamsField = "num_tables"
+	DatabaseListParamsFieldFileSize            DatabaseListParamsField = "file_size"
+	DatabaseListParamsFieldRecommendationCount DatabaseListParamsField = "recommendation_count"
+)
+
+func (r DatabaseListParamsField) IsKnown() bool {
+	switch r {
+	case DatabaseListParamsFieldUUID, DatabaseListParamsFieldName, DatabaseListParamsFieldCreatedAt, DatabaseListParamsFieldVersion, DatabaseListParamsFieldJurisdiction, DatabaseListParamsFieldNumTables, DatabaseListParamsFieldFileSize, DatabaseListParamsFieldRecommendationCount:
+		return true
+	}
+	return false
 }
 
 type DatabaseDeleteParams struct {

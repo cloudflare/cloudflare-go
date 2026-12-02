@@ -2113,9 +2113,11 @@ type AccessAIControlMcpServerUpdateParams struct {
 	Name param.Field[string] `json:"name"`
 	// Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
 	SecureWebGateway param.Field[bool] `json:"secure_web_gateway"`
-	// Server-wide prompt capability overrides.
+	// Prompt overrides. Omit to preserve, send [] to clear, or null to reset the field
+	// to absence.
 	UpdatedPrompts param.Field[[]AccessAIControlMcpServerUpdateParamsUpdatedPrompt] `json:"updated_prompts"`
-	// Server-wide tool capability overrides.
+	// Tool overrides. Omit to preserve, send [] to clear, or null to reset the field
+	// to absence.
 	UpdatedTools param.Field[[]AccessAIControlMcpServerUpdateParamsUpdatedTool] `json:"updated_tools"`
 }
 

@@ -66,7 +66,7 @@ func TestCasbPostureRemediationJobListWithOptionalParams(t *testing.T) {
 		MinUpdatedAt:     cloudflare.F(time.Now()),
 		Order:            cloudflare.F(zero_trust.CasbPostureRemediationJobListParamsOrderCreatedAt),
 		Page:             cloudflare.F(int64(0)),
-		PerPage:          cloudflare.F(int64(0)),
+		PerPage:          cloudflare.F(int64(1)),
 		Search:           cloudflare.F("search"),
 		Status:           cloudflare.F(zero_trust.CasbPostureRemediationJobListParamsStatusPending),
 		TriggeredByActor: cloudflare.F([]zero_trust.CasbPostureRemediationJobListParamsTriggeredByActor{zero_trust.CasbPostureRemediationJobListParamsTriggeredByActorUser}),

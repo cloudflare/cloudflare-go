@@ -933,6 +933,13 @@ func (r attackLayer7TimeseriesGroupsV2ResponseSerie0JSON) RawJSON() string {
 }
 
 type AttackLayer7SummaryV2Params struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]AttackLayer7SummaryV2ParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1002,6 +1009,7 @@ func (r AttackLayer7SummaryV2Params) URLQuery() (v url.Values) {
 type AttackLayer7SummaryV2ParamsDimension string
 
 const (
+	AttackLayer7SummaryV2ParamsDimensionAsCategory        AttackLayer7SummaryV2ParamsDimension = "AS_CATEGORY"
 	AttackLayer7SummaryV2ParamsDimensionHTTPMethod        AttackLayer7SummaryV2ParamsDimension = "HTTP_METHOD"
 	AttackLayer7SummaryV2ParamsDimensionHTTPVersion       AttackLayer7SummaryV2ParamsDimension = "HTTP_VERSION"
 	AttackLayer7SummaryV2ParamsDimensionIPVersion         AttackLayer7SummaryV2ParamsDimension = "IP_VERSION"
@@ -1013,7 +1021,24 @@ const (
 
 func (r AttackLayer7SummaryV2ParamsDimension) IsKnown() bool {
 	switch r {
-	case AttackLayer7SummaryV2ParamsDimensionHTTPMethod, AttackLayer7SummaryV2ParamsDimensionHTTPVersion, AttackLayer7SummaryV2ParamsDimensionIPVersion, AttackLayer7SummaryV2ParamsDimensionManagedRules, AttackLayer7SummaryV2ParamsDimensionMitigationProduct, AttackLayer7SummaryV2ParamsDimensionVertical, AttackLayer7SummaryV2ParamsDimensionIndustry:
+	case AttackLayer7SummaryV2ParamsDimensionAsCategory, AttackLayer7SummaryV2ParamsDimensionHTTPMethod, AttackLayer7SummaryV2ParamsDimensionHTTPVersion, AttackLayer7SummaryV2ParamsDimensionIPVersion, AttackLayer7SummaryV2ParamsDimensionManagedRules, AttackLayer7SummaryV2ParamsDimensionMitigationProduct, AttackLayer7SummaryV2ParamsDimensionVertical, AttackLayer7SummaryV2ParamsDimensionIndustry:
+		return true
+	}
+	return false
+}
+
+type AttackLayer7SummaryV2ParamsAsCategory string
+
+const (
+	AttackLayer7SummaryV2ParamsAsCategoryAccessISP           AttackLayer7SummaryV2ParamsAsCategory = "ACCESS_ISP"
+	AttackLayer7SummaryV2ParamsAsCategoryHostingCloudContent AttackLayer7SummaryV2ParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	AttackLayer7SummaryV2ParamsAsCategoryOrganization        AttackLayer7SummaryV2ParamsAsCategory = "ORGANIZATION"
+	AttackLayer7SummaryV2ParamsAsCategoryUnclassified        AttackLayer7SummaryV2ParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r AttackLayer7SummaryV2ParamsAsCategory) IsKnown() bool {
+	switch r {
+	case AttackLayer7SummaryV2ParamsAsCategoryAccessISP, AttackLayer7SummaryV2ParamsAsCategoryHostingCloudContent, AttackLayer7SummaryV2ParamsAsCategoryOrganization, AttackLayer7SummaryV2ParamsAsCategoryUnclassified:
 		return true
 	}
 	return false
@@ -1176,6 +1201,13 @@ type AttackLayer7TimeseriesParams struct {
 	// intervals are only available for shorter ranges. If the requested interval is
 	// too granular for the date range, the request is rejected.
 	AggInterval param.Field[AttackLayer7TimeseriesParamsAggInterval] `query:"aggInterval"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]AttackLayer7TimeseriesParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1259,6 +1291,23 @@ const (
 func (r AttackLayer7TimeseriesParamsAggInterval) IsKnown() bool {
 	switch r {
 	case AttackLayer7TimeseriesParamsAggInterval15m, AttackLayer7TimeseriesParamsAggInterval1h, AttackLayer7TimeseriesParamsAggInterval1d, AttackLayer7TimeseriesParamsAggInterval1w:
+		return true
+	}
+	return false
+}
+
+type AttackLayer7TimeseriesParamsAsCategory string
+
+const (
+	AttackLayer7TimeseriesParamsAsCategoryAccessISP           AttackLayer7TimeseriesParamsAsCategory = "ACCESS_ISP"
+	AttackLayer7TimeseriesParamsAsCategoryHostingCloudContent AttackLayer7TimeseriesParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	AttackLayer7TimeseriesParamsAsCategoryOrganization        AttackLayer7TimeseriesParamsAsCategory = "ORGANIZATION"
+	AttackLayer7TimeseriesParamsAsCategoryUnclassified        AttackLayer7TimeseriesParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r AttackLayer7TimeseriesParamsAsCategory) IsKnown() bool {
+	switch r {
+	case AttackLayer7TimeseriesParamsAsCategoryAccessISP, AttackLayer7TimeseriesParamsAsCategoryHostingCloudContent, AttackLayer7TimeseriesParamsAsCategoryOrganization, AttackLayer7TimeseriesParamsAsCategoryUnclassified:
 		return true
 	}
 	return false
@@ -1440,6 +1489,13 @@ type AttackLayer7TimeseriesGroupsV2Params struct {
 	// intervals are only available for shorter ranges. If the requested interval is
 	// too granular for the date range, the request is rejected.
 	AggInterval param.Field[AttackLayer7TimeseriesGroupsV2ParamsAggInterval] `query:"aggInterval"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]AttackLayer7TimeseriesGroupsV2ParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1512,6 +1568,7 @@ func (r AttackLayer7TimeseriesGroupsV2Params) URLQuery() (v url.Values) {
 type AttackLayer7TimeseriesGroupsV2ParamsDimension string
 
 const (
+	AttackLayer7TimeseriesGroupsV2ParamsDimensionAsCategory        AttackLayer7TimeseriesGroupsV2ParamsDimension = "AS_CATEGORY"
 	AttackLayer7TimeseriesGroupsV2ParamsDimensionHTTPMethod        AttackLayer7TimeseriesGroupsV2ParamsDimension = "HTTP_METHOD"
 	AttackLayer7TimeseriesGroupsV2ParamsDimensionHTTPVersion       AttackLayer7TimeseriesGroupsV2ParamsDimension = "HTTP_VERSION"
 	AttackLayer7TimeseriesGroupsV2ParamsDimensionIPVersion         AttackLayer7TimeseriesGroupsV2ParamsDimension = "IP_VERSION"
@@ -1523,7 +1580,7 @@ const (
 
 func (r AttackLayer7TimeseriesGroupsV2ParamsDimension) IsKnown() bool {
 	switch r {
-	case AttackLayer7TimeseriesGroupsV2ParamsDimensionHTTPMethod, AttackLayer7TimeseriesGroupsV2ParamsDimensionHTTPVersion, AttackLayer7TimeseriesGroupsV2ParamsDimensionIPVersion, AttackLayer7TimeseriesGroupsV2ParamsDimensionManagedRules, AttackLayer7TimeseriesGroupsV2ParamsDimensionMitigationProduct, AttackLayer7TimeseriesGroupsV2ParamsDimensionVertical, AttackLayer7TimeseriesGroupsV2ParamsDimensionIndustry:
+	case AttackLayer7TimeseriesGroupsV2ParamsDimensionAsCategory, AttackLayer7TimeseriesGroupsV2ParamsDimensionHTTPMethod, AttackLayer7TimeseriesGroupsV2ParamsDimensionHTTPVersion, AttackLayer7TimeseriesGroupsV2ParamsDimensionIPVersion, AttackLayer7TimeseriesGroupsV2ParamsDimensionManagedRules, AttackLayer7TimeseriesGroupsV2ParamsDimensionMitigationProduct, AttackLayer7TimeseriesGroupsV2ParamsDimensionVertical, AttackLayer7TimeseriesGroupsV2ParamsDimensionIndustry:
 		return true
 	}
 	return false
@@ -1547,6 +1604,23 @@ const (
 func (r AttackLayer7TimeseriesGroupsV2ParamsAggInterval) IsKnown() bool {
 	switch r {
 	case AttackLayer7TimeseriesGroupsV2ParamsAggInterval15m, AttackLayer7TimeseriesGroupsV2ParamsAggInterval1h, AttackLayer7TimeseriesGroupsV2ParamsAggInterval1d, AttackLayer7TimeseriesGroupsV2ParamsAggInterval1w:
+		return true
+	}
+	return false
+}
+
+type AttackLayer7TimeseriesGroupsV2ParamsAsCategory string
+
+const (
+	AttackLayer7TimeseriesGroupsV2ParamsAsCategoryAccessISP           AttackLayer7TimeseriesGroupsV2ParamsAsCategory = "ACCESS_ISP"
+	AttackLayer7TimeseriesGroupsV2ParamsAsCategoryHostingCloudContent AttackLayer7TimeseriesGroupsV2ParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	AttackLayer7TimeseriesGroupsV2ParamsAsCategoryOrganization        AttackLayer7TimeseriesGroupsV2ParamsAsCategory = "ORGANIZATION"
+	AttackLayer7TimeseriesGroupsV2ParamsAsCategoryUnclassified        AttackLayer7TimeseriesGroupsV2ParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r AttackLayer7TimeseriesGroupsV2ParamsAsCategory) IsKnown() bool {
+	switch r {
+	case AttackLayer7TimeseriesGroupsV2ParamsAsCategoryAccessISP, AttackLayer7TimeseriesGroupsV2ParamsAsCategoryHostingCloudContent, AttackLayer7TimeseriesGroupsV2ParamsAsCategoryOrganization, AttackLayer7TimeseriesGroupsV2ParamsAsCategoryUnclassified:
 		return true
 	}
 	return false

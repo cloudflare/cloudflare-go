@@ -33,8 +33,8 @@ func TestConfigUpdateWithOptionalParams(t *testing.T) {
 		Config: google_tag_gateway.ConfigParam{
 			Enabled:        cloudflare.F(true),
 			Endpoint:       cloudflare.F("/metrics"),
-			HideOriginalIP: cloudflare.F(true),
 			MeasurementID:  cloudflare.F("GTM-P2F3N47Q"),
+			HideOriginalIP: cloudflare.F(true),
 			SetUpTag:       cloudflare.F(true),
 		},
 	})

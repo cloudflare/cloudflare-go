@@ -143,7 +143,7 @@ func (r *BetaWorkerVersionService) Get(ctx context.Context, workerID string, ver
 // be enabled for the account.
 func (r *BetaWorkerVersionService) Profile(ctx context.Context, workerID string, versionID string, params BetaWorkerVersionProfileParams, opts ...option.RequestOption) (res *http.Response, err error) {
 	opts = slices.Concat(r.Options, opts)
-	opts = append([]option.RequestOption{option.WithHeader("Accept", "application/vnd.google.protobuf")}, opts...)
+	opts = append([]option.RequestOption{option.WithHeader("Accept", "application/protobuf")}, opts...)
 	if params.AccountID.Value == "" {
 		err = errors.New("missing required account_id parameter")
 		return nil, err
@@ -185,9 +185,9 @@ type Version struct {
 	AuthorEmail string `json:"author_email" format:"email"`
 	// Identifier of the user who created the version.
 	AuthorID string `json:"author_id"`
-	// List of bindings attached to a Worker. You can find more about bindings on our
-	// docs:
-	// https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
+	// Bindings attached to the version, as an array of objects that each name
+	// themselves. A create or patch request can send `bindings` or `env`, and a read
+	// returns both. A request that sends both fails with error 10021.
 	Bindings []VersionBinding `json:"bindings"`
 	// Global CacheW configuration for the Worker. When caching is on, the platform
 	// provisions a `cloudflare.app` zone for the Worker. A `type: worker` entry in the
@@ -206,6 +206,18 @@ type Version struct {
 	// List of containers attached to a Worker. Containers can only be attached to
 	// Durable Object classes of this Worker script.
 	Containers []VersionContainer `json:"containers"`
+	// Bindings attached to the version, as a map from binding name to binding. Each
+	// value holds the same payload as the matching `bindings` entry, without `name`.
+	// Reads derive `env` from `bindings`, so the two fields always list the same
+	// bindings and `env` carries nothing extra. Reads omit secret values in both
+	// fields.
+	//
+	// A create or patch request can send `env` or `bindings`, and a request that sends
+	// both fails with error 10021. To copy a version, drop `env` from the read before
+	// sending it back, and use `inherit` bindings for secrets. In a patch, `env`
+	// entries merge one binding at a time: set an entry to `null` to remove that
+	// binding, while a `bindings` array replaces the whole set.
+	Env map[string]VersionEnv `json:"env"`
 	// Declarative exports for the version, including Durable Object classes (with
 	// their `storage` backend) and named Worker entrypoints. On reads, tombstoned
 	// lifecycle entries are omitted, so only live exports (`created` and
@@ -278,6 +290,7 @@ type versionJSON struct {
 	CompatibilityDate     apijson.Field
 	CompatibilityFlags    apijson.Field
 	Containers            apijson.Field
+	Env                   apijson.Field
 	Exports               apijson.Field
 	ExportsReconciliation apijson.Field
 	Limits                apijson.Field
@@ -3126,6 +3139,31 @@ func (r versionContainerJSON) RawJSON() string {
 	return r.raw
 }
 
+// A single entry in the `env` map. An entry holds the same payload as an entry of
+// `bindings` without the `name` property, because the map key supplies the name.
+// See `binding_item` for the payload of each binding kind.
+type VersionEnv struct {
+	// The kind of resource that the binding provides.
+	Type        string                 `json:"type" api:"required"`
+	ExtraFields map[string]interface{} `json:"-" api:"extrafields"`
+	JSON        versionEnvJSON         `json:"-"`
+}
+
+// versionEnvJSON contains the JSON metadata for the struct [VersionEnv]
+type versionEnvJSON struct {
+	Type        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *VersionEnv) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r versionEnvJSON) RawJSON() string {
+	return r.raw
+}
+
 // A single entry in the `exports` map, keyed by export name (a `WorkerEntrypoint`
 // class name, a Durable Object class name, or `default` for the Worker's default
 // export). The `type` discriminator selects the top-level shape: `worker`
@@ -4565,9 +4603,9 @@ type VersionParam struct {
 	// files should be included as modules named `_headers` and `_redirects` with
 	// content type `text/plain`.
 	Assets param.Field[VersionAssetsParam] `json:"assets"`
-	// List of bindings attached to a Worker. You can find more about bindings on our
-	// docs:
-	// https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
+	// Bindings attached to the version, as an array of objects that each name
+	// themselves. A create or patch request can send `bindings` or `env`, and a read
+	// returns both. A request that sends both fails with error 10021.
 	Bindings param.Field[[]VersionBindingsUnionParam] `json:"bindings"`
 	// Global CacheW configuration for the Worker. When caching is on, the platform
 	// provisions a `cloudflare.app` zone for the Worker. A `type: worker` entry in the
@@ -4586,6 +4624,18 @@ type VersionParam struct {
 	// List of containers attached to a Worker. Containers can only be attached to
 	// Durable Object classes of this Worker script.
 	Containers param.Field[[]VersionContainerParam] `json:"containers"`
+	// Bindings attached to the version, as a map from binding name to binding. Each
+	// value holds the same payload as the matching `bindings` entry, without `name`.
+	// Reads derive `env` from `bindings`, so the two fields always list the same
+	// bindings and `env` carries nothing extra. Reads omit secret values in both
+	// fields.
+	//
+	// A create or patch request can send `env` or `bindings`, and a request that sends
+	// both fails with error 10021. To copy a version, drop `env` from the read before
+	// sending it back, and use `inherit` bindings for secrets. In a patch, `env`
+	// entries merge one binding at a time: set an entry to `null` to remove that
+	// binding, while a `bindings` array replaces the whole set.
+	Env param.Field[map[string]VersionEnvParam] `json:"env"`
 	// Declarative exports for the version, including Durable Object classes (with
 	// their `storage` backend) and named Worker entrypoints. On reads, tombstoned
 	// lifecycle entries are omitted, so only live exports (`created` and
@@ -5564,6 +5614,19 @@ type VersionContainerParam struct {
 }
 
 func (r VersionContainerParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// A single entry in the `env` map. An entry holds the same payload as an entry of
+// `bindings` without the `name` property, because the map key supplies the name.
+// See `binding_item` for the payload of each binding kind.
+type VersionEnvParam struct {
+	// The kind of resource that the binding provides.
+	Type        param.Field[string]    `json:"type" api:"required"`
+	ExtraFields map[string]interface{} `json:"-,extras"`
+}
+
+func (r VersionEnvParam) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 

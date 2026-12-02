@@ -32,9 +32,10 @@ func TestCasbApplicationAuthMethodListWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		zero_trust.CasbApplicationAuthMethodListParamsApplicationIDAnthropic,
 		zero_trust.CasbApplicationAuthMethodListParams{
-			AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-			Page:      cloudflare.F(int64(0)),
-			PageSize:  cloudflare.F(int64(0)),
+			AccountID:   cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+			Environment: cloudflare.F(zero_trust.CasbApplicationAuthMethodListParamsEnvironmentFedramp),
+			Page:        cloudflare.F(int64(0)),
+			PageSize:    cloudflare.F(int64(0)),
 		},
 	)
 	if err != nil {

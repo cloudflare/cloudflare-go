@@ -35,7 +35,13 @@ func TestDevicePolicyCustomNewWithOptionalParams(t *testing.T) {
 		AllowModeSwitch: cloudflare.F(true),
 		AllowUpdates:    cloudflare.F(true),
 		AllowedToLeave:  cloudflare.F(true),
-		AutoConnect:     cloudflare.F(0.000000),
+		AlwaysExclude: cloudflare.F([]map[string]interface{}{{
+			"foo": "bar",
+		}}),
+		AlwaysInclude: cloudflare.F([]map[string]interface{}{{
+			"foo": "bar",
+		}}),
+		AutoConnect: cloudflare.F(0.000000),
 		BrowserExtensionConfig: cloudflare.F(zero_trust.DevicePolicyCustomNewParamsBrowserExtensionConfig{
 			ProxyControl: cloudflare.F(zero_trust.DevicePolicyCustomNewParamsBrowserExtensionConfigProxyControlUnlocked),
 			ProxyEnabled: cloudflare.F(true),
@@ -49,12 +55,18 @@ func TestDevicePolicyCustomNewWithOptionalParams(t *testing.T) {
 			Description: cloudflare.F("Example internal domains"),
 		}}),
 		EnableDeviceCredentialAuthentication: cloudflare.F(false),
+		EnableNetbt:                          cloudflare.F(false),
 		Enabled:                              cloudflare.F(true),
 		Exclude: cloudflare.F([]zero_trust.SplitTunnelExcludeUnionParam{zero_trust.SplitTunnelExcludeTeamsDevicesExcludeSplitTunnelWithAddressParam{
 			Address:     cloudflare.F("192.0.2.0/24"),
 			Description: cloudflare.F("Exclude testing domains from the tunnel"),
 		}}),
 		ExcludeOfficeIPs: cloudflare.F(true),
+		FallbackDomains: cloudflare.F([]zero_trust.DevicePolicyCustomNewParamsFallbackDomain{{
+			Suffix:      cloudflare.F("example.com"),
+			Description: cloudflare.F("Domain bypass for local development"),
+			DNSServer:   cloudflare.F([]string{"1.1.1.1"}),
+		}}),
 		GlobalAcceleration: cloudflare.F(zero_trust.DevicePolicyCustomNewParamsGlobalAcceleration{
 			APIEndpoints:        cloudflare.F([]string{"198.51.100.1:443"}),
 			Enabled:             cloudflare.F(true),
@@ -77,6 +89,9 @@ func TestDevicePolicyCustomNewWithOptionalParams(t *testing.T) {
 		ServiceModeV2: cloudflare.F(zero_trust.DevicePolicyCustomNewParamsServiceModeV2{
 			Mode: cloudflare.F("proxy"),
 			Port: cloudflare.F(3000.000000),
+		}),
+		SpeedTestSettings: cloudflare.F(map[string]interface{}{
+			"foo": "bar",
 		}),
 		SupportURL:          cloudflare.F("https://1.1.1.1/help"),
 		SwitchLocked:        cloudflare.F(true),
@@ -176,7 +191,13 @@ func TestDevicePolicyCustomEditWithOptionalParams(t *testing.T) {
 			AllowModeSwitch: cloudflare.F(true),
 			AllowUpdates:    cloudflare.F(true),
 			AllowedToLeave:  cloudflare.F(true),
-			AutoConnect:     cloudflare.F(0.000000),
+			AlwaysExclude: cloudflare.F([]map[string]interface{}{{
+				"foo": "bar",
+			}}),
+			AlwaysInclude: cloudflare.F([]map[string]interface{}{{
+				"foo": "bar",
+			}}),
+			AutoConnect: cloudflare.F(0.000000),
 			BrowserExtensionConfig: cloudflare.F(zero_trust.DevicePolicyCustomEditParamsBrowserExtensionConfig{
 				ProxyControl: cloudflare.F(zero_trust.DevicePolicyCustomEditParamsBrowserExtensionConfigProxyControlUnlocked),
 				ProxyEnabled: cloudflare.F(true),
@@ -190,6 +211,7 @@ func TestDevicePolicyCustomEditWithOptionalParams(t *testing.T) {
 				Description: cloudflare.F("Example internal domains"),
 			}}),
 			EnableDeviceCredentialAuthentication: cloudflare.F(false),
+			EnableNetbt:                          cloudflare.F(false),
 			Enabled:                              cloudflare.F(true),
 			Exclude: cloudflare.F([]zero_trust.SplitTunnelExcludeUnionParam{zero_trust.SplitTunnelExcludeTeamsDevicesExcludeSplitTunnelWithAddressParam{
 				Address:     cloudflare.F("192.0.2.0/24"),
@@ -213,11 +235,15 @@ func TestDevicePolicyCustomEditWithOptionalParams(t *testing.T) {
 			Match:                      cloudflare.F(`identity.email == "test@cloudflare.com"`),
 			Name:                       cloudflare.F("Allow Developers"),
 			Precedence:                 cloudflare.F(100.000000),
+			ProfileType:                cloudflare.F(zero_trust.DevicePolicyCustomEditParamsProfileTypeWARP),
 			RegisterInterfaceIPWithDNS: cloudflare.F(true),
 			SccmVpnBoundarySupport:     cloudflare.F(false),
 			ServiceModeV2: cloudflare.F(zero_trust.DevicePolicyCustomEditParamsServiceModeV2{
 				Mode: cloudflare.F("proxy"),
 				Port: cloudflare.F(3000.000000),
+			}),
+			SpeedTestSettings: cloudflare.F(map[string]interface{}{
+				"foo": "bar",
 			}),
 			SupportURL:          cloudflare.F("https://1.1.1.1/help"),
 			SwitchLocked:        cloudflare.F(true),

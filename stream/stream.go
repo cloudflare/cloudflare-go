@@ -195,11 +195,17 @@ type Video struct {
 	Created time.Time `json:"created" format:"date-time"`
 	// A user-defined identifier for the media creator.
 	Creator string `json:"creator"`
+	// The account's unique customer code.
+	CustomerCode string `json:"customerCode"`
 	// The duration of the video in seconds. A value of `-1` means the duration is
 	// unknown. The duration becomes available after the upload and before the video is
 	// ready.
-	Duration float64    `json:"duration"`
-	Input    VideoInput `json:"input"`
+	Duration float64 `json:"duration"`
+	// Specifies whether to generate a preview rendition before the standard encoding
+	// ladder. `default` generates only the standard encoding ladder. `previewFirst`
+	// generates a preview rendition first.
+	EncodingMode VideoEncodingMode `json:"encodingMode"`
+	Input        VideoInput        `json:"input"`
 	// The live input ID used to upload a video with Stream Live.
 	LiveInput string `json:"liveInput"`
 	// The maximum duration in seconds for a video upload. Can be set for a video that
@@ -217,6 +223,9 @@ type Video struct {
 	Playback VideoPlayback `json:"playback"`
 	// The video's preview page URI. This field is omitted until encoding is complete.
 	Preview string `json:"preview" format:"uri"`
+	// Reports the current status of preview generation. This value is `null` when
+	// `encodingMode` is `default`.
+	PreviewStatus VideoPreviewStatus `json:"previewStatus" api:"nullable"`
 	// Public details for the video including title, share link, channel link, and
 	// logo.
 	PublicDetails VideoPublicDetails `json:"publicDetails"`
@@ -266,7 +275,9 @@ type videoJSON struct {
 	ClippedFrom           apijson.Field
 	Created               apijson.Field
 	Creator               apijson.Field
+	CustomerCode          apijson.Field
 	Duration              apijson.Field
+	EncodingMode          apijson.Field
 	Input                 apijson.Field
 	LiveInput             apijson.Field
 	MaxDurationSeconds    apijson.Field
@@ -275,6 +286,7 @@ type videoJSON struct {
 	Modified              apijson.Field
 	Playback              apijson.Field
 	Preview               apijson.Field
+	PreviewStatus         apijson.Field
 	PublicDetails         apijson.Field
 	ReadyToStream         apijson.Field
 	ReadyToStreamAt       apijson.Field
@@ -298,6 +310,24 @@ func (r *Video) UnmarshalJSON(data []byte) (err error) {
 
 func (r videoJSON) RawJSON() string {
 	return r.raw
+}
+
+// Specifies whether to generate a preview rendition before the standard encoding
+// ladder. `default` generates only the standard encoding ladder. `previewFirst`
+// generates a preview rendition first.
+type VideoEncodingMode string
+
+const (
+	VideoEncodingModeDefault      VideoEncodingMode = "default"
+	VideoEncodingModePreviewFirst VideoEncodingMode = "previewFirst"
+)
+
+func (r VideoEncodingMode) IsKnown() bool {
+	switch r {
+	case VideoEncodingModeDefault, VideoEncodingModePreviewFirst:
+		return true
+	}
+	return false
 }
 
 type VideoInput struct {
@@ -348,6 +378,32 @@ func (r *VideoPlayback) UnmarshalJSON(data []byte) (err error) {
 
 func (r videoPlaybackJSON) RawJSON() string {
 	return r.raw
+}
+
+// Reports the current status of preview generation. This value is `null` when
+// `encodingMode` is `default`.
+type VideoPreviewStatus string
+
+const (
+	VideoPreviewStatusPending                VideoPreviewStatus = "pending"
+	VideoPreviewStatusReady                  VideoPreviewStatus = "ready"
+	VideoPreviewStatusError                  VideoPreviewStatus = "error"
+	VideoPreviewStatusNotEligibleContainer   VideoPreviewStatus = "not-eligible-container"
+	VideoPreviewStatusNotEligibleVideoCodec  VideoPreviewStatus = "not-eligible-video-codec"
+	VideoPreviewStatusNotEligibleAudioCodec  VideoPreviewStatus = "not-eligible-audio-codec"
+	VideoPreviewStatusNotEligibleResolution  VideoPreviewStatus = "not-eligible-resolution"
+	VideoPreviewStatusNotEligibleBitrate     VideoPreviewStatus = "not-eligible-bitrate"
+	VideoPreviewStatusNotEligibleGop         VideoPreviewStatus = "not-eligible-gop"
+	VideoPreviewStatusNotEligiblePixelFormat VideoPreviewStatus = "not-eligible-pixel-format"
+	VideoPreviewStatusNotEligibleEditList    VideoPreviewStatus = "not-eligible-edit-list"
+)
+
+func (r VideoPreviewStatus) IsKnown() bool {
+	switch r {
+	case VideoPreviewStatusPending, VideoPreviewStatusReady, VideoPreviewStatusError, VideoPreviewStatusNotEligibleContainer, VideoPreviewStatusNotEligibleVideoCodec, VideoPreviewStatusNotEligibleAudioCodec, VideoPreviewStatusNotEligibleResolution, VideoPreviewStatusNotEligibleBitrate, VideoPreviewStatusNotEligibleGop, VideoPreviewStatusNotEligiblePixelFormat, VideoPreviewStatusNotEligibleEditList:
+		return true
+	}
+	return false
 }
 
 // Public details for the video including title, share link, channel link, and
@@ -456,7 +512,8 @@ type StreamNewParams struct {
 	// Comma-separated key-value pairs following the TUS protocol specification. Values
 	// are Base-64 encoded. Supported keys: `name`, `requiresignedurls`,
 	// `allowedorigins`, `thumbnailtimestamppct`, `watermark`, `scheduleddeletion`,
-	// `maxdurationseconds`.
+	// `maxdurationseconds`, `encodingmode`. `encodingmode` accepts `default` or
+	// `previewFirst`.
 	UploadMetadata param.Field[string] `header:"Upload-Metadata"`
 }
 

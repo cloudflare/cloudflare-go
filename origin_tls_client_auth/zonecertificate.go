@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
+	"github.com/cloudflare/cloudflare-go/v7/internal/apiquery"
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
@@ -59,16 +61,16 @@ func (r *ZoneCertificateService) New(ctx context.Context, params ZoneCertificate
 
 // Lists all client certificates configured for zone-level authenticated origin
 // pulls.
-func (r *ZoneCertificateService) List(ctx context.Context, query ZoneCertificateListParams, opts ...option.RequestOption) (res *pagination.SinglePage[ZoneCertificateListResponse], err error) {
+func (r *ZoneCertificateService) List(ctx context.Context, params ZoneCertificateListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[ZoneCertificateListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
-	if query.ZoneID.Value == "" {
+	if params.ZoneID.Value == "" {
 		err = errors.New("missing required zone_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("zones/%s/origin_tls_client_auth", query.ZoneID)
-	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("zones/%s/origin_tls_client_auth", params.ZoneID)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -82,8 +84,8 @@ func (r *ZoneCertificateService) List(ctx context.Context, query ZoneCertificate
 
 // Lists all client certificates configured for zone-level authenticated origin
 // pulls.
-func (r *ZoneCertificateService) ListAutoPaging(ctx context.Context, query ZoneCertificateListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[ZoneCertificateListResponse] {
-	return pagination.NewSinglePageAutoPager(r.List(ctx, query, opts...))
+func (r *ZoneCertificateService) ListAutoPaging(ctx context.Context, params ZoneCertificateListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[ZoneCertificateListResponse] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
 }
 
 // Removes a client certificate used for zone-level authenticated origin pulls.
@@ -473,6 +475,26 @@ func (r ZoneCertificateNewResponseEnvelopeSuccess) IsKnown() bool {
 type ZoneCertificateListParams struct {
 	// Identifier.
 	ZoneID param.Field[string] `path:"zone_id" api:"required"`
+	// Alias for per_page. Defaults to 50 when neither per_page nor limit is provided.
+	// Takes precedence over per_page. Values above 1000 are capped at 1000.
+	Limit param.Field[int64] `query:"limit"`
+	// Number of results to skip. Defaults to 0. Takes precedence over page, including
+	// when offset is 0.
+	Offset param.Field[int64] `query:"offset"`
+	// Page number, starting at 1. Defaults to 1. Ignored when offset is provided.
+	Page param.Field[int64] `query:"page"`
+	// Number of results per page. Defaults to 50 when neither per_page nor limit is
+	// provided. Ignored when limit is provided. Values above 1000 are capped at 1000.
+	PerPage param.Field[int64] `query:"per_page"`
+}
+
+// URLQuery serializes [ZoneCertificateListParams]'s query parameters as
+// `url.Values`.
+func (r ZoneCertificateListParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }
 
 type ZoneCertificateDeleteParams struct {

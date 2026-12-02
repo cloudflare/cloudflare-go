@@ -35,7 +35,12 @@ func NewThreatSignalFeedSkillService(opts ...option.RequestOption) (r *ThreatSig
 }
 
 // Replaces the ordered custom skills assigned to a Threat Signals feed. Requires a
-// paid Threat Signals subscription.
+// paid Threat Signals subscription. Adding an active Custom Skill that would put
+// the feed above its per-feed limit
+// (`cfone.threat.threat_signals_active_skills_per_feed`) returns 403 with
+// `errors[0].reason` `threat_signals_feed_skill_limit`, and
+// `errors[0].feed_custom_skill_limit` and `errors[0].feed_custom_skill_count` give
+// the limit and current count. Removing or reordering skills is always allowed.
 func (r *ThreatSignalFeedSkillService) Update(ctx context.Context, feedID string, params ThreatSignalFeedSkillUpdateParams, opts ...option.RequestOption) (res *ThreatSignalFeedSkillUpdateResponse, err error) {
 	var env ThreatSignalFeedSkillUpdateResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -271,30 +276,22 @@ func (r threatSignalFeedSkillUpdateResponseEnvelopeErrorsJSON) RawJSON() string 
 }
 
 type ThreatSignalFeedSkillUpdateResponseEnvelopeMessages struct {
-	Message string  `json:"message" api:"required"`
-	Code    float64 `json:"code"`
-	// The current count of custom feeds for the account.
-	CustomFeedCount int64 `json:"custom_feed_count"`
-	// The custom feed limit for the account.
-	CustomFeedLimit int64                                                     `json:"custom_feed_limit"`
-	Expected        string                                                    `json:"expected"`
-	Path            []string                                                  `json:"path"`
-	Reason          ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason `json:"reason"`
-	JSON            threatSignalFeedSkillUpdateResponseEnvelopeMessagesJSON   `json:"-"`
+	Message  string                                                  `json:"message" api:"required"`
+	Code     float64                                                 `json:"code"`
+	Expected string                                                  `json:"expected"`
+	Path     []string                                                `json:"path"`
+	JSON     threatSignalFeedSkillUpdateResponseEnvelopeMessagesJSON `json:"-"`
 }
 
 // threatSignalFeedSkillUpdateResponseEnvelopeMessagesJSON contains the JSON
 // metadata for the struct [ThreatSignalFeedSkillUpdateResponseEnvelopeMessages]
 type threatSignalFeedSkillUpdateResponseEnvelopeMessagesJSON struct {
-	Message         apijson.Field
-	Code            apijson.Field
-	CustomFeedCount apijson.Field
-	CustomFeedLimit apijson.Field
-	Expected        apijson.Field
-	Path            apijson.Field
-	Reason          apijson.Field
-	raw             string
-	ExtraFields     map[string]apijson.Field
+	Message     apijson.Field
+	Code        apijson.Field
+	Expected    apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
 }
 
 func (r *ThreatSignalFeedSkillUpdateResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
@@ -303,26 +300,6 @@ func (r *ThreatSignalFeedSkillUpdateResponseEnvelopeMessages) UnmarshalJSON(data
 
 func (r threatSignalFeedSkillUpdateResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
-}
-
-type ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason string
-
-const (
-	ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonThreatSignalsFeedLimit           ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason = "threat_signals_feed_limit"
-	ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled         ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason = "free_custom_skills_disabled"
-	ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonFreeSkillRunDisabled             ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason = "free_skill_run_disabled"
-	ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason = "free_tier_reconciliation_in_progress"
-	ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonFreeTierReconciliationFailed     ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason = "free_tier_reconciliation_failed"
-	ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonRawContentExpired                ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason = "raw_content_expired"
-	ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonCuratedVisibilityChanged         ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason = "curated_visibility_changed"
-)
-
-func (r ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReason) IsKnown() bool {
-	switch r {
-	case ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonThreatSignalsFeedLimit, ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled, ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonFreeSkillRunDisabled, ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress, ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonFreeTierReconciliationFailed, ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonRawContentExpired, ThreatSignalFeedSkillUpdateResponseEnvelopeMessagesReasonCuratedVisibilityChanged:
-		return true
-	}
-	return false
 }
 
 type ThreatSignalFeedSkillUpdateResponseEnvelopeSuccess bool
@@ -392,30 +369,22 @@ func (r threatSignalFeedSkillGetResponseEnvelopeErrorsJSON) RawJSON() string {
 }
 
 type ThreatSignalFeedSkillGetResponseEnvelopeMessages struct {
-	Message string  `json:"message" api:"required"`
-	Code    float64 `json:"code"`
-	// The current count of custom feeds for the account.
-	CustomFeedCount int64 `json:"custom_feed_count"`
-	// The custom feed limit for the account.
-	CustomFeedLimit int64                                                  `json:"custom_feed_limit"`
-	Expected        string                                                 `json:"expected"`
-	Path            []string                                               `json:"path"`
-	Reason          ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason `json:"reason"`
-	JSON            threatSignalFeedSkillGetResponseEnvelopeMessagesJSON   `json:"-"`
+	Message  string                                               `json:"message" api:"required"`
+	Code     float64                                              `json:"code"`
+	Expected string                                               `json:"expected"`
+	Path     []string                                             `json:"path"`
+	JSON     threatSignalFeedSkillGetResponseEnvelopeMessagesJSON `json:"-"`
 }
 
 // threatSignalFeedSkillGetResponseEnvelopeMessagesJSON contains the JSON metadata
 // for the struct [ThreatSignalFeedSkillGetResponseEnvelopeMessages]
 type threatSignalFeedSkillGetResponseEnvelopeMessagesJSON struct {
-	Message         apijson.Field
-	Code            apijson.Field
-	CustomFeedCount apijson.Field
-	CustomFeedLimit apijson.Field
-	Expected        apijson.Field
-	Path            apijson.Field
-	Reason          apijson.Field
-	raw             string
-	ExtraFields     map[string]apijson.Field
+	Message     apijson.Field
+	Code        apijson.Field
+	Expected    apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
 }
 
 func (r *ThreatSignalFeedSkillGetResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
@@ -424,26 +393,6 @@ func (r *ThreatSignalFeedSkillGetResponseEnvelopeMessages) UnmarshalJSON(data []
 
 func (r threatSignalFeedSkillGetResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
-}
-
-type ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason string
-
-const (
-	ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonThreatSignalsFeedLimit           ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason = "threat_signals_feed_limit"
-	ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled         ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason = "free_custom_skills_disabled"
-	ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonFreeSkillRunDisabled             ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason = "free_skill_run_disabled"
-	ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason = "free_tier_reconciliation_in_progress"
-	ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonFreeTierReconciliationFailed     ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason = "free_tier_reconciliation_failed"
-	ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonRawContentExpired                ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason = "raw_content_expired"
-	ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonCuratedVisibilityChanged         ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason = "curated_visibility_changed"
-)
-
-func (r ThreatSignalFeedSkillGetResponseEnvelopeMessagesReason) IsKnown() bool {
-	switch r {
-	case ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonThreatSignalsFeedLimit, ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled, ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonFreeSkillRunDisabled, ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress, ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonFreeTierReconciliationFailed, ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonRawContentExpired, ThreatSignalFeedSkillGetResponseEnvelopeMessagesReasonCuratedVisibilityChanged:
-		return true
-	}
-	return false
 }
 
 type ThreatSignalFeedSkillGetResponseEnvelopeSuccess bool

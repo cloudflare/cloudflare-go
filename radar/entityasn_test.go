@@ -128,7 +128,8 @@ func TestEntityASNGetWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		int64(174),
 		radar.EntityASNGetParams{
-			Format: cloudflare.F(radar.EntityASNGetParamsFormatJson),
+			Format:                 cloudflare.F(radar.EntityASNGetParamsFormatJson),
+			IncludeConfidenceLevel: cloudflare.F(true),
 		},
 	)
 	if err != nil {

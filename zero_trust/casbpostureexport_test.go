@@ -31,7 +31,7 @@ func TestCasbPostureExportListWithOptionalParams(t *testing.T) {
 	_, err := client.ZeroTrust.Casb.Posture.Exports.List(context.TODO(), zero_trust.CasbPostureExportListParams{
 		AccountID: cloudflare.F("46148281d8a93d002ef242d8b0d5f9f6"),
 		Page:      cloudflare.F(int64(0)),
-		PerPage:   cloudflare.F(int64(0)),
+		PerPage:   cloudflare.F(int64(1)),
 		Status:    cloudflare.F(zero_trust.CasbPostureExportListParamsStatusSuccess),
 	})
 	if err != nil {

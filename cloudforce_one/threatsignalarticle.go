@@ -98,8 +98,9 @@ func (r *ThreatSignalArticleService) Edit(ctx context.Context, articleID string,
 	return res, nil
 }
 
-// Retrieves a Threat Signals article with its summary, tags, indicator status and
-// relevance to the account's Priority Intelligence Requirements.
+// Retrieves a Threat Signals article with its summary, tags, indicator status,
+// processing status and relevance to the account's Priority Intelligence
+// Requirements.
 func (r *ThreatSignalArticleService) Get(ctx context.Context, articleID string, query ThreatSignalArticleGetParams, opts ...option.RequestOption) (res *ThreatSignalArticleGetResponse, err error) {
 	var env ThreatSignalArticleGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -161,14 +162,27 @@ type ThreatSignalArticleListResponseArticle struct {
 	FeedID          string `json:"feed_id" api:"required" format:"uuid"`
 	FetchedAt       string `json:"fetched_at" api:"required"`
 	Link            string `json:"link" api:"required,nullable"`
-	PublishedAt     string `json:"published_at" api:"required,nullable"`
-	Read            bool   `json:"read" api:"required"`
-	ReadAt          string `json:"read_at" api:"required,nullable"`
+	// Processing status of each stage. content runs first, then indicators and
+	// enrichment. Null when it could not be read.
+	Processing  ThreatSignalArticleListResponseArticlesProcessing `json:"processing" api:"required,nullable"`
+	PublishedAt string                                            `json:"published_at" api:"required,nullable"`
+	Read        bool                                              `json:"read" api:"required"`
+	ReadAt      string                                            `json:"read_at" api:"required,nullable"`
 	// Beta. The article's relevance to the account's active Priority Intelligence
 	// Requirements. Null when the article has not been scored against them, including
 	// when the account has no active PIRs, or has not been scored against the
 	// requested pir_id.
 	Relevance ThreatSignalArticleListResponseArticlesRelevance `json:"relevance" api:"required,nullable"`
+	// Beta. Whether relevance and severity reflect the account's current Priority
+	// Intelligence Requirements, organization profile, and the article's current
+	// content. current: they do. stale: they were scored before a change; articles
+	// fetched in the last 7 days are being rescored, older articles keep these scores.
+	// pending: not scored yet, fetched in the last 7 days. unavailable: not scored,
+	// and will not be scored automatically, because it was fetched more than 7 days
+	// ago or processing failed. Updates to managed topics can take up to a day to mark
+	// scores stale. Null when the account has no active PIRs or none of its articles
+	// has been scored yet.
+	RelevanceCoverage ThreatSignalArticleListResponseArticlesRelevanceCoverage `json:"relevance_coverage" api:"required,nullable"`
 	// Beta. Intrinsic article severity band, from informational to critical,
 	// independent of any organisation or Priority Intelligence Requirement. Null when
 	// the account has no active Priority Intelligence Requirements, scoring has not
@@ -184,23 +198,25 @@ type ThreatSignalArticleListResponseArticle struct {
 // threatSignalArticleListResponseArticleJSON contains the JSON metadata for the
 // struct [ThreatSignalArticleListResponseArticle]
 type threatSignalArticleListResponseArticleJSON struct {
-	ID              apijson.Field
-	DatasetID       apijson.Field
-	EventID         apijson.Field
-	FeedDisplayName apijson.Field
-	FeedID          apijson.Field
-	FetchedAt       apijson.Field
-	Link            apijson.Field
-	PublishedAt     apijson.Field
-	Read            apijson.Field
-	ReadAt          apijson.Field
-	Relevance       apijson.Field
-	Severity        apijson.Field
-	Summary         apijson.Field
-	Tags            apijson.Field
-	Title           apijson.Field
-	raw             string
-	ExtraFields     map[string]apijson.Field
+	ID                apijson.Field
+	DatasetID         apijson.Field
+	EventID           apijson.Field
+	FeedDisplayName   apijson.Field
+	FeedID            apijson.Field
+	FetchedAt         apijson.Field
+	Link              apijson.Field
+	Processing        apijson.Field
+	PublishedAt       apijson.Field
+	Read              apijson.Field
+	ReadAt            apijson.Field
+	Relevance         apijson.Field
+	RelevanceCoverage apijson.Field
+	Severity          apijson.Field
+	Summary           apijson.Field
+	Tags              apijson.Field
+	Title             apijson.Field
+	raw               string
+	ExtraFields       map[string]apijson.Field
 }
 
 func (r *ThreatSignalArticleListResponseArticle) UnmarshalJSON(data []byte) (err error) {
@@ -209,6 +225,115 @@ func (r *ThreatSignalArticleListResponseArticle) UnmarshalJSON(data []byte) (err
 
 func (r threatSignalArticleListResponseArticleJSON) RawJSON() string {
 	return r.raw
+}
+
+// Processing status of each stage. content runs first, then indicators and
+// enrichment. Null when it could not be read.
+type ThreatSignalArticleListResponseArticlesProcessing struct {
+	// pending: not started. running: in progress. succeeded: finished, including when
+	// there was nothing to extract. failed: stopped without finishing; a later
+	// recovery can still finish it. skipped: not run, because it is disabled or an
+	// earlier stage failed or was skipped.
+	Content ThreatSignalArticleListResponseArticlesProcessingContent `json:"content" api:"required"`
+	// True when every stage succeeded, failed or was skipped. Clients can stop polling
+	// then.
+	Done bool `json:"done" api:"required"`
+	// pending: not started. running: in progress. succeeded: finished, including when
+	// there was nothing to extract. failed: stopped without finishing; a later
+	// recovery can still finish it. skipped: not run, because it is disabled or an
+	// earlier stage failed or was skipped.
+	Enrichment ThreatSignalArticleListResponseArticlesProcessingEnrichment `json:"enrichment" api:"required"`
+	// pending: not started. running: in progress. succeeded: finished, including when
+	// there was nothing to extract. failed: stopped without finishing; a later
+	// recovery can still finish it. skipped: not run, because it is disabled or an
+	// earlier stage failed or was skipped.
+	Indicators ThreatSignalArticleListResponseArticlesProcessingIndicators `json:"indicators" api:"required"`
+	JSON       threatSignalArticleListResponseArticlesProcessingJSON       `json:"-"`
+}
+
+// threatSignalArticleListResponseArticlesProcessingJSON contains the JSON metadata
+// for the struct [ThreatSignalArticleListResponseArticlesProcessing]
+type threatSignalArticleListResponseArticlesProcessingJSON struct {
+	Content     apijson.Field
+	Done        apijson.Field
+	Enrichment  apijson.Field
+	Indicators  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleListResponseArticlesProcessing) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleListResponseArticlesProcessingJSON) RawJSON() string {
+	return r.raw
+}
+
+// pending: not started. running: in progress. succeeded: finished, including when
+// there was nothing to extract. failed: stopped without finishing; a later
+// recovery can still finish it. skipped: not run, because it is disabled or an
+// earlier stage failed or was skipped.
+type ThreatSignalArticleListResponseArticlesProcessingContent string
+
+const (
+	ThreatSignalArticleListResponseArticlesProcessingContentPending   ThreatSignalArticleListResponseArticlesProcessingContent = "pending"
+	ThreatSignalArticleListResponseArticlesProcessingContentRunning   ThreatSignalArticleListResponseArticlesProcessingContent = "running"
+	ThreatSignalArticleListResponseArticlesProcessingContentSucceeded ThreatSignalArticleListResponseArticlesProcessingContent = "succeeded"
+	ThreatSignalArticleListResponseArticlesProcessingContentFailed    ThreatSignalArticleListResponseArticlesProcessingContent = "failed"
+	ThreatSignalArticleListResponseArticlesProcessingContentSkipped   ThreatSignalArticleListResponseArticlesProcessingContent = "skipped"
+)
+
+func (r ThreatSignalArticleListResponseArticlesProcessingContent) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleListResponseArticlesProcessingContentPending, ThreatSignalArticleListResponseArticlesProcessingContentRunning, ThreatSignalArticleListResponseArticlesProcessingContentSucceeded, ThreatSignalArticleListResponseArticlesProcessingContentFailed, ThreatSignalArticleListResponseArticlesProcessingContentSkipped:
+		return true
+	}
+	return false
+}
+
+// pending: not started. running: in progress. succeeded: finished, including when
+// there was nothing to extract. failed: stopped without finishing; a later
+// recovery can still finish it. skipped: not run, because it is disabled or an
+// earlier stage failed or was skipped.
+type ThreatSignalArticleListResponseArticlesProcessingEnrichment string
+
+const (
+	ThreatSignalArticleListResponseArticlesProcessingEnrichmentPending   ThreatSignalArticleListResponseArticlesProcessingEnrichment = "pending"
+	ThreatSignalArticleListResponseArticlesProcessingEnrichmentRunning   ThreatSignalArticleListResponseArticlesProcessingEnrichment = "running"
+	ThreatSignalArticleListResponseArticlesProcessingEnrichmentSucceeded ThreatSignalArticleListResponseArticlesProcessingEnrichment = "succeeded"
+	ThreatSignalArticleListResponseArticlesProcessingEnrichmentFailed    ThreatSignalArticleListResponseArticlesProcessingEnrichment = "failed"
+	ThreatSignalArticleListResponseArticlesProcessingEnrichmentSkipped   ThreatSignalArticleListResponseArticlesProcessingEnrichment = "skipped"
+)
+
+func (r ThreatSignalArticleListResponseArticlesProcessingEnrichment) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleListResponseArticlesProcessingEnrichmentPending, ThreatSignalArticleListResponseArticlesProcessingEnrichmentRunning, ThreatSignalArticleListResponseArticlesProcessingEnrichmentSucceeded, ThreatSignalArticleListResponseArticlesProcessingEnrichmentFailed, ThreatSignalArticleListResponseArticlesProcessingEnrichmentSkipped:
+		return true
+	}
+	return false
+}
+
+// pending: not started. running: in progress. succeeded: finished, including when
+// there was nothing to extract. failed: stopped without finishing; a later
+// recovery can still finish it. skipped: not run, because it is disabled or an
+// earlier stage failed or was skipped.
+type ThreatSignalArticleListResponseArticlesProcessingIndicators string
+
+const (
+	ThreatSignalArticleListResponseArticlesProcessingIndicatorsPending   ThreatSignalArticleListResponseArticlesProcessingIndicators = "pending"
+	ThreatSignalArticleListResponseArticlesProcessingIndicatorsRunning   ThreatSignalArticleListResponseArticlesProcessingIndicators = "running"
+	ThreatSignalArticleListResponseArticlesProcessingIndicatorsSucceeded ThreatSignalArticleListResponseArticlesProcessingIndicators = "succeeded"
+	ThreatSignalArticleListResponseArticlesProcessingIndicatorsFailed    ThreatSignalArticleListResponseArticlesProcessingIndicators = "failed"
+	ThreatSignalArticleListResponseArticlesProcessingIndicatorsSkipped   ThreatSignalArticleListResponseArticlesProcessingIndicators = "skipped"
+)
+
+func (r ThreatSignalArticleListResponseArticlesProcessingIndicators) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleListResponseArticlesProcessingIndicatorsPending, ThreatSignalArticleListResponseArticlesProcessingIndicatorsRunning, ThreatSignalArticleListResponseArticlesProcessingIndicatorsSucceeded, ThreatSignalArticleListResponseArticlesProcessingIndicatorsFailed, ThreatSignalArticleListResponseArticlesProcessingIndicatorsSkipped:
+		return true
+	}
+	return false
 }
 
 // Beta. The article's relevance to the account's active Priority Intelligence
@@ -272,16 +397,22 @@ type ThreatSignalArticleListResponseArticlesRelevancePir struct {
 	// scoring is calibrated.
 	Band  ThreatSignalArticleListResponseArticlesRelevancePirsBand `json:"band" api:"required"`
 	PirID string                                                   `json:"pir_id" api:"required" format:"uuid"`
-	JSON  threatSignalArticleListResponseArticlesRelevancePirJSON  `json:"-"`
+	// Beta. current: scored against the PIR's current requirement. saved: the PIR's
+	// structured definition no longer generates a valid requirement, for example
+	// because its topic was retired, so the requirement from its last save was scored
+	// instead.
+	RequirementBasis ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasis `json:"requirement_basis" api:"required"`
+	JSON             threatSignalArticleListResponseArticlesRelevancePirJSON              `json:"-"`
 }
 
 // threatSignalArticleListResponseArticlesRelevancePirJSON contains the JSON
 // metadata for the struct [ThreatSignalArticleListResponseArticlesRelevancePir]
 type threatSignalArticleListResponseArticlesRelevancePirJSON struct {
-	Band        apijson.Field
-	PirID       apijson.Field
-	raw         string
-	ExtraFields map[string]apijson.Field
+	Band             apijson.Field
+	PirID            apijson.Field
+	RequirementBasis apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
 }
 
 func (r *ThreatSignalArticleListResponseArticlesRelevancePir) UnmarshalJSON(data []byte) (err error) {
@@ -306,6 +437,51 @@ const (
 func (r ThreatSignalArticleListResponseArticlesRelevancePirsBand) IsKnown() bool {
 	switch r {
 	case ThreatSignalArticleListResponseArticlesRelevancePirsBandLow, ThreatSignalArticleListResponseArticlesRelevancePirsBandMedium, ThreatSignalArticleListResponseArticlesRelevancePirsBandHigh:
+		return true
+	}
+	return false
+}
+
+// Beta. current: scored against the PIR's current requirement. saved: the PIR's
+// structured definition no longer generates a valid requirement, for example
+// because its topic was retired, so the requirement from its last save was scored
+// instead.
+type ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasis string
+
+const (
+	ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasisCurrent ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasis = "current"
+	ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasisSaved   ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasis = "saved"
+)
+
+func (r ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasis) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasisCurrent, ThreatSignalArticleListResponseArticlesRelevancePirsRequirementBasisSaved:
+		return true
+	}
+	return false
+}
+
+// Beta. Whether relevance and severity reflect the account's current Priority
+// Intelligence Requirements, organization profile, and the article's current
+// content. current: they do. stale: they were scored before a change; articles
+// fetched in the last 7 days are being rescored, older articles keep these scores.
+// pending: not scored yet, fetched in the last 7 days. unavailable: not scored,
+// and will not be scored automatically, because it was fetched more than 7 days
+// ago or processing failed. Updates to managed topics can take up to a day to mark
+// scores stale. Null when the account has no active PIRs or none of its articles
+// has been scored yet.
+type ThreatSignalArticleListResponseArticlesRelevanceCoverage string
+
+const (
+	ThreatSignalArticleListResponseArticlesRelevanceCoverageCurrent     ThreatSignalArticleListResponseArticlesRelevanceCoverage = "current"
+	ThreatSignalArticleListResponseArticlesRelevanceCoverageStale       ThreatSignalArticleListResponseArticlesRelevanceCoverage = "stale"
+	ThreatSignalArticleListResponseArticlesRelevanceCoveragePending     ThreatSignalArticleListResponseArticlesRelevanceCoverage = "pending"
+	ThreatSignalArticleListResponseArticlesRelevanceCoverageUnavailable ThreatSignalArticleListResponseArticlesRelevanceCoverage = "unavailable"
+)
+
+func (r ThreatSignalArticleListResponseArticlesRelevanceCoverage) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleListResponseArticlesRelevanceCoverageCurrent, ThreatSignalArticleListResponseArticlesRelevanceCoverageStale, ThreatSignalArticleListResponseArticlesRelevanceCoveragePending, ThreatSignalArticleListResponseArticlesRelevanceCoverageUnavailable:
 		return true
 	}
 	return false
@@ -584,14 +760,27 @@ type ThreatSignalArticleGetResponse struct {
 	IndicatorExtractionStatus ThreatSignalArticleGetResponseIndicatorExtractionStatus `json:"indicator_extraction_status" api:"required"`
 	Link                      string                                                  `json:"link" api:"required,nullable"`
 	Metadata                  map[string]interface{}                                  `json:"metadata" api:"required,nullable"`
-	PublishedAt               string                                                  `json:"published_at" api:"required,nullable"`
-	Read                      bool                                                    `json:"read" api:"required"`
-	ReadAt                    string                                                  `json:"read_at" api:"required,nullable"`
+	// Processing status of each stage, with times and step counts. Every step is at
+	// /articles/{article_id}/processing. Null when it could not be read.
+	Processing  ThreatSignalArticleGetResponseProcessing `json:"processing" api:"required,nullable"`
+	PublishedAt string                                   `json:"published_at" api:"required,nullable"`
+	Read        bool                                     `json:"read" api:"required"`
+	ReadAt      string                                   `json:"read_at" api:"required,nullable"`
 	// Beta. The article's relevance to the account's active Priority Intelligence
 	// Requirements. Null when the article has not been scored against them, including
 	// when the account has no active PIRs, or has not been scored against the
 	// requested pir_id.
 	Relevance ThreatSignalArticleGetResponseRelevance `json:"relevance" api:"required,nullable"`
+	// Beta. Whether relevance and severity reflect the account's current Priority
+	// Intelligence Requirements, organization profile, and the article's current
+	// content. current: they do. stale: they were scored before a change; articles
+	// fetched in the last 7 days are being rescored, older articles keep these scores.
+	// pending: not scored yet, fetched in the last 7 days. unavailable: not scored,
+	// and will not be scored automatically, because it was fetched more than 7 days
+	// ago or processing failed. Updates to managed topics can take up to a day to mark
+	// scores stale. Null when the account has no active PIRs or none of its articles
+	// has been scored yet.
+	RelevanceCoverage ThreatSignalArticleGetResponseRelevanceCoverage `json:"relevance_coverage" api:"required,nullable"`
 	// Beta. Intrinsic article severity band, from informational to critical,
 	// independent of any organisation or Priority Intelligence Requirement. Null when
 	// the account has no active Priority Intelligence Requirements, scoring has not
@@ -620,10 +809,12 @@ type threatSignalArticleGetResponseJSON struct {
 	IndicatorExtractionStatus apijson.Field
 	Link                      apijson.Field
 	Metadata                  apijson.Field
+	Processing                apijson.Field
 	PublishedAt               apijson.Field
 	Read                      apijson.Field
 	ReadAt                    apijson.Field
 	Relevance                 apijson.Field
+	RelevanceCoverage         apijson.Field
 	Severity                  apijson.Field
 	SourceCount               apijson.Field
 	Summary                   apijson.Field
@@ -683,6 +874,381 @@ const (
 func (r ThreatSignalArticleGetResponseIndicatorExtractionStatus) IsKnown() bool {
 	switch r {
 	case ThreatSignalArticleGetResponseIndicatorExtractionStatusInProgress, ThreatSignalArticleGetResponseIndicatorExtractionStatusComplete, ThreatSignalArticleGetResponseIndicatorExtractionStatusFailed, ThreatSignalArticleGetResponseIndicatorExtractionStatusUnknown:
+		return true
+	}
+	return false
+}
+
+// Processing status of each stage, with times and step counts. Every step is at
+// /articles/{article_id}/processing. Null when it could not be read.
+type ThreatSignalArticleGetResponseProcessing struct {
+	// Step counts by status. Custom skills count once they start; the other steps
+	// always count.
+	Counts ThreatSignalArticleGetResponseProcessingCounts `json:"counts" api:"required"`
+	// True when every stage succeeded, failed or was skipped. Clients can stop polling
+	// then.
+	Done   bool                                           `json:"done" api:"required"`
+	Stages ThreatSignalArticleGetResponseProcessingStages `json:"stages" api:"required"`
+	// When the article's processing last changed.
+	UpdatedAt string                                       `json:"updated_at" api:"required"`
+	JSON      threatSignalArticleGetResponseProcessingJSON `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingJSON contains the JSON metadata for the
+// struct [ThreatSignalArticleGetResponseProcessing]
+type threatSignalArticleGetResponseProcessingJSON struct {
+	Counts      apijson.Field
+	Done        apijson.Field
+	Stages      apijson.Field
+	UpdatedAt   apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessing) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingJSON) RawJSON() string {
+	return r.raw
+}
+
+// Step counts by status. Custom skills count once they start; the other steps
+// always count.
+type ThreatSignalArticleGetResponseProcessingCounts struct {
+	Failed      int64                                              `json:"failed" api:"required"`
+	NotRecorded int64                                              `json:"not_recorded" api:"required"`
+	Pending     int64                                              `json:"pending" api:"required"`
+	Running     int64                                              `json:"running" api:"required"`
+	Skipped     int64                                              `json:"skipped" api:"required"`
+	Succeeded   int64                                              `json:"succeeded" api:"required"`
+	Total       int64                                              `json:"total" api:"required"`
+	JSON        threatSignalArticleGetResponseProcessingCountsJSON `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingCountsJSON contains the JSON metadata
+// for the struct [ThreatSignalArticleGetResponseProcessingCounts]
+type threatSignalArticleGetResponseProcessingCountsJSON struct {
+	Failed      apijson.Field
+	NotRecorded apijson.Field
+	Pending     apijson.Field
+	Running     apijson.Field
+	Skipped     apijson.Field
+	Succeeded   apijson.Field
+	Total       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessingCounts) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingCountsJSON) RawJSON() string {
+	return r.raw
+}
+
+type ThreatSignalArticleGetResponseProcessingStages struct {
+	Content    ThreatSignalArticleGetResponseProcessingStagesContent    `json:"content" api:"required"`
+	Enrichment ThreatSignalArticleGetResponseProcessingStagesEnrichment `json:"enrichment" api:"required"`
+	Indicators ThreatSignalArticleGetResponseProcessingStagesIndicators `json:"indicators" api:"required"`
+	JSON       threatSignalArticleGetResponseProcessingStagesJSON       `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingStagesJSON contains the JSON metadata
+// for the struct [ThreatSignalArticleGetResponseProcessingStages]
+type threatSignalArticleGetResponseProcessingStagesJSON struct {
+	Content     apijson.Field
+	Enrichment  apijson.Field
+	Indicators  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessingStages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingStagesJSON) RawJSON() string {
+	return r.raw
+}
+
+type ThreatSignalArticleGetResponseProcessingStagesContent struct {
+	// Step counts by status. Custom skills count once they start; the other steps
+	// always count.
+	Counts ThreatSignalArticleGetResponseProcessingStagesContentCounts `json:"counts" api:"required"`
+	// When the stage's last step finished. Null until the stage is done.
+	FinishedAt string `json:"finished_at" api:"required,nullable"`
+	// When the stage's first step started.
+	StartedAt string `json:"started_at" api:"required,nullable"`
+	// pending: not started. running: in progress. succeeded: finished, including when
+	// there was nothing to extract. failed: stopped without finishing; a later
+	// recovery can still finish it. skipped: not run, because it is disabled or an
+	// earlier stage failed or was skipped.
+	Status ThreatSignalArticleGetResponseProcessingStagesContentStatus `json:"status" api:"required"`
+	JSON   threatSignalArticleGetResponseProcessingStagesContentJSON   `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingStagesContentJSON contains the JSON
+// metadata for the struct [ThreatSignalArticleGetResponseProcessingStagesContent]
+type threatSignalArticleGetResponseProcessingStagesContentJSON struct {
+	Counts      apijson.Field
+	FinishedAt  apijson.Field
+	StartedAt   apijson.Field
+	Status      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessingStagesContent) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingStagesContentJSON) RawJSON() string {
+	return r.raw
+}
+
+// Step counts by status. Custom skills count once they start; the other steps
+// always count.
+type ThreatSignalArticleGetResponseProcessingStagesContentCounts struct {
+	Failed      int64                                                           `json:"failed" api:"required"`
+	NotRecorded int64                                                           `json:"not_recorded" api:"required"`
+	Pending     int64                                                           `json:"pending" api:"required"`
+	Running     int64                                                           `json:"running" api:"required"`
+	Skipped     int64                                                           `json:"skipped" api:"required"`
+	Succeeded   int64                                                           `json:"succeeded" api:"required"`
+	Total       int64                                                           `json:"total" api:"required"`
+	JSON        threatSignalArticleGetResponseProcessingStagesContentCountsJSON `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingStagesContentCountsJSON contains the
+// JSON metadata for the struct
+// [ThreatSignalArticleGetResponseProcessingStagesContentCounts]
+type threatSignalArticleGetResponseProcessingStagesContentCountsJSON struct {
+	Failed      apijson.Field
+	NotRecorded apijson.Field
+	Pending     apijson.Field
+	Running     apijson.Field
+	Skipped     apijson.Field
+	Succeeded   apijson.Field
+	Total       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessingStagesContentCounts) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingStagesContentCountsJSON) RawJSON() string {
+	return r.raw
+}
+
+// pending: not started. running: in progress. succeeded: finished, including when
+// there was nothing to extract. failed: stopped without finishing; a later
+// recovery can still finish it. skipped: not run, because it is disabled or an
+// earlier stage failed or was skipped.
+type ThreatSignalArticleGetResponseProcessingStagesContentStatus string
+
+const (
+	ThreatSignalArticleGetResponseProcessingStagesContentStatusPending   ThreatSignalArticleGetResponseProcessingStagesContentStatus = "pending"
+	ThreatSignalArticleGetResponseProcessingStagesContentStatusRunning   ThreatSignalArticleGetResponseProcessingStagesContentStatus = "running"
+	ThreatSignalArticleGetResponseProcessingStagesContentStatusSucceeded ThreatSignalArticleGetResponseProcessingStagesContentStatus = "succeeded"
+	ThreatSignalArticleGetResponseProcessingStagesContentStatusFailed    ThreatSignalArticleGetResponseProcessingStagesContentStatus = "failed"
+	ThreatSignalArticleGetResponseProcessingStagesContentStatusSkipped   ThreatSignalArticleGetResponseProcessingStagesContentStatus = "skipped"
+)
+
+func (r ThreatSignalArticleGetResponseProcessingStagesContentStatus) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleGetResponseProcessingStagesContentStatusPending, ThreatSignalArticleGetResponseProcessingStagesContentStatusRunning, ThreatSignalArticleGetResponseProcessingStagesContentStatusSucceeded, ThreatSignalArticleGetResponseProcessingStagesContentStatusFailed, ThreatSignalArticleGetResponseProcessingStagesContentStatusSkipped:
+		return true
+	}
+	return false
+}
+
+type ThreatSignalArticleGetResponseProcessingStagesEnrichment struct {
+	// Step counts by status. Custom skills count once they start; the other steps
+	// always count.
+	Counts ThreatSignalArticleGetResponseProcessingStagesEnrichmentCounts `json:"counts" api:"required"`
+	// When the stage's last step finished. Null until the stage is done.
+	FinishedAt string `json:"finished_at" api:"required,nullable"`
+	// When the stage's first step started.
+	StartedAt string `json:"started_at" api:"required,nullable"`
+	// pending: not started. running: in progress. succeeded: finished, including when
+	// there was nothing to extract. failed: stopped without finishing; a later
+	// recovery can still finish it. skipped: not run, because it is disabled or an
+	// earlier stage failed or was skipped.
+	Status ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatus `json:"status" api:"required"`
+	JSON   threatSignalArticleGetResponseProcessingStagesEnrichmentJSON   `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingStagesEnrichmentJSON contains the JSON
+// metadata for the struct
+// [ThreatSignalArticleGetResponseProcessingStagesEnrichment]
+type threatSignalArticleGetResponseProcessingStagesEnrichmentJSON struct {
+	Counts      apijson.Field
+	FinishedAt  apijson.Field
+	StartedAt   apijson.Field
+	Status      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessingStagesEnrichment) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingStagesEnrichmentJSON) RawJSON() string {
+	return r.raw
+}
+
+// Step counts by status. Custom skills count once they start; the other steps
+// always count.
+type ThreatSignalArticleGetResponseProcessingStagesEnrichmentCounts struct {
+	Failed      int64                                                              `json:"failed" api:"required"`
+	NotRecorded int64                                                              `json:"not_recorded" api:"required"`
+	Pending     int64                                                              `json:"pending" api:"required"`
+	Running     int64                                                              `json:"running" api:"required"`
+	Skipped     int64                                                              `json:"skipped" api:"required"`
+	Succeeded   int64                                                              `json:"succeeded" api:"required"`
+	Total       int64                                                              `json:"total" api:"required"`
+	JSON        threatSignalArticleGetResponseProcessingStagesEnrichmentCountsJSON `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingStagesEnrichmentCountsJSON contains the
+// JSON metadata for the struct
+// [ThreatSignalArticleGetResponseProcessingStagesEnrichmentCounts]
+type threatSignalArticleGetResponseProcessingStagesEnrichmentCountsJSON struct {
+	Failed      apijson.Field
+	NotRecorded apijson.Field
+	Pending     apijson.Field
+	Running     apijson.Field
+	Skipped     apijson.Field
+	Succeeded   apijson.Field
+	Total       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessingStagesEnrichmentCounts) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingStagesEnrichmentCountsJSON) RawJSON() string {
+	return r.raw
+}
+
+// pending: not started. running: in progress. succeeded: finished, including when
+// there was nothing to extract. failed: stopped without finishing; a later
+// recovery can still finish it. skipped: not run, because it is disabled or an
+// earlier stage failed or was skipped.
+type ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatus string
+
+const (
+	ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusPending   ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatus = "pending"
+	ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusRunning   ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatus = "running"
+	ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusSucceeded ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatus = "succeeded"
+	ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusFailed    ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatus = "failed"
+	ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusSkipped   ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatus = "skipped"
+)
+
+func (r ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatus) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusPending, ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusRunning, ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusSucceeded, ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusFailed, ThreatSignalArticleGetResponseProcessingStagesEnrichmentStatusSkipped:
+		return true
+	}
+	return false
+}
+
+type ThreatSignalArticleGetResponseProcessingStagesIndicators struct {
+	// Step counts by status. Custom skills count once they start; the other steps
+	// always count.
+	Counts ThreatSignalArticleGetResponseProcessingStagesIndicatorsCounts `json:"counts" api:"required"`
+	// When the stage's last step finished. Null until the stage is done.
+	FinishedAt string `json:"finished_at" api:"required,nullable"`
+	// When the stage's first step started.
+	StartedAt string `json:"started_at" api:"required,nullable"`
+	// pending: not started. running: in progress. succeeded: finished, including when
+	// there was nothing to extract. failed: stopped without finishing; a later
+	// recovery can still finish it. skipped: not run, because it is disabled or an
+	// earlier stage failed or was skipped.
+	Status ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatus `json:"status" api:"required"`
+	JSON   threatSignalArticleGetResponseProcessingStagesIndicatorsJSON   `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingStagesIndicatorsJSON contains the JSON
+// metadata for the struct
+// [ThreatSignalArticleGetResponseProcessingStagesIndicators]
+type threatSignalArticleGetResponseProcessingStagesIndicatorsJSON struct {
+	Counts      apijson.Field
+	FinishedAt  apijson.Field
+	StartedAt   apijson.Field
+	Status      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessingStagesIndicators) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingStagesIndicatorsJSON) RawJSON() string {
+	return r.raw
+}
+
+// Step counts by status. Custom skills count once they start; the other steps
+// always count.
+type ThreatSignalArticleGetResponseProcessingStagesIndicatorsCounts struct {
+	Failed      int64                                                              `json:"failed" api:"required"`
+	NotRecorded int64                                                              `json:"not_recorded" api:"required"`
+	Pending     int64                                                              `json:"pending" api:"required"`
+	Running     int64                                                              `json:"running" api:"required"`
+	Skipped     int64                                                              `json:"skipped" api:"required"`
+	Succeeded   int64                                                              `json:"succeeded" api:"required"`
+	Total       int64                                                              `json:"total" api:"required"`
+	JSON        threatSignalArticleGetResponseProcessingStagesIndicatorsCountsJSON `json:"-"`
+}
+
+// threatSignalArticleGetResponseProcessingStagesIndicatorsCountsJSON contains the
+// JSON metadata for the struct
+// [ThreatSignalArticleGetResponseProcessingStagesIndicatorsCounts]
+type threatSignalArticleGetResponseProcessingStagesIndicatorsCountsJSON struct {
+	Failed      apijson.Field
+	NotRecorded apijson.Field
+	Pending     apijson.Field
+	Running     apijson.Field
+	Skipped     apijson.Field
+	Succeeded   apijson.Field
+	Total       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *ThreatSignalArticleGetResponseProcessingStagesIndicatorsCounts) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r threatSignalArticleGetResponseProcessingStagesIndicatorsCountsJSON) RawJSON() string {
+	return r.raw
+}
+
+// pending: not started. running: in progress. succeeded: finished, including when
+// there was nothing to extract. failed: stopped without finishing; a later
+// recovery can still finish it. skipped: not run, because it is disabled or an
+// earlier stage failed or was skipped.
+type ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatus string
+
+const (
+	ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusPending   ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatus = "pending"
+	ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusRunning   ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatus = "running"
+	ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusSucceeded ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatus = "succeeded"
+	ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusFailed    ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatus = "failed"
+	ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusSkipped   ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatus = "skipped"
+)
+
+func (r ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatus) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusPending, ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusRunning, ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusSucceeded, ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusFailed, ThreatSignalArticleGetResponseProcessingStagesIndicatorsStatusSkipped:
 		return true
 	}
 	return false
@@ -749,16 +1315,22 @@ type ThreatSignalArticleGetResponseRelevancePir struct {
 	// scoring is calibrated.
 	Band  ThreatSignalArticleGetResponseRelevancePirsBand `json:"band" api:"required"`
 	PirID string                                          `json:"pir_id" api:"required" format:"uuid"`
-	JSON  threatSignalArticleGetResponseRelevancePirJSON  `json:"-"`
+	// Beta. current: scored against the PIR's current requirement. saved: the PIR's
+	// structured definition no longer generates a valid requirement, for example
+	// because its topic was retired, so the requirement from its last save was scored
+	// instead.
+	RequirementBasis ThreatSignalArticleGetResponseRelevancePirsRequirementBasis `json:"requirement_basis" api:"required"`
+	JSON             threatSignalArticleGetResponseRelevancePirJSON              `json:"-"`
 }
 
 // threatSignalArticleGetResponseRelevancePirJSON contains the JSON metadata for
 // the struct [ThreatSignalArticleGetResponseRelevancePir]
 type threatSignalArticleGetResponseRelevancePirJSON struct {
-	Band        apijson.Field
-	PirID       apijson.Field
-	raw         string
-	ExtraFields map[string]apijson.Field
+	Band             apijson.Field
+	PirID            apijson.Field
+	RequirementBasis apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
 }
 
 func (r *ThreatSignalArticleGetResponseRelevancePir) UnmarshalJSON(data []byte) (err error) {
@@ -783,6 +1355,51 @@ const (
 func (r ThreatSignalArticleGetResponseRelevancePirsBand) IsKnown() bool {
 	switch r {
 	case ThreatSignalArticleGetResponseRelevancePirsBandLow, ThreatSignalArticleGetResponseRelevancePirsBandMedium, ThreatSignalArticleGetResponseRelevancePirsBandHigh:
+		return true
+	}
+	return false
+}
+
+// Beta. current: scored against the PIR's current requirement. saved: the PIR's
+// structured definition no longer generates a valid requirement, for example
+// because its topic was retired, so the requirement from its last save was scored
+// instead.
+type ThreatSignalArticleGetResponseRelevancePirsRequirementBasis string
+
+const (
+	ThreatSignalArticleGetResponseRelevancePirsRequirementBasisCurrent ThreatSignalArticleGetResponseRelevancePirsRequirementBasis = "current"
+	ThreatSignalArticleGetResponseRelevancePirsRequirementBasisSaved   ThreatSignalArticleGetResponseRelevancePirsRequirementBasis = "saved"
+)
+
+func (r ThreatSignalArticleGetResponseRelevancePirsRequirementBasis) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleGetResponseRelevancePirsRequirementBasisCurrent, ThreatSignalArticleGetResponseRelevancePirsRequirementBasisSaved:
+		return true
+	}
+	return false
+}
+
+// Beta. Whether relevance and severity reflect the account's current Priority
+// Intelligence Requirements, organization profile, and the article's current
+// content. current: they do. stale: they were scored before a change; articles
+// fetched in the last 7 days are being rescored, older articles keep these scores.
+// pending: not scored yet, fetched in the last 7 days. unavailable: not scored,
+// and will not be scored automatically, because it was fetched more than 7 days
+// ago or processing failed. Updates to managed topics can take up to a day to mark
+// scores stale. Null when the account has no active PIRs or none of its articles
+// has been scored yet.
+type ThreatSignalArticleGetResponseRelevanceCoverage string
+
+const (
+	ThreatSignalArticleGetResponseRelevanceCoverageCurrent     ThreatSignalArticleGetResponseRelevanceCoverage = "current"
+	ThreatSignalArticleGetResponseRelevanceCoverageStale       ThreatSignalArticleGetResponseRelevanceCoverage = "stale"
+	ThreatSignalArticleGetResponseRelevanceCoveragePending     ThreatSignalArticleGetResponseRelevanceCoverage = "pending"
+	ThreatSignalArticleGetResponseRelevanceCoverageUnavailable ThreatSignalArticleGetResponseRelevanceCoverage = "unavailable"
+)
+
+func (r ThreatSignalArticleGetResponseRelevanceCoverage) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleGetResponseRelevanceCoverageCurrent, ThreatSignalArticleGetResponseRelevanceCoverageStale, ThreatSignalArticleGetResponseRelevanceCoveragePending, ThreatSignalArticleGetResponseRelevanceCoverageUnavailable:
 		return true
 	}
 	return false
@@ -864,10 +1481,17 @@ type ThreatSignalArticleListParams struct {
 	// `per_page`, `sort`, `include_total`, or any article filter alongside it returns
 	// a 400 `CursorFilterConflictError`.
 	Cursor param.Field[string] `query:"cursor"`
-	// Exact feed-category filter after trimming. Omit to include every category.
+	// Exact match on a feed's legacy free-form category after trimming. Omit to
+	// include every category; to filter by the categories shown on feeds, use
+	// feed_category_id.
 	FeedCategory param.Field[string] `query:"feed_category"`
-	// Feed UUID filter. Omit to include articles from every account feed.
-	FeedID param.Field[string] `query:"feed_id" format:"uuid"`
+	// Repeatable feed category UUID filter, using the ids from the feed categories
+	// list. An article matches when its feed has any selected category; feeds without
+	// a category never match.
+	FeedCategoryID param.Field[[]ThreatSignalArticleListParamsFeedCategoryID] `query:"feed_category_id"`
+	// Repeatable feed UUID filter. An article matches any selected feed. Omit to
+	// include articles from every account feed.
+	FeedID param.Field[[]string] `query:"feed_id" format:"uuid"`
 	// Include articles fetched at or after this ISO 8601 date-time with Z or a numeric
 	// UTC offset; normalized to UTC.
 	FetchedAfter param.Field[time.Time] `query:"fetched_after" format:"date-time"`
@@ -934,6 +1558,27 @@ func (r ThreatSignalArticleListParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type ThreatSignalArticleListParamsFeedCategoryID string
+
+const (
+	ThreatSignalArticleListParamsFeedCategoryIDB12a0fd6F7b9_5393_9ef3F888d506c550  ThreatSignalArticleListParamsFeedCategoryID = "b12a0fd6-f7b9-5393-9ef3-f888d506c550"
+	ThreatSignalArticleListParamsFeedCategoryIDD5b70eaa626f5761B55b6d9590df49fb    ThreatSignalArticleListParamsFeedCategoryID = "d5b70eaa-626f-5761-b55b-6d9590df49fb"
+	ThreatSignalArticleListParamsFeedCategoryID3b572d2b890d5286_9433F18c85079030   ThreatSignalArticleListParamsFeedCategoryID = "3b572d2b-890d-5286-9433-f18c85079030"
+	ThreatSignalArticleListParamsFeedCategoryID17f90d3b37d3_5241_8ad4_7d6abbc2006c ThreatSignalArticleListParamsFeedCategoryID = "17f90d3b-37d3-5241-8ad4-7d6abbc2006c"
+	ThreatSignalArticleListParamsFeedCategoryIDC68f28e9_7e8f5d4b853bF3076893a9ee   ThreatSignalArticleListParamsFeedCategoryID = "c68f28e9-7e8f-5d4b-853b-f3076893a9ee"
+	ThreatSignalArticleListParamsFeedCategoryIDBb0e4a94_38ab5c14_80a7_28cee9f4b139 ThreatSignalArticleListParamsFeedCategoryID = "bb0e4a94-38ab-5c14-80a7-28cee9f4b139"
+	ThreatSignalArticleListParamsFeedCategoryIDB1ef66d9A73c58dcB269_22d34dfd11f4   ThreatSignalArticleListParamsFeedCategoryID = "b1ef66d9-a73c-58dc-b269-22d34dfd11f4"
+	ThreatSignalArticleListParamsFeedCategoryIDAb02a976_0a20_5c76A553_7f6325afacfe ThreatSignalArticleListParamsFeedCategoryID = "ab02a976-0a20-5c76-a553-7f6325afacfe"
+)
+
+func (r ThreatSignalArticleListParamsFeedCategoryID) IsKnown() bool {
+	switch r {
+	case ThreatSignalArticleListParamsFeedCategoryIDB12a0fd6F7b9_5393_9ef3F888d506c550, ThreatSignalArticleListParamsFeedCategoryIDD5b70eaa626f5761B55b6d9590df49fb, ThreatSignalArticleListParamsFeedCategoryID3b572d2b890d5286_9433F18c85079030, ThreatSignalArticleListParamsFeedCategoryID17f90d3b37d3_5241_8ad4_7d6abbc2006c, ThreatSignalArticleListParamsFeedCategoryIDC68f28e9_7e8f5d4b853bF3076893a9ee, ThreatSignalArticleListParamsFeedCategoryIDBb0e4a94_38ab5c14_80a7_28cee9f4b139, ThreatSignalArticleListParamsFeedCategoryIDB1ef66d9A73c58dcB269_22d34dfd11f4, ThreatSignalArticleListParamsFeedCategoryIDAb02a976_0a20_5c76A553_7f6325afacfe:
+		return true
+	}
+	return false
 }
 
 // Beta. Return only articles at or above this relevance band for pir_id, or for
@@ -1128,30 +1773,22 @@ func (r threatSignalArticleBulkEditResponseEnvelopeErrorsJSON) RawJSON() string 
 }
 
 type ThreatSignalArticleBulkEditResponseEnvelopeMessages struct {
-	Message string  `json:"message" api:"required"`
-	Code    float64 `json:"code"`
-	// The current count of custom feeds for the account.
-	CustomFeedCount int64 `json:"custom_feed_count"`
-	// The custom feed limit for the account.
-	CustomFeedLimit int64                                                     `json:"custom_feed_limit"`
-	Expected        string                                                    `json:"expected"`
-	Path            []string                                                  `json:"path"`
-	Reason          ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason `json:"reason"`
-	JSON            threatSignalArticleBulkEditResponseEnvelopeMessagesJSON   `json:"-"`
+	Message  string                                                  `json:"message" api:"required"`
+	Code     float64                                                 `json:"code"`
+	Expected string                                                  `json:"expected"`
+	Path     []string                                                `json:"path"`
+	JSON     threatSignalArticleBulkEditResponseEnvelopeMessagesJSON `json:"-"`
 }
 
 // threatSignalArticleBulkEditResponseEnvelopeMessagesJSON contains the JSON
 // metadata for the struct [ThreatSignalArticleBulkEditResponseEnvelopeMessages]
 type threatSignalArticleBulkEditResponseEnvelopeMessagesJSON struct {
-	Message         apijson.Field
-	Code            apijson.Field
-	CustomFeedCount apijson.Field
-	CustomFeedLimit apijson.Field
-	Expected        apijson.Field
-	Path            apijson.Field
-	Reason          apijson.Field
-	raw             string
-	ExtraFields     map[string]apijson.Field
+	Message     apijson.Field
+	Code        apijson.Field
+	Expected    apijson.Field
+	Path        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
 }
 
 func (r *ThreatSignalArticleBulkEditResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
@@ -1160,26 +1797,6 @@ func (r *ThreatSignalArticleBulkEditResponseEnvelopeMessages) UnmarshalJSON(data
 
 func (r threatSignalArticleBulkEditResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
-}
-
-type ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason string
-
-const (
-	ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonThreatSignalsFeedLimit           ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason = "threat_signals_feed_limit"
-	ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled         ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason = "free_custom_skills_disabled"
-	ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonFreeSkillRunDisabled             ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason = "free_skill_run_disabled"
-	ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason = "free_tier_reconciliation_in_progress"
-	ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonFreeTierReconciliationFailed     ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason = "free_tier_reconciliation_failed"
-	ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonRawContentExpired                ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason = "raw_content_expired"
-	ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonCuratedVisibilityChanged         ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason = "curated_visibility_changed"
-)
-
-func (r ThreatSignalArticleBulkEditResponseEnvelopeMessagesReason) IsKnown() bool {
-	switch r {
-	case ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonThreatSignalsFeedLimit, ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonFreeCustomSkillsDisabled, ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonFreeSkillRunDisabled, ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonFreeTierReconciliationInProgress, ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonFreeTierReconciliationFailed, ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonRawContentExpired, ThreatSignalArticleBulkEditResponseEnvelopeMessagesReasonCuratedVisibilityChanged:
-		return true
-	}
-	return false
 }
 
 type ThreatSignalArticleBulkEditResponseEnvelopeSuccess bool

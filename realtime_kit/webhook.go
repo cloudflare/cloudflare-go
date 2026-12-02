@@ -765,7 +765,8 @@ type WebhookDeleteWebhookParams struct {
 type WebhookEditWebhookParams struct {
 	// The account identifier tag.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
-	Enabled   param.Field[bool]   `json:"enabled"`
+	// Omit to keep the current value.
+	Enabled param.Field[bool] `json:"enabled"`
 	// Events that the webhook will get triggered by
 	Events param.Field[[]WebhookEditWebhookParamsEvent] `json:"events"`
 	// Name of the webhook

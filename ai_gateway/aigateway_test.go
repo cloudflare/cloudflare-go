@@ -84,6 +84,7 @@ func TestAIGatewayNewWithOptionalParams(t *testing.T) {
 		LogManagementStrategy: cloudflare.F(ai_gateway.AIGatewayNewParamsLogManagementStrategyStopInserting),
 		Logpush:               cloudflare.F(true),
 		LogpushPublicKey:      cloudflare.F("xxxxxxxxxxxxxxxx"),
+		MultiproviderEnabled:  cloudflare.F(true),
 		Otel: cloudflare.F([]ai_gateway.AIGatewayNewParamsOtel{{
 			Headers: cloudflare.F(map[string]string{
 				"foo": "string",
@@ -211,6 +212,7 @@ func TestAIGatewayUpdateWithOptionalParams(t *testing.T) {
 			LogManagementStrategy: cloudflare.F(ai_gateway.AIGatewayUpdateParamsLogManagementStrategyStopInserting),
 			Logpush:               cloudflare.F(true),
 			LogpushPublicKey:      cloudflare.F("xxxxxxxxxxxxxxxx"),
+			MultiproviderEnabled:  cloudflare.F(true),
 			Otel: cloudflare.F([]ai_gateway.AIGatewayUpdateParamsOtel{{
 				Headers: cloudflare.F(map[string]string{
 					"foo": "string",

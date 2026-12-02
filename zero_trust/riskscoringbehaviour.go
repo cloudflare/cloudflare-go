@@ -34,8 +34,10 @@ func NewRiskScoringBehaviourService(opts ...option.RequestOption) (r *RiskScorin
 	return
 }
 
-// Updates risk score behavior configurations, defining weights and thresholds for
-// risk calculation.
+// Updates the configuration of one or more risk behaviors for an account. The
+// server skips an unknown behavior, and a behavior that the account does not have
+// the gates or entitlements for. The response contains all behaviors for the
+// account.
 func (r *RiskScoringBehaviourService) Update(ctx context.Context, params RiskScoringBehaviourUpdateParams, opts ...option.RequestOption) (res *RiskScoringBehaviourUpdateResponse, err error) {
 	var env RiskScoringBehaviourUpdateResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -52,8 +54,9 @@ func (r *RiskScoringBehaviourService) Update(ctx context.Context, params RiskSco
 	return res, nil
 }
 
-// Retrieves configured risk score behaviors that define how user actions affect
-// their overall risk score.
+// Gets all risk behaviors for an account and their configuration. The response
+// omits a disabled behavior when the account does not have the gates or
+// entitlements for that behavior.
 func (r *RiskScoringBehaviourService) Get(ctx context.Context, query RiskScoringBehaviourGetParams, opts ...option.RequestOption) (res *RiskScoringBehaviourGetResponse, err error) {
 	var env RiskScoringBehaviourGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -70,7 +73,9 @@ func (r *RiskScoringBehaviourService) Get(ctx context.Context, query RiskScoring
 	return res, nil
 }
 
+// Risk behaviors, keyed by behavior ID.
 type RiskScoringBehaviourUpdateResponse struct {
+	// Risk behaviors, keyed by behavior ID.
 	Behaviors map[string]RiskScoringBehaviourUpdateResponseBehavior `json:"behaviors" api:"required"`
 	JSON      riskScoringBehaviourUpdateResponseJSON                `json:"-"`
 }
@@ -91,8 +96,17 @@ func (r riskScoringBehaviourUpdateResponseJSON) RawJSON() string {
 	return r.raw
 }
 
+// A risk behavior and its configuration.
 type RiskScoringBehaviourUpdateResponseBehavior struct {
-	Enabled   bool                                                 `json:"enabled" api:"required"`
+	// Explains what the behavior detects.
+	Description string `json:"description" api:"required"`
+	// Whether the behavior counts toward the risk score.
+	Enabled bool `json:"enabled" api:"required"`
+	// Display name of the behavior.
+	Name string `json:"name" api:"required"`
+	// Risk score points of a behavior.
+	Points int64 `json:"points" api:"required"`
+	// Risk level of a behavior or an event.
 	RiskLevel RiskScoringBehaviourUpdateResponseBehaviorsRiskLevel `json:"risk_level" api:"required"`
 	JSON      riskScoringBehaviourUpdateResponseBehaviorJSON       `json:"-"`
 }
@@ -100,7 +114,10 @@ type RiskScoringBehaviourUpdateResponseBehavior struct {
 // riskScoringBehaviourUpdateResponseBehaviorJSON contains the JSON metadata for
 // the struct [RiskScoringBehaviourUpdateResponseBehavior]
 type riskScoringBehaviourUpdateResponseBehaviorJSON struct {
+	Description apijson.Field
 	Enabled     apijson.Field
+	Name        apijson.Field
+	Points      apijson.Field
 	RiskLevel   apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -114,6 +131,7 @@ func (r riskScoringBehaviourUpdateResponseBehaviorJSON) RawJSON() string {
 	return r.raw
 }
 
+// Risk level of a behavior or an event.
 type RiskScoringBehaviourUpdateResponseBehaviorsRiskLevel string
 
 const (
@@ -131,7 +149,9 @@ func (r RiskScoringBehaviourUpdateResponseBehaviorsRiskLevel) IsKnown() bool {
 	return false
 }
 
+// Risk behaviors, keyed by behavior ID.
 type RiskScoringBehaviourGetResponse struct {
+	// Risk behaviors, keyed by behavior ID.
 	Behaviors map[string]RiskScoringBehaviourGetResponseBehavior `json:"behaviors" api:"required"`
 	JSON      riskScoringBehaviourGetResponseJSON                `json:"-"`
 }
@@ -152,12 +172,19 @@ func (r riskScoringBehaviourGetResponseJSON) RawJSON() string {
 	return r.raw
 }
 
+// A risk behavior and its configuration.
 type RiskScoringBehaviourGetResponseBehavior struct {
-	Description string                                            `json:"description" api:"required"`
-	Enabled     bool                                              `json:"enabled" api:"required"`
-	Name        string                                            `json:"name" api:"required"`
-	RiskLevel   RiskScoringBehaviourGetResponseBehaviorsRiskLevel `json:"risk_level" api:"required"`
-	JSON        riskScoringBehaviourGetResponseBehaviorJSON       `json:"-"`
+	// Explains what the behavior detects.
+	Description string `json:"description" api:"required"`
+	// Whether the behavior counts toward the risk score.
+	Enabled bool `json:"enabled" api:"required"`
+	// Display name of the behavior.
+	Name string `json:"name" api:"required"`
+	// Risk score points of a behavior.
+	Points int64 `json:"points" api:"required"`
+	// Risk level of a behavior or an event.
+	RiskLevel RiskScoringBehaviourGetResponseBehaviorsRiskLevel `json:"risk_level" api:"required"`
+	JSON      riskScoringBehaviourGetResponseBehaviorJSON       `json:"-"`
 }
 
 // riskScoringBehaviourGetResponseBehaviorJSON contains the JSON metadata for the
@@ -166,6 +193,7 @@ type riskScoringBehaviourGetResponseBehaviorJSON struct {
 	Description apijson.Field
 	Enabled     apijson.Field
 	Name        apijson.Field
+	Points      apijson.Field
 	RiskLevel   apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -179,6 +207,7 @@ func (r riskScoringBehaviourGetResponseBehaviorJSON) RawJSON() string {
 	return r.raw
 }
 
+// Risk level of a behavior or an event.
 type RiskScoringBehaviourGetResponseBehaviorsRiskLevel string
 
 const (
@@ -197,7 +226,8 @@ func (r RiskScoringBehaviourGetResponseBehaviorsRiskLevel) IsKnown() bool {
 }
 
 type RiskScoringBehaviourUpdateParams struct {
-	AccountID param.Field[string]                                               `path:"account_id" api:"required"`
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Settings for each behavior to update, keyed by behavior ID.
 	Behaviors param.Field[map[string]RiskScoringBehaviourUpdateParamsBehaviors] `json:"behaviors" api:"required"`
 }
 
@@ -205,15 +235,23 @@ func (r RiskScoringBehaviourUpdateParams) MarshalJSON() (data []byte, err error)
 	return apijson.MarshalRoot(r)
 }
 
+// Settings for one risk behavior. Supply risk_level, points, or both. When you
+// supply both, points must be in the range of risk_level. When you supply only
+// one, the server derives the other.
 type RiskScoringBehaviourUpdateParamsBehaviors struct {
-	Enabled   param.Field[bool]                                               `json:"enabled" api:"required"`
-	RiskLevel param.Field[RiskScoringBehaviourUpdateParamsBehaviorsRiskLevel] `json:"risk_level" api:"required"`
+	// Whether the behavior counts toward the risk score.
+	Enabled param.Field[bool] `json:"enabled" api:"required"`
+	// Risk score points of the behavior. A null value is the same as an omitted value.
+	Points param.Field[int64] `json:"points"`
+	// Risk level of a behavior or an event.
+	RiskLevel param.Field[RiskScoringBehaviourUpdateParamsBehaviorsRiskLevel] `json:"risk_level"`
 }
 
 func (r RiskScoringBehaviourUpdateParamsBehaviors) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
+// Risk level of a behavior or an event.
 type RiskScoringBehaviourUpdateParamsBehaviorsRiskLevel string
 
 const (
@@ -236,8 +274,9 @@ type RiskScoringBehaviourUpdateResponseEnvelope struct {
 	Messages []RiskScoringBehaviourUpdateResponseEnvelopeMessages `json:"messages" api:"required"`
 	// Whether the API call was successful.
 	Success RiskScoringBehaviourUpdateResponseEnvelopeSuccess `json:"success" api:"required"`
-	Result  RiskScoringBehaviourUpdateResponse                `json:"result"`
-	JSON    riskScoringBehaviourUpdateResponseEnvelopeJSON    `json:"-"`
+	// Risk behaviors, keyed by behavior ID.
+	Result RiskScoringBehaviourUpdateResponse             `json:"result"`
+	JSON   riskScoringBehaviourUpdateResponseEnvelopeJSON `json:"-"`
 }
 
 // riskScoringBehaviourUpdateResponseEnvelopeJSON contains the JSON metadata for
@@ -380,8 +419,9 @@ type RiskScoringBehaviourGetResponseEnvelope struct {
 	Messages []RiskScoringBehaviourGetResponseEnvelopeMessages `json:"messages" api:"required"`
 	// Whether the API call was successful.
 	Success RiskScoringBehaviourGetResponseEnvelopeSuccess `json:"success" api:"required"`
-	Result  RiskScoringBehaviourGetResponse                `json:"result"`
-	JSON    riskScoringBehaviourGetResponseEnvelopeJSON    `json:"-"`
+	// Risk behaviors, keyed by behavior ID.
+	Result RiskScoringBehaviourGetResponse             `json:"result"`
+	JSON   riskScoringBehaviourGetResponseEnvelopeJSON `json:"-"`
 }
 
 // riskScoringBehaviourGetResponseEnvelopeJSON contains the JSON metadata for the

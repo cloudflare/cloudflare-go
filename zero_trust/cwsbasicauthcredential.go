@@ -216,10 +216,11 @@ func (r cwsBasicAuthCredentialNewResponseEnvelopeJSON) RawJSON() string {
 }
 
 type CWSBasicAuthCredentialNewResponseEnvelopeErrors struct {
-	Code    int64                                                 `json:"code" api:"required"`
-	Message string                                                `json:"message" api:"required"`
-	Source  CWSBasicAuthCredentialNewResponseEnvelopeErrorsSource `json:"source"`
-	JSON    cwsBasicAuthCredentialNewResponseEnvelopeErrorsJSON   `json:"-"`
+	Code    int64                                                  `json:"code" api:"required"`
+	Message string                                                 `json:"message" api:"required"`
+	Details CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetails `json:"details"`
+	Source  CWSBasicAuthCredentialNewResponseEnvelopeErrorsSource  `json:"source"`
+	JSON    cwsBasicAuthCredentialNewResponseEnvelopeErrorsJSON    `json:"-"`
 }
 
 // cwsBasicAuthCredentialNewResponseEnvelopeErrorsJSON contains the JSON metadata
@@ -227,6 +228,7 @@ type CWSBasicAuthCredentialNewResponseEnvelopeErrors struct {
 type cwsBasicAuthCredentialNewResponseEnvelopeErrorsJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -238,6 +240,70 @@ func (r *CWSBasicAuthCredentialNewResponseEnvelopeErrors) UnmarshalJSON(data []b
 
 func (r cwsBasicAuthCredentialNewResponseEnvelopeErrorsJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetails struct {
+	References []CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsBasicAuthCredentialNewResponseEnvelopeErrorsDetailsJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialNewResponseEnvelopeErrorsDetailsJSON contains the JSON
+// metadata for the struct [CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetails]
+type cwsBasicAuthCredentialNewResponseEnvelopeErrorsDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialNewResponseEnvelopeErrorsDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferences struct {
+	ID           string                                                                       `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                       `json:"name" api:"required"`
+	ResourceType CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesJSON contains
+// the JSON metadata for the struct
+// [CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferences]
+type cwsBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceType string
+
+const (
+	CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceType = "deployment"
+	CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet  CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceType = "policy_set"
+	CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy     CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceType = "policy"
+	CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment, CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet, CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy, CWSBasicAuthCredentialNewResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSBasicAuthCredentialNewResponseEnvelopeErrorsSource struct {
@@ -262,10 +328,11 @@ func (r cwsBasicAuthCredentialNewResponseEnvelopeErrorsSourceJSON) RawJSON() str
 }
 
 type CWSBasicAuthCredentialNewResponseEnvelopeMessages struct {
-	Code    int64                                                   `json:"code" api:"required"`
-	Message string                                                  `json:"message" api:"required"`
-	Source  CWSBasicAuthCredentialNewResponseEnvelopeMessagesSource `json:"source"`
-	JSON    cwsBasicAuthCredentialNewResponseEnvelopeMessagesJSON   `json:"-"`
+	Code    int64                                                    `json:"code" api:"required"`
+	Message string                                                   `json:"message" api:"required"`
+	Details CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetails `json:"details"`
+	Source  CWSBasicAuthCredentialNewResponseEnvelopeMessagesSource  `json:"source"`
+	JSON    cwsBasicAuthCredentialNewResponseEnvelopeMessagesJSON    `json:"-"`
 }
 
 // cwsBasicAuthCredentialNewResponseEnvelopeMessagesJSON contains the JSON metadata
@@ -273,6 +340,7 @@ type CWSBasicAuthCredentialNewResponseEnvelopeMessages struct {
 type cwsBasicAuthCredentialNewResponseEnvelopeMessagesJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -284,6 +352,71 @@ func (r *CWSBasicAuthCredentialNewResponseEnvelopeMessages) UnmarshalJSON(data [
 
 func (r cwsBasicAuthCredentialNewResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetails struct {
+	References []CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsBasicAuthCredentialNewResponseEnvelopeMessagesDetailsJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialNewResponseEnvelopeMessagesDetailsJSON contains the JSON
+// metadata for the struct
+// [CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetails]
+type cwsBasicAuthCredentialNewResponseEnvelopeMessagesDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialNewResponseEnvelopeMessagesDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferences struct {
+	ID           string                                                                         `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                         `json:"name" api:"required"`
+	ResourceType CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesJSON contains
+// the JSON metadata for the struct
+// [CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferences]
+type cwsBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceType string
+
+const (
+	CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceType = "deployment"
+	CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet  CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceType = "policy_set"
+	CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy     CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceType = "policy"
+	CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment, CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet, CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy, CWSBasicAuthCredentialNewResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSBasicAuthCredentialNewResponseEnvelopeMessagesSource struct {
@@ -400,10 +533,11 @@ func (r cwsBasicAuthCredentialDeleteResponseEnvelopeJSON) RawJSON() string {
 }
 
 type CWSBasicAuthCredentialDeleteResponseEnvelopeErrors struct {
-	Code    int64                                                    `json:"code" api:"required"`
-	Message string                                                   `json:"message" api:"required"`
-	Source  CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsSource `json:"source"`
-	JSON    cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsJSON   `json:"-"`
+	Code    int64                                                     `json:"code" api:"required"`
+	Message string                                                    `json:"message" api:"required"`
+	Details CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetails `json:"details"`
+	Source  CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsSource  `json:"source"`
+	JSON    cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsJSON    `json:"-"`
 }
 
 // cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsJSON contains the JSON
@@ -411,6 +545,7 @@ type CWSBasicAuthCredentialDeleteResponseEnvelopeErrors struct {
 type cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -422,6 +557,71 @@ func (r *CWSBasicAuthCredentialDeleteResponseEnvelopeErrors) UnmarshalJSON(data 
 
 func (r cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetails struct {
+	References []CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsJSON contains the JSON
+// metadata for the struct
+// [CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetails]
+type cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferences struct {
+	ID           string                                                                          `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                          `json:"name" api:"required"`
+	ResourceType CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesJSON contains
+// the JSON metadata for the struct
+// [CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferences]
+type cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceType string
+
+const (
+	CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceType = "deployment"
+	CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet  CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceType = "policy_set"
+	CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy     CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceType = "policy"
+	CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment, CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet, CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy, CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSBasicAuthCredentialDeleteResponseEnvelopeErrorsSource struct {
@@ -447,10 +647,11 @@ func (r cwsBasicAuthCredentialDeleteResponseEnvelopeErrorsSourceJSON) RawJSON() 
 }
 
 type CWSBasicAuthCredentialDeleteResponseEnvelopeMessages struct {
-	Code    int64                                                      `json:"code" api:"required"`
-	Message string                                                     `json:"message" api:"required"`
-	Source  CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesSource `json:"source"`
-	JSON    cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesJSON   `json:"-"`
+	Code    int64                                                       `json:"code" api:"required"`
+	Message string                                                      `json:"message" api:"required"`
+	Details CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetails `json:"details"`
+	Source  CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesSource  `json:"source"`
+	JSON    cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesJSON    `json:"-"`
 }
 
 // cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesJSON contains the JSON
@@ -458,6 +659,7 @@ type CWSBasicAuthCredentialDeleteResponseEnvelopeMessages struct {
 type cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -469,6 +671,71 @@ func (r *CWSBasicAuthCredentialDeleteResponseEnvelopeMessages) UnmarshalJSON(dat
 
 func (r cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetails struct {
+	References []CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsJSON contains the
+// JSON metadata for the struct
+// [CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetails]
+type cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferences struct {
+	ID           string                                                                            `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                            `json:"name" api:"required"`
+	ResourceType CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesJSON
+// contains the JSON metadata for the struct
+// [CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferences]
+type cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceType string
+
+const (
+	CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceType = "deployment"
+	CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet  CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceType = "policy_set"
+	CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy     CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceType = "policy"
+	CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment, CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet, CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy, CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSBasicAuthCredentialDeleteResponseEnvelopeMessagesSource struct {
@@ -526,10 +793,11 @@ func (r cwsBasicAuthCredentialGetResponseEnvelopeJSON) RawJSON() string {
 }
 
 type CWSBasicAuthCredentialGetResponseEnvelopeErrors struct {
-	Code    int64                                                 `json:"code" api:"required"`
-	Message string                                                `json:"message" api:"required"`
-	Source  CWSBasicAuthCredentialGetResponseEnvelopeErrorsSource `json:"source"`
-	JSON    cwsBasicAuthCredentialGetResponseEnvelopeErrorsJSON   `json:"-"`
+	Code    int64                                                  `json:"code" api:"required"`
+	Message string                                                 `json:"message" api:"required"`
+	Details CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetails `json:"details"`
+	Source  CWSBasicAuthCredentialGetResponseEnvelopeErrorsSource  `json:"source"`
+	JSON    cwsBasicAuthCredentialGetResponseEnvelopeErrorsJSON    `json:"-"`
 }
 
 // cwsBasicAuthCredentialGetResponseEnvelopeErrorsJSON contains the JSON metadata
@@ -537,6 +805,7 @@ type CWSBasicAuthCredentialGetResponseEnvelopeErrors struct {
 type cwsBasicAuthCredentialGetResponseEnvelopeErrorsJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -548,6 +817,70 @@ func (r *CWSBasicAuthCredentialGetResponseEnvelopeErrors) UnmarshalJSON(data []b
 
 func (r cwsBasicAuthCredentialGetResponseEnvelopeErrorsJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetails struct {
+	References []CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsBasicAuthCredentialGetResponseEnvelopeErrorsDetailsJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialGetResponseEnvelopeErrorsDetailsJSON contains the JSON
+// metadata for the struct [CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetails]
+type cwsBasicAuthCredentialGetResponseEnvelopeErrorsDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialGetResponseEnvelopeErrorsDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferences struct {
+	ID           string                                                                       `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                       `json:"name" api:"required"`
+	ResourceType CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesJSON contains
+// the JSON metadata for the struct
+// [CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferences]
+type cwsBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceType string
+
+const (
+	CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceType = "deployment"
+	CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet  CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceType = "policy_set"
+	CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy     CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceType = "policy"
+	CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceTypeDeployment, CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceTypePolicySet, CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceTypePolicy, CWSBasicAuthCredentialGetResponseEnvelopeErrorsDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSBasicAuthCredentialGetResponseEnvelopeErrorsSource struct {
@@ -572,10 +905,11 @@ func (r cwsBasicAuthCredentialGetResponseEnvelopeErrorsSourceJSON) RawJSON() str
 }
 
 type CWSBasicAuthCredentialGetResponseEnvelopeMessages struct {
-	Code    int64                                                   `json:"code" api:"required"`
-	Message string                                                  `json:"message" api:"required"`
-	Source  CWSBasicAuthCredentialGetResponseEnvelopeMessagesSource `json:"source"`
-	JSON    cwsBasicAuthCredentialGetResponseEnvelopeMessagesJSON   `json:"-"`
+	Code    int64                                                    `json:"code" api:"required"`
+	Message string                                                   `json:"message" api:"required"`
+	Details CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetails `json:"details"`
+	Source  CWSBasicAuthCredentialGetResponseEnvelopeMessagesSource  `json:"source"`
+	JSON    cwsBasicAuthCredentialGetResponseEnvelopeMessagesJSON    `json:"-"`
 }
 
 // cwsBasicAuthCredentialGetResponseEnvelopeMessagesJSON contains the JSON metadata
@@ -583,6 +917,7 @@ type CWSBasicAuthCredentialGetResponseEnvelopeMessages struct {
 type cwsBasicAuthCredentialGetResponseEnvelopeMessagesJSON struct {
 	Code        apijson.Field
 	Message     apijson.Field
+	Details     apijson.Field
 	Source      apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
@@ -594,6 +929,71 @@ func (r *CWSBasicAuthCredentialGetResponseEnvelopeMessages) UnmarshalJSON(data [
 
 func (r cwsBasicAuthCredentialGetResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
+}
+
+type CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetails struct {
+	References []CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferences `json:"references" api:"nullable"`
+	JSON       cwsBasicAuthCredentialGetResponseEnvelopeMessagesDetailsJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialGetResponseEnvelopeMessagesDetailsJSON contains the JSON
+// metadata for the struct
+// [CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetails]
+type cwsBasicAuthCredentialGetResponseEnvelopeMessagesDetailsJSON struct {
+	References  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetails) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialGetResponseEnvelopeMessagesDetailsJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferences struct {
+	ID           string                                                                         `json:"id" api:"required" format:"uuid"`
+	Name         string                                                                         `json:"name" api:"required"`
+	ResourceType CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceType `json:"resource_type" api:"required"`
+	JSON         cwsBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesJSON         `json:"-"`
+}
+
+// cwsBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesJSON contains
+// the JSON metadata for the struct
+// [CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferences]
+type cwsBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesJSON struct {
+	ID           apijson.Field
+	Name         apijson.Field
+	ResourceType apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferences) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r cwsBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesJSON) RawJSON() string {
+	return r.raw
+}
+
+type CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceType string
+
+const (
+	CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceType = "deployment"
+	CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet  CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceType = "policy_set"
+	CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy     CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceType = "policy"
+	CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceType = "rego_module"
+)
+
+func (r CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceType) IsKnown() bool {
+	switch r {
+	case CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceTypeDeployment, CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceTypePolicySet, CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceTypePolicy, CWSBasicAuthCredentialGetResponseEnvelopeMessagesDetailsReferencesResourceTypeRegoModule:
+		return true
+	}
+	return false
 }
 
 type CWSBasicAuthCredentialGetResponseEnvelopeMessagesSource struct {

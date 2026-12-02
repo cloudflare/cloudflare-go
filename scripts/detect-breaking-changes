@@ -97,6 +97,7 @@ TEST_PATHS=(
 	analyticsquery_test.go
 	analyticsquerydatasecuritycontentfinding_test.go
 	analyticsquerydatasecurityfinding_test.go
+	analytics_engine/sql_test.go
 	argo/smartrouting_test.go
 	argo/tieredcaching_test.go
 	certificate_authorities/hostnameassociation_test.go
@@ -169,6 +170,7 @@ TEST_PATHS=(
 	firewall/rule_test.go
 	firewall/accessrule_test.go
 	firewall/uarule_test.go
+	firewall/payloadlogging_test.go
 	firewall/wafoverride_test.go
 	firewall/wafpackage_test.go
 	firewall/wafpackagegroup_test.go
@@ -241,6 +243,7 @@ TEST_PATHS=(
 	kv/namespacevalue_test.go
 	durable_objects/namespace_test.go
 	durable_objects/namespaceobject_test.go
+	containers/container_test.go
 	containers/application_test.go
 	containers/applicationinstance_test.go
 	containers/applicationrollout_test.go
@@ -293,6 +296,7 @@ TEST_PATHS=(
 	addressing/addressmap_test.go
 	addressing/addressmapaccount_test.go
 	addressing/addressmapip_test.go
+	addressing/addressmapzone_test.go
 	addressing/loadocument_test.go
 	addressing/prefix_test.go
 	addressing/prefixservicebinding_test.go
@@ -440,6 +444,7 @@ TEST_PATHS=(
 	alerting/destinationwebhook_test.go
 	alerting/history_test.go
 	alerting/policy_test.go
+	alerting/policyemail_test.go
 	alerting/silence_test.go
 	d1/database_test.go
 	d1/databasetimetravel_test.go
@@ -598,6 +603,7 @@ TEST_PATHS=(
 	zero_trust/tunnelwarpconnectorconnector_test.go
 	zero_trust/tunnelwarpconnectorfailover_test.go
 	zero_trust/tunnelwarpconnectorconfiguration_test.go
+	zero_trust/region_test.go
 	zero_trust/connectivitysetting_test.go
 	zero_trust/dlpcustomprompttopic_test.go
 	zero_trust/dlpdataset_test.go
@@ -659,6 +665,7 @@ TEST_PATHS=(
 	turnstile/widget_test.go
 	connectivity/directoryservice_test.go
 	hyperdrive/config_test.go
+	hyperdrive/mtls_test.go
 	rum/siteinfo_test.go
 	rum/rule_test.go
 	vectorize/index_test.go
@@ -936,6 +943,7 @@ TEST_PATHS=(
 	security_center/insightauditlog_test.go
 	security_center/insightclassification_test.go
 	security_center/insightcontext_test.go
+	security_center/state_test.go
 	browser_rendering/content_test.go
 	browser_rendering/pdf_test.go
 	browser_rendering/scrape_test.go
@@ -946,12 +954,14 @@ TEST_PATHS=(
 	browser_rendering/markdown_test.go
 	browser_rendering/accessibilitytree_test.go
 	browser_rendering/crawl_test.go
+	browser_rendering/script_test.go
 	browser_rendering/devtoolsession_test.go
 	browser_rendering/devtoolbrowser_test.go
 	browser_rendering/devtoolbrowserliveview_test.go
 	browser_rendering/devtoolbrowsertarget_test.go
 	custom_pages/custompage_test.go
 	custom_pages/asset_test.go
+	custom_pages/previewtoken_test.go
 	secrets_store/store_test.go
 	secrets_store/storesecret_test.go
 	secrets_store/quota_test.go

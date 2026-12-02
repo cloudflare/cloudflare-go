@@ -63,8 +63,11 @@ func TestAccountTagDeleteWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	err := client.ResourceTagging.AccountTags.Delete(context.TODO(), resource_tagging.AccountTagDeleteParams{
-		AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-		IfMatch:   cloudflare.F(`"v1:RBNvo1WzZ4oRRq0W9-hkng"`),
+		AccountID:    cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		ResourceID:   cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		ResourceType: cloudflare.F(resource_tagging.AccountTagDeleteParamsResourceTypeWorker),
+		WorkerID:     cloudflare.F("3f72a691-44b3-4c11-8642-c18a88ddaa5e"),
+		IfMatch:      cloudflare.F(`"v1:RBNvo1WzZ4oRRq0W9-hkng"`),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

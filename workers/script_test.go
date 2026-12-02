@@ -121,7 +121,12 @@ func TestScriptUpdateWithOptionalParams(t *testing.T) {
 					}}),
 				}),
 				Observability: cloudflare.F(workers.ScriptUpdateParamsMetadataObservability{
-					Enabled:          cloudflare.F(true),
+					Enabled: cloudflare.F(true),
+					Agents: cloudflare.F(workers.ScriptUpdateParamsMetadataObservabilityAgents{
+						Enabled:          cloudflare.F(true),
+						HeadSamplingRate: cloudflare.F(0.100000),
+						Persist:          cloudflare.F(true),
+					}),
 					HeadSamplingRate: cloudflare.F(0.100000),
 					Issues: cloudflare.F(workers.ScriptUpdateParamsMetadataObservabilityIssues{
 						Enabled: cloudflare.F(true),

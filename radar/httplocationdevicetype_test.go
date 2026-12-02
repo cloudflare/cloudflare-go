@@ -33,6 +33,7 @@ func TestHTTPLocationDeviceTypeGetWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		radar.HTTPLocationDeviceTypeGetParamsDeviceTypeDesktop,
 		radar.HTTPLocationDeviceTypeGetParams{
+			AsCategory:    cloudflare.F([]radar.HTTPLocationDeviceTypeGetParamsAsCategory{radar.HTTPLocationDeviceTypeGetParamsAsCategoryAccessISP}),
 			ASN:           cloudflare.F([]string{"string"}),
 			BotClass:      cloudflare.F([]radar.HTTPLocationDeviceTypeGetParamsBotClass{radar.HTTPLocationDeviceTypeGetParamsBotClassLikelyAutomated}),
 			BrowserFamily: cloudflare.F([]radar.HTTPLocationDeviceTypeGetParamsBrowserFamily{radar.HTTPLocationDeviceTypeGetParamsBrowserFamilyChrome}),

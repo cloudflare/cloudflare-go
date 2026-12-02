@@ -39,7 +39,7 @@ func NewHostnameService(opts ...option.RequestOption) (r *HostnameService) {
 	return
 }
 
-// Create Web3 Hostname
+// Creates a new Web3 hostname for serving decentralized web content.
 func (r *HostnameService) New(ctx context.Context, params HostnameNewParams, opts ...option.RequestOption) (res *Hostname, err error) {
 	var env HostnameNewResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -56,7 +56,7 @@ func (r *HostnameService) New(ctx context.Context, params HostnameNewParams, opt
 	return res, nil
 }
 
-// List Web3 Hostnames
+// Lists all Web3 hostnames configured for the zone.
 func (r *HostnameService) List(ctx context.Context, query HostnameListParams, opts ...option.RequestOption) (res *pagination.SinglePage[Hostname], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -78,12 +78,12 @@ func (r *HostnameService) List(ctx context.Context, query HostnameListParams, op
 	return res, nil
 }
 
-// List Web3 Hostnames
+// Lists all Web3 hostnames configured for the zone.
 func (r *HostnameService) ListAutoPaging(ctx context.Context, query HostnameListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[Hostname] {
 	return pagination.NewSinglePageAutoPager(r.List(ctx, query, opts...))
 }
 
-// Delete Web3 Hostname
+// Deletes a Web3 hostname and its configuration from the zone.
 func (r *HostnameService) Delete(ctx context.Context, identifier string, body HostnameDeleteParams, opts ...option.RequestOption) (res *HostnameDeleteResponse, err error) {
 	var env HostnameDeleteResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -104,7 +104,7 @@ func (r *HostnameService) Delete(ctx context.Context, identifier string, body Ho
 	return res, nil
 }
 
-// Edit Web3 Hostname
+// Updates a Web3 hostname configuration.
 func (r *HostnameService) Edit(ctx context.Context, identifier string, params HostnameEditParams, opts ...option.RequestOption) (res *Hostname, err error) {
 	var env HostnameEditResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -125,7 +125,8 @@ func (r *HostnameService) Edit(ctx context.Context, identifier string, params Ho
 	return res, nil
 }
 
-// Web3 Hostname Details
+// Retrieves details for a specific Web3 hostname, including its target gateway and
+// DNSLink settings.
 func (r *HostnameService) Get(ctx context.Context, identifier string, query HostnameGetParams, opts ...option.RequestOption) (res *Hostname, err error) {
 	var env HostnameGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)

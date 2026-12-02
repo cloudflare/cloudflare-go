@@ -327,6 +327,13 @@ func (r httpLocationBrowserFamilyGetResponseTop0JSON) RawJSON() string {
 }
 
 type HTTPLocationBrowserFamilyGetParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPLocationBrowserFamilyGetParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -414,6 +421,23 @@ const (
 func (r HTTPLocationBrowserFamilyGetParamsBrowserFamily) IsKnown() bool {
 	switch r {
 	case HTTPLocationBrowserFamilyGetParamsBrowserFamilyChrome, HTTPLocationBrowserFamilyGetParamsBrowserFamilyEdge, HTTPLocationBrowserFamilyGetParamsBrowserFamilyFirefox, HTTPLocationBrowserFamilyGetParamsBrowserFamilySafari:
+		return true
+	}
+	return false
+}
+
+type HTTPLocationBrowserFamilyGetParamsAsCategory string
+
+const (
+	HTTPLocationBrowserFamilyGetParamsAsCategoryAccessISP           HTTPLocationBrowserFamilyGetParamsAsCategory = "ACCESS_ISP"
+	HTTPLocationBrowserFamilyGetParamsAsCategoryHostingCloudContent HTTPLocationBrowserFamilyGetParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPLocationBrowserFamilyGetParamsAsCategoryOrganization        HTTPLocationBrowserFamilyGetParamsAsCategory = "ORGANIZATION"
+	HTTPLocationBrowserFamilyGetParamsAsCategoryUnclassified        HTTPLocationBrowserFamilyGetParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPLocationBrowserFamilyGetParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPLocationBrowserFamilyGetParamsAsCategoryAccessISP, HTTPLocationBrowserFamilyGetParamsAsCategoryHostingCloudContent, HTTPLocationBrowserFamilyGetParamsAsCategoryOrganization, HTTPLocationBrowserFamilyGetParamsAsCategoryUnclassified:
 		return true
 	}
 	return false

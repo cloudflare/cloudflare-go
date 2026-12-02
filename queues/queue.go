@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"reflect"
 	"slices"
 
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
+	"github.com/cloudflare/cloudflare-go/v7/internal/apiquery"
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
@@ -86,16 +88,16 @@ func (r *QueueService) Update(ctx context.Context, queueID string, params QueueU
 }
 
 // Returns the queues owned by an account.
-func (r *QueueService) List(ctx context.Context, query QueueListParams, opts ...option.RequestOption) (res *pagination.SinglePage[Queue], err error) {
+func (r *QueueService) List(ctx context.Context, params QueueListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[Queue], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
-	if query.AccountID.Value == "" {
+	if params.AccountID.Value == "" {
 		err = errors.New("missing required account_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("accounts/%s/queues", query.AccountID)
-	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("accounts/%s/queues", params.AccountID)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -108,8 +110,8 @@ func (r *QueueService) List(ctx context.Context, query QueueListParams, opts ...
 }
 
 // Returns the queues owned by an account.
-func (r *QueueService) ListAutoPaging(ctx context.Context, query QueueListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[Queue] {
-	return pagination.NewSinglePageAutoPager(r.List(ctx, query, opts...))
+func (r *QueueService) ListAutoPaging(ctx context.Context, params QueueListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[Queue] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
 }
 
 // Deletes a Queue.
@@ -566,6 +568,8 @@ type QueueNewParams struct {
 	AccountID    param.Field[string]                     `path:"account_id" api:"required"`
 	QueueName    param.Field[string]                     `json:"queue_name" api:"required"`
 	Jurisdiction param.Field[QueueNewParamsJurisdiction] `json:"jurisdiction"`
+	// Optional delivery and message retention settings for the new queue.
+	Settings param.Field[QueueNewParamsSettings] `json:"settings"`
 }
 
 func (r QueueNewParams) MarshalJSON() (data []byte, err error) {
@@ -586,6 +590,19 @@ func (r QueueNewParamsJurisdiction) IsKnown() bool {
 		return true
 	}
 	return false
+}
+
+// Optional delivery and message retention settings for the new queue.
+type QueueNewParamsSettings struct {
+	// Number of seconds to delay delivery of all messages to consumers.
+	DeliveryDelay param.Field[int64] `json:"delivery_delay"`
+	// Number of seconds to retain unconsumed messages before they expire. The maximum
+	// is 86400 seconds (24 hours) on the Workers Free plan.
+	MessageRetentionPeriod param.Field[int64] `json:"message_retention_period"`
+}
+
+func (r QueueNewParamsSettings) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
 }
 
 type QueueNewResponseEnvelope struct {
@@ -687,6 +704,19 @@ func (r QueueUpdateResponseEnvelopeSuccess) IsKnown() bool {
 type QueueListParams struct {
 	// A Resource identifier.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Page number of queues, starting at 1.
+	Page param.Field[int64] `query:"page"`
+	// Number of queues per page. Takes precedence over the legacy perPage query
+	// parameter.
+	PerPage param.Field[int64] `query:"per_page"`
+}
+
+// URLQuery serializes [QueueListParams]'s query parameters as `url.Values`.
+func (r QueueListParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }
 
 type QueueDeleteParams struct {

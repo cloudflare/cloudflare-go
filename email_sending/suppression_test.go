@@ -64,7 +64,7 @@ func TestSuppressionListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.EmailSending.Suppressions.List(context.TODO(), email_sending.SuppressionListParams{
 		AccountID:  cloudflare.F("12345678"),
-		Cursor:     cloudflare.F("eyJ0Ijo0LCJwaCI6ImRvbWFpbiIsInAiOjEyMywiYyI6ImMzZGM1ZjBiMzRhMTRmZjhlMWIzZWMwNDg5NWUxYjIyIn0"),
+		Cursor:     cloudflare.F("eyJ0Ijo1LCJrIjoiZXlKcFpDSTZNVEl6ZlEiLCJjIjoiYzNkYzVmMGIzNGExNGZmOGUxYjNlYzA0ODk1ZTFiMjIifQ"),
 		Email:      cloudflare.F("user@example.com"),
 		PerPage:    cloudflare.F(int64(100)),
 		Reason:     cloudflare.F(email_sending.SuppressionListParamsReasonHardBounce),

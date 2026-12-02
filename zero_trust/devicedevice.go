@@ -37,6 +37,27 @@ func NewDeviceDeviceService(opts ...option.RequestOption) (r *DeviceDeviceServic
 	return
 }
 
+// Updates properties of a WARP device.
+func (r *DeviceDeviceService) Update(ctx context.Context, deviceID string, params DeviceDeviceUpdateParams, opts ...option.RequestOption) (res *DeviceDeviceUpdateResponse, err error) {
+	var env DeviceDeviceUpdateResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if deviceID == "" {
+		err = errors.New("missing required device_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/devices/physical-devices/%s", params.AccountID, deviceID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, params, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
 // Lists WARP devices.
 func (r *DeviceDeviceService) List(ctx context.Context, params DeviceDeviceListParams, opts ...option.RequestOption) (res *pagination.CursorPagination[DeviceDeviceListResponse], err error) {
 	var raw *http.Response
@@ -128,6 +149,184 @@ func (r *DeviceDeviceService) Revoke(ctx context.Context, deviceID string, body 
 	}
 	res = &env.Result
 	return res, nil
+}
+
+// A WARP Device.
+type DeviceDeviceUpdateResponse struct {
+	// The unique ID of the device.
+	ID string `json:"id" api:"required"`
+	// The number of active registrations for the device. Active registrations are
+	// those which haven't been revoked or deleted.
+	ActiveRegistrations int64 `json:"active_registrations" api:"required"`
+	// The RFC3339 timestamp when the device was created.
+	CreatedAt string `json:"created_at" api:"required"`
+	// The RFC3339 timestamp when the device was last seen.
+	LastSeenAt string `json:"last_seen_at" api:"required,nullable"`
+	// The name of the device.
+	Name string `json:"name" api:"required"`
+	// Tags assigned to the device. An empty object if the device has no tags.
+	Tags map[string]string `json:"tags" api:"required"`
+	// The RFC3339 timestamp when the device was last updated.
+	UpdatedAt string `json:"updated_at" api:"required"`
+	// Version of the WARP client.
+	ClientVersion string `json:"client_version" api:"nullable"`
+	// The RFC3339 timestamp when the device was deleted.
+	DeletedAt string `json:"deleted_at" api:"nullable"`
+	// The device operating system.
+	DeviceType string `json:"device_type" api:"nullable"`
+	// A string that uniquely identifies the hardware or virtual machine (VM).
+	HardwareID string `json:"hardware_id" api:"nullable"`
+	// The last seen registration for the device.
+	LastSeenRegistration DeviceDeviceUpdateResponseLastSeenRegistration `json:"last_seen_registration" api:"nullable"`
+	// The last user to use the WARP device.
+	LastSeenUser DeviceDeviceUpdateResponseLastSeenUser `json:"last_seen_user" api:"nullable"`
+	// The device MAC address.
+	MacAddress string `json:"mac_address" api:"nullable"`
+	// The device manufacturer.
+	Manufacturer string `json:"manufacturer" api:"nullable"`
+	// The model name of the device.
+	Model string `json:"model" api:"nullable"`
+	// True if this device is in
+	// [multi-user mode](https://developers.cloudflare.com/cloudflare-one/connections/connect-devices/warp/deployment/mdm-deployment/windows-multiuser/).
+	Multiuser bool `json:"multiuser"`
+	// The device operating system version number.
+	OSVersion string `json:"os_version" api:"nullable"`
+	// Additional operating system version details. For Windows, the UBR (Update Build
+	// Revision). For Mac or iOS, the Product Version Extra. For Linux, the
+	// distribution name and version.
+	OSVersionExtra string `json:"os_version_extra" api:"nullable"`
+	// **Deprecated**: IP information is provided by DEX - see
+	// https://developers.cloudflare.com/api/resources/zero_trust/subresources/dex/subresources/fleet_status/subresources/devices/methods/list/
+	//
+	// Deprecated: deprecated
+	PublicIP string `json:"public_ip" api:"nullable"`
+	// The device serial number.
+	SerialNumber string                         `json:"serial_number" api:"nullable"`
+	JSON         deviceDeviceUpdateResponseJSON `json:"-"`
+}
+
+// deviceDeviceUpdateResponseJSON contains the JSON metadata for the struct
+// [DeviceDeviceUpdateResponse]
+type deviceDeviceUpdateResponseJSON struct {
+	ID                   apijson.Field
+	ActiveRegistrations  apijson.Field
+	CreatedAt            apijson.Field
+	LastSeenAt           apijson.Field
+	Name                 apijson.Field
+	Tags                 apijson.Field
+	UpdatedAt            apijson.Field
+	ClientVersion        apijson.Field
+	DeletedAt            apijson.Field
+	DeviceType           apijson.Field
+	HardwareID           apijson.Field
+	LastSeenRegistration apijson.Field
+	LastSeenUser         apijson.Field
+	MacAddress           apijson.Field
+	Manufacturer         apijson.Field
+	Model                apijson.Field
+	Multiuser            apijson.Field
+	OSVersion            apijson.Field
+	OSVersionExtra       apijson.Field
+	PublicIP             apijson.Field
+	SerialNumber         apijson.Field
+	raw                  string
+	ExtraFields          map[string]apijson.Field
+}
+
+func (r *DeviceDeviceUpdateResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeviceUpdateResponseJSON) RawJSON() string {
+	return r.raw
+}
+
+// The last seen registration for the device.
+type DeviceDeviceUpdateResponseLastSeenRegistration struct {
+	// A summary of the device profile evaluated for the registration.
+	Policy DeviceDeviceUpdateResponseLastSeenRegistrationPolicy `json:"policy" api:"nullable"`
+	JSON   deviceDeviceUpdateResponseLastSeenRegistrationJSON   `json:"-"`
+}
+
+// deviceDeviceUpdateResponseLastSeenRegistrationJSON contains the JSON metadata
+// for the struct [DeviceDeviceUpdateResponseLastSeenRegistration]
+type deviceDeviceUpdateResponseLastSeenRegistrationJSON struct {
+	Policy      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeviceUpdateResponseLastSeenRegistration) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeviceUpdateResponseLastSeenRegistrationJSON) RawJSON() string {
+	return r.raw
+}
+
+// A summary of the device profile evaluated for the registration.
+type DeviceDeviceUpdateResponseLastSeenRegistrationPolicy struct {
+	// The ID of the device settings profile.
+	ID string `json:"id" api:"required"`
+	// Whether the device settings profile is the default profile for the account.
+	Default bool `json:"default" api:"required"`
+	// Whether the device settings profile was deleted.
+	Deleted bool `json:"deleted" api:"required"`
+	// The name of the device settings profile.
+	Name string `json:"name" api:"required"`
+	// The RFC3339 timestamp of when the device settings profile last changed for the
+	// registration.
+	UpdatedAt string                                                   `json:"updated_at" api:"required"`
+	JSON      deviceDeviceUpdateResponseLastSeenRegistrationPolicyJSON `json:"-"`
+}
+
+// deviceDeviceUpdateResponseLastSeenRegistrationPolicyJSON contains the JSON
+// metadata for the struct [DeviceDeviceUpdateResponseLastSeenRegistrationPolicy]
+type deviceDeviceUpdateResponseLastSeenRegistrationPolicyJSON struct {
+	ID          apijson.Field
+	Default     apijson.Field
+	Deleted     apijson.Field
+	Name        apijson.Field
+	UpdatedAt   apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeviceUpdateResponseLastSeenRegistrationPolicy) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeviceUpdateResponseLastSeenRegistrationPolicyJSON) RawJSON() string {
+	return r.raw
+}
+
+// The last user to use the WARP device.
+type DeviceDeviceUpdateResponseLastSeenUser struct {
+	// UUID.
+	ID string `json:"id"`
+	// The contact email address of the user.
+	Email string `json:"email"`
+	// The enrolled device user's name.
+	Name string                                     `json:"name"`
+	JSON deviceDeviceUpdateResponseLastSeenUserJSON `json:"-"`
+}
+
+// deviceDeviceUpdateResponseLastSeenUserJSON contains the JSON metadata for the
+// struct [DeviceDeviceUpdateResponseLastSeenUser]
+type deviceDeviceUpdateResponseLastSeenUserJSON struct {
+	ID          apijson.Field
+	Email       apijson.Field
+	Name        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeviceUpdateResponseLastSeenUser) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeviceUpdateResponseLastSeenUserJSON) RawJSON() string {
+	return r.raw
 }
 
 // A WARP Device.
@@ -489,6 +688,96 @@ func (r deviceDeviceGetResponseLastSeenUserJSON) RawJSON() string {
 }
 
 type DeviceDeviceRevokeResponse = interface{}
+
+type DeviceDeviceUpdateParams struct {
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Replaces all tags assigned to the physical device. An empty object removes all
+	// tags.
+	Tags param.Field[map[string]string] `json:"tags"`
+}
+
+func (r DeviceDeviceUpdateParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+type DeviceDeviceUpdateResponseEnvelope struct {
+	Errors   []DeviceDeviceUpdateResponseEnvelopeErrors   `json:"errors" api:"required"`
+	Messages []DeviceDeviceUpdateResponseEnvelopeMessages `json:"messages" api:"required"`
+	// A WARP Device.
+	Result DeviceDeviceUpdateResponse `json:"result" api:"required"`
+	// Whether the API call was successful.
+	Success bool                                   `json:"success" api:"required"`
+	JSON    deviceDeviceUpdateResponseEnvelopeJSON `json:"-"`
+}
+
+// deviceDeviceUpdateResponseEnvelopeJSON contains the JSON metadata for the struct
+// [DeviceDeviceUpdateResponseEnvelope]
+type deviceDeviceUpdateResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Result      apijson.Field
+	Success     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeviceUpdateResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeviceUpdateResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+// A message which can be returned in either the 'errors' or 'messages' fields in a
+// v4 API response.
+type DeviceDeviceUpdateResponseEnvelopeErrors struct {
+	Code    int64                                        `json:"code" api:"required"`
+	Message string                                       `json:"message" api:"required"`
+	JSON    deviceDeviceUpdateResponseEnvelopeErrorsJSON `json:"-"`
+}
+
+// deviceDeviceUpdateResponseEnvelopeErrorsJSON contains the JSON metadata for the
+// struct [DeviceDeviceUpdateResponseEnvelopeErrors]
+type deviceDeviceUpdateResponseEnvelopeErrorsJSON struct {
+	Code        apijson.Field
+	Message     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeviceUpdateResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeviceUpdateResponseEnvelopeErrorsJSON) RawJSON() string {
+	return r.raw
+}
+
+// A message which can be returned in either the 'errors' or 'messages' fields in a
+// v4 API response.
+type DeviceDeviceUpdateResponseEnvelopeMessages struct {
+	Code    int64                                          `json:"code" api:"required"`
+	Message string                                         `json:"message" api:"required"`
+	JSON    deviceDeviceUpdateResponseEnvelopeMessagesJSON `json:"-"`
+}
+
+// deviceDeviceUpdateResponseEnvelopeMessagesJSON contains the JSON metadata for
+// the struct [DeviceDeviceUpdateResponseEnvelopeMessages]
+type deviceDeviceUpdateResponseEnvelopeMessagesJSON struct {
+	Code        apijson.Field
+	Message     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceDeviceUpdateResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceDeviceUpdateResponseEnvelopeMessagesJSON) RawJSON() string {
+	return r.raw
+}
 
 type DeviceDeviceListParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`

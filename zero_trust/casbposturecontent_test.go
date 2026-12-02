@@ -38,7 +38,7 @@ func TestCasbPostureContentListWithOptionalParams(t *testing.T) {
 		MinAfflictionDate: cloudflare.F(time.Now()),
 		Order:             cloudflare.F(zero_trust.CasbPostureContentListParamsOrderAssetName),
 		Page:              cloudflare.F(int64(0)),
-		PerPage:           cloudflare.F(int64(0)),
+		PerPage:           cloudflare.F(int64(1)),
 		Search:            cloudflare.F("search"),
 		Vendor:            cloudflare.F(zero_trust.CasbPostureContentListParamsVendorGoogleWorkspace),
 	})

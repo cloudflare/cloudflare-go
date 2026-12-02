@@ -23,6 +23,7 @@ type ZeroTrustService struct {
 	Casb                 *CasbService
 	DEX                  *DEXService
 	Tunnels              *TunnelService
+	Regions              *RegionService
 	ConnectivitySettings *ConnectivitySettingService
 	DLP                  *DLPService
 	Gateway              *GatewayService
@@ -46,6 +47,7 @@ func NewZeroTrustService(opts ...option.RequestOption) (r *ZeroTrustService) {
 	r.Casb = NewCasbService(opts...)
 	r.DEX = NewDEXService(opts...)
 	r.Tunnels = NewTunnelService(opts...)
+	r.Regions = NewRegionService(opts...)
 	r.ConnectivitySettings = NewConnectivitySettingService(opts...)
 	r.DLP = NewDLPService(opts...)
 	r.Gateway = NewGatewayService(opts...)

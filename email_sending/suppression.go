@@ -42,8 +42,7 @@ func NewSuppressionService(opts ...option.RequestOption) (r *SuppressionService)
 
 // Creates a suppression for every sending domain of the account (default) or for
 // one sending domain (`scope.type = sending_domain`). Creating an existing active
-// suppression returns its identifier. If a mutable legacy zone-linked account row
-// already exists, it is promoted without changing its identifier.
+// suppression returns its identifier.
 func (r *SuppressionService) New(ctx context.Context, params SuppressionNewParams, opts ...option.RequestOption) (res *SuppressionNewResponse, err error) {
 	var env SuppressionNewResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -61,8 +60,9 @@ func (r *SuppressionService) New(ctx context.Context, params SuppressionNewParam
 }
 
 // Lists every active Email Sending suppression owned by the account:
-// sending-domain suppressions first, then account-wide suppressions (including
-// legacy rows with internal zone memberships). Each group is newest first.
+// sending-domain suppressions and account-wide suppressions. Each scope is listed
+// newest first. The order between sending-domain and account-wide suppressions is
+// not fixed; use `scope_type` to list one scope.
 func (r *SuppressionService) List(ctx context.Context, params SuppressionListParams, opts ...option.RequestOption) (res *pagination.CursorPagination[SuppressionListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -85,14 +85,15 @@ func (r *SuppressionService) List(ctx context.Context, params SuppressionListPar
 }
 
 // Lists every active Email Sending suppression owned by the account:
-// sending-domain suppressions first, then account-wide suppressions (including
-// legacy rows with internal zone memberships). Each group is newest first.
+// sending-domain suppressions and account-wide suppressions. Each scope is listed
+// newest first. The order between sending-domain and account-wide suppressions is
+// not fixed; use `scope_type` to list one scope.
 func (r *SuppressionService) ListAutoPaging(ctx context.Context, params SuppressionListParams, opts ...option.RequestOption) *pagination.CursorPaginationAutoPager[SuppressionListResponse] {
 	return pagination.NewCursorPaginationAutoPager(r.List(ctx, params, opts...))
 }
 
-// Deletes the suppression, its note, and every legacy internal zone membership,
-// allowing future delivery attempts to the address.
+// Deletes the suppression and its note, allowing future delivery attempts to the
+// address.
 func (r *SuppressionService) Delete(ctx context.Context, suppressionID string, body SuppressionDeleteParams, opts ...option.RequestOption) (res *SuppressionDeleteResponse, err error) {
 	var env SuppressionDeleteResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -113,8 +114,7 @@ func (r *SuppressionService) Delete(ctx context.Context, suppressionID string, b
 	return res, nil
 }
 
-// Updates expiry or advisory note fields without changing legacy internal zone
-// memberships. Scope cannot be changed.
+// Updates expiry or advisory note fields. Scope cannot be changed.
 func (r *SuppressionService) Edit(ctx context.Context, suppressionID string, params SuppressionEditParams, opts ...option.RequestOption) (res *SuppressionEditResponse, err error) {
 	var env SuppressionEditResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -1119,10 +1119,10 @@ type SuppressionImportResponse struct {
 	Invalid int64 `json:"invalid" api:"required"`
 	// Per-item results, in the same order as the request body.
 	Items []SuppressionImportResponseItem `json:"items" api:"required"`
-	// Number of items successfully created or promoted.
+	// Number of items successfully created or updated.
 	Processed int64 `json:"processed" api:"required"`
-	// Number of items skipped because the existing suppression is not customer-managed
-	// (for example, a read-only policy suppression).
+	// Number of items skipped because the existing suppression is not
+	// customer-managed.
 	Skipped int64 `json:"skipped" api:"required"`
 	// Total number of items in the request body, including duplicates.
 	Total int64                         `json:"total" api:"required"`
@@ -1156,7 +1156,7 @@ type SuppressionImportResponseItem struct {
 	Index int64 `json:"index" api:"required"`
 	// Outcome for this item.
 	Status SuppressionImportResponseItemsStatus `json:"status" api:"required"`
-	// The created or promoted suppression's identifier. Present when `status` is
+	// The created or updated suppression's identifier. Present when `status` is
 	// `processed`.
 	ID string `json:"id" format:"uuid"`
 	// The submitted email address for this item.
@@ -1502,8 +1502,8 @@ type SuppressionListParams struct {
 	// Filter to suppressions with this reason.
 	Reason param.Field[SuppressionListParamsReason] `query:"reason"`
 	// Filter by scope: `account` returns only account-wide suppressions,
-	// `sending_domain` only sending-domain suppressions. Omit to list both,
-	// sending-domain suppressions first.
+	// `sending_domain` only sending-domain suppressions. Omit to list both; the order
+	// between the two scopes is not fixed.
 	ScopeType param.Field[SuppressionListParamsScopeType] `query:"scope_type"`
 	// Exact sending-domain filter. Requires `scope_type=sending_domain`.
 	ScopeValue param.Field[string] `query:"scope_value"`
@@ -1541,8 +1541,8 @@ func (r SuppressionListParamsReason) IsKnown() bool {
 }
 
 // Filter by scope: `account` returns only account-wide suppressions,
-// `sending_domain` only sending-domain suppressions. Omit to list both,
-// sending-domain suppressions first.
+// `sending_domain` only sending-domain suppressions. Omit to list both; the order
+// between the two scopes is not fixed.
 type SuppressionListParamsScopeType string
 
 const (

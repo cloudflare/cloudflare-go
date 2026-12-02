@@ -40,12 +40,11 @@ func NewObservabilityAgentTraceService(opts ...option.RequestOption) (r *Observa
 	return
 }
 
-// Lists Traces with a named Agent invocation in the window, ordered by
-// lastActivityMs, newest first, including work without a Conversation ID. The
-// window defaults to the last 24 hours. Summaries include the Agent names and
-// Conversation IDs seen, authorized Trace duration, chat input/output/total
-// tokens, models, providers, LLM/tool call counts and span-error counts within the
-// effective window.
+// Lists Traces with Agent activity in the window, newest activity first, including
+// work without a Conversation ID. The window defaults to the last 24 hours. Each
+// summary covers the Trace's Agent spans (invoke_agent, chat, execute_tool): the
+// Agents and Conversation IDs seen, duration, token usage, models, providers, and
+// LLM call, tool call and error counts.
 func (r *ObservabilityAgentTraceService) List(ctx context.Context, params ObservabilityAgentTraceListParams, opts ...option.RequestOption) (res *pagination.CursorPagination[ObservabilityAgentTraceListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -67,21 +66,20 @@ func (r *ObservabilityAgentTraceService) List(ctx context.Context, params Observ
 	return res, nil
 }
 
-// Lists Traces with a named Agent invocation in the window, ordered by
-// lastActivityMs, newest first, including work without a Conversation ID. The
-// window defaults to the last 24 hours. Summaries include the Agent names and
-// Conversation IDs seen, authorized Trace duration, chat input/output/total
-// tokens, models, providers, LLM/tool call counts and span-error counts within the
-// effective window.
+// Lists Traces with Agent activity in the window, newest activity first, including
+// work without a Conversation ID. The window defaults to the last 24 hours. Each
+// summary covers the Trace's Agent spans (invoke_agent, chat, execute_tool): the
+// Agents and Conversation IDs seen, duration, token usage, models, providers, and
+// LLM call, tool call and error counts.
 func (r *ObservabilityAgentTraceService) ListAutoPaging(ctx context.Context, params ObservabilityAgentTraceListParams, opts ...option.RequestOption) *pagination.CursorPaginationAutoPager[ObservabilityAgentTraceListResponse] {
 	return pagination.NewCursorPaginationAutoPager(r.List(ctx, params, opts...))
 }
 
-// Returns a page of authorized canonical otel events for a Trace containing named
-// Agent activity, using the existing events-query flow. Searches the full 7-day
-// retention unless from or to narrow it. Events are ordered by event timestamp and
-// ID, newest first. Continue with result_info.cursors.after; one page is not a
-// complete span tree.
+// Returns a page of a Trace's Agent spans (invoke_agent, chat, execute_tool) and
+// their events, newest first. Trace and span IDs are the same as in the Worker's
+// trace, and each span's parentSpanId links it into the Agent tree. Searches the
+// full 7-day retention unless from or to narrow it. Continue with
+// result_info.cursors.after; one page may not hold the whole tree.
 func (r *ObservabilityAgentTraceService) Events(ctx context.Context, traceID string, params ObservabilityAgentTraceEventsParams, opts ...option.RequestOption) (res *[]ObservabilityAgentTraceEventsResponse, err error) {
 	var env ObservabilityAgentTraceEventsResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -102,9 +100,9 @@ func (r *ObservabilityAgentTraceService) Events(ctx context.Context, traceID str
 	return res, nil
 }
 
-// Returns the summary of one Trace containing named Agent activity, with the same
-// fields as the Trace list. Searches the full 7-day retention unless from or to
-// narrow it. List the Trace's events with /agents/traces/{traceId}/events.
+// Returns the summary of one Trace with Agent activity, with the same fields as
+// the Trace list. Searches the full 7-day retention unless from or to narrow it.
+// List the Trace's Agent spans with /agents/traces/{traceId}/events.
 func (r *ObservabilityAgentTraceService) Get(ctx context.Context, traceID string, params ObservabilityAgentTraceGetParams, opts ...option.RequestOption) (res *ObservabilityAgentTraceGetResponse, err error) {
 	var env ObservabilityAgentTraceGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -133,8 +131,7 @@ type ObservabilityAgentTraceListResponse struct {
 	// Sorted distinct gen_ai.conversation.id values of authorized Agent invocations in
 	// the Trace within the effective window. Empty when none are recorded.
 	ConversationIDs []string `json:"conversationIds" api:"required"`
-	// Recorded spans with a nonempty error or ERROR status. Counts spans, not distinct
-	// messages or incidents.
+	// Agent spans that recorded an error.
 	ErrorCount int64 `json:"errorCount" api:"required"`
 	// Input tokens reported by chat spans in the authorized Trace window; null when
 	// none report input usage. Informational, not billing data.
@@ -155,13 +152,13 @@ type ObservabilityAgentTraceListResponse struct {
 	OutputTokens float64 `json:"outputTokens" api:"required,nullable"`
 	// Sorted distinct GenAI providers from chat spans in the authorized Trace window.
 	Providers []string `json:"providers" api:"required"`
-	// Name of the root span that initiated the trace.
+	// Name of the first Agent span in the Trace.
 	RootSpanName string `json:"rootSpanName" api:"required"`
-	// Logical transaction name for the root span.
+	// Transaction name of the first Agent span in the Trace.
 	RootTransactionName string `json:"rootTransactionName" api:"required"`
 	// Authorized Worker services represented in the trace.
 	Services []string `json:"services" api:"required"`
-	// Total number of spans in the trace.
+	// Agent spans in the Trace.
 	Spans float64 `json:"spans" api:"required"`
 	// Recorded execute_tool spans in the authorized Trace window. Custom-named
 	// approval spans are not counted.
@@ -171,13 +168,13 @@ type ObservabilityAgentTraceListResponse struct {
 	// Input plus output tokens; null if either direction is unreported. Does not add
 	// cache or reasoning breakdowns.
 	TotalTokens float64 `json:"totalTokens" api:"required,nullable"`
-	// Total duration of the trace in milliseconds.
+	// Duration of the Trace's Agent activity, in milliseconds.
 	TraceDurationMs float64 `json:"traceDurationMs" api:"required"`
-	// Trace end time as a Unix epoch in milliseconds.
+	// End of the Trace's Agent activity, as Unix epoch milliseconds.
 	TraceEndMs float64 `json:"traceEndMs" api:"required"`
 	// Unique identifier for the distributed trace.
 	TraceID string `json:"traceId" api:"required"`
-	// Trace start time as a Unix epoch in milliseconds.
+	// Start of the Trace's Agent activity, as Unix epoch milliseconds.
 	TraceStartMs float64 `json:"traceStartMs" api:"required"`
 	// Error messages encountered during the trace, if any.
 	Errors []string                                `json:"errors"`
@@ -767,8 +764,7 @@ type ObservabilityAgentTraceGetResponse struct {
 	// Sorted distinct gen_ai.conversation.id values of authorized Agent invocations in
 	// the Trace within the effective window. Empty when none are recorded.
 	ConversationIDs []string `json:"conversationIds" api:"required"`
-	// Recorded spans with a nonempty error or ERROR status. Counts spans, not distinct
-	// messages or incidents.
+	// Agent spans that recorded an error.
 	ErrorCount int64 `json:"errorCount" api:"required"`
 	// Input tokens reported by chat spans in the authorized Trace window; null when
 	// none report input usage. Informational, not billing data.
@@ -789,13 +785,13 @@ type ObservabilityAgentTraceGetResponse struct {
 	OutputTokens float64 `json:"outputTokens" api:"required,nullable"`
 	// Sorted distinct GenAI providers from chat spans in the authorized Trace window.
 	Providers []string `json:"providers" api:"required"`
-	// Name of the root span that initiated the trace.
+	// Name of the first Agent span in the Trace.
 	RootSpanName string `json:"rootSpanName" api:"required"`
-	// Logical transaction name for the root span.
+	// Transaction name of the first Agent span in the Trace.
 	RootTransactionName string `json:"rootTransactionName" api:"required"`
 	// Authorized Worker services represented in the trace.
 	Services []string `json:"services" api:"required"`
-	// Total number of spans in the trace.
+	// Agent spans in the Trace.
 	Spans float64 `json:"spans" api:"required"`
 	// Recorded execute_tool spans in the authorized Trace window. Custom-named
 	// approval spans are not counted.
@@ -805,13 +801,13 @@ type ObservabilityAgentTraceGetResponse struct {
 	// Input plus output tokens; null if either direction is unreported. Does not add
 	// cache or reasoning breakdowns.
 	TotalTokens float64 `json:"totalTokens" api:"required,nullable"`
-	// Total duration of the trace in milliseconds.
+	// Duration of the Trace's Agent activity, in milliseconds.
 	TraceDurationMs float64 `json:"traceDurationMs" api:"required"`
-	// Trace end time as a Unix epoch in milliseconds.
+	// End of the Trace's Agent activity, as Unix epoch milliseconds.
 	TraceEndMs float64 `json:"traceEndMs" api:"required"`
 	// Unique identifier for the distributed trace.
 	TraceID string `json:"traceId" api:"required"`
-	// Trace start time as a Unix epoch in milliseconds.
+	// Start of the Trace's Agent activity, as Unix epoch milliseconds.
 	TraceStartMs float64 `json:"traceStartMs" api:"required"`
 	// Error messages encountered during the trace, if any.
 	Errors []string                               `json:"errors"`

@@ -62,8 +62,11 @@ func TestZoneTagDeleteWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	err := client.ResourceTagging.ZoneTags.Delete(context.TODO(), resource_tagging.ZoneTagDeleteParams{
-		ZoneID:  cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-		IfMatch: cloudflare.F(`"v1:RBNvo1WzZ4oRRq0W9-hkng"`),
+		ZoneID:              cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		ResourceID:          cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+		ResourceType:        cloudflare.F(resource_tagging.ZoneTagDeleteParamsResourceTypeZone),
+		AccessApplicationID: cloudflare.F("f174e90a-fafe-4643-bbbc-4a0ed4fc8415"),
+		IfMatch:             cloudflare.F(`"v1:RBNvo1WzZ4oRRq0W9-hkng"`),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

@@ -3196,7 +3196,7 @@ type ProjectListParams struct {
 	AccountID param.Field[string] `path:"account_id" api:"required"`
 	// Page number of results to return.
 	Page param.Field[int64] `query:"page"`
-	// Number of results to return per page.
+	// Number of results to return per page (maximum 10).
 	PerPage param.Field[int64] `query:"per_page"`
 }
 

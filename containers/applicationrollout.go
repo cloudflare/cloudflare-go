@@ -362,7 +362,7 @@ func (r applicationRolloutNewResponseHealthJSON) RawJSON() string {
 }
 
 type ApplicationRolloutNewResponseHealthError struct {
-	// An event within a Placement or a Job.
+	// An event within a Placement.
 	Event ApplicationRolloutNewResponseHealthErrorsEvent `json:"event" api:"required"`
 	// An instance ID represents an identifier of an instance configuration that
 	// maintains an underlying placement.
@@ -387,7 +387,7 @@ func (r applicationRolloutNewResponseHealthErrorJSON) RawJSON() string {
 	return r.raw
 }
 
-// An event within a Placement or a Job.
+// An event within a Placement.
 type ApplicationRolloutNewResponseHealthErrorsEvent struct {
 	ID      string                 `json:"id" api:"required"`
 	Details map[string]interface{} `json:"details" api:"required"`

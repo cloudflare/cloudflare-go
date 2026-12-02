@@ -7,9 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 
 	"github.com/cloudflare/cloudflare-go/v7/internal/apijson"
+	"github.com/cloudflare/cloudflare-go/v7/internal/apiquery"
 	"github.com/cloudflare/cloudflare-go/v7/internal/param"
 	"github.com/cloudflare/cloudflare-go/v7/internal/requestconfig"
 	"github.com/cloudflare/cloudflare-go/v7/option"
@@ -57,11 +59,11 @@ func (r *ProjectDomainService) New(ctx context.Context, projectName string, para
 }
 
 // List the custom domains associated with a Cloudflare Pages project.
-func (r *ProjectDomainService) List(ctx context.Context, projectName string, query ProjectDomainListParams, opts ...option.RequestOption) (res *pagination.SinglePage[ProjectDomainListResponse], err error) {
+func (r *ProjectDomainService) List(ctx context.Context, projectName string, params ProjectDomainListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[ProjectDomainListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
-	if query.AccountID.Value == "" {
+	if params.AccountID.Value == "" {
 		err = errors.New("missing required account_id parameter")
 		return nil, err
 	}
@@ -69,8 +71,8 @@ func (r *ProjectDomainService) List(ctx context.Context, projectName string, que
 		err = errors.New("missing required project_name parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("accounts/%s/pages/projects/%s/domains", query.AccountID, projectName)
-	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("accounts/%s/pages/projects/%s/domains", params.AccountID, projectName)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -83,8 +85,8 @@ func (r *ProjectDomainService) List(ctx context.Context, projectName string, que
 }
 
 // List the custom domains associated with a Cloudflare Pages project.
-func (r *ProjectDomainService) ListAutoPaging(ctx context.Context, projectName string, query ProjectDomainListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[ProjectDomainListResponse] {
-	return pagination.NewSinglePageAutoPager(r.List(ctx, projectName, query, opts...))
+func (r *ProjectDomainService) ListAutoPaging(ctx context.Context, projectName string, params ProjectDomainListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[ProjectDomainListResponse] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, projectName, params, opts...))
 }
 
 // Remove a custom domain from a Cloudflare Pages project.
@@ -1018,6 +1020,19 @@ func (r ProjectDomainNewResponseEnvelopeSuccess) IsKnown() bool {
 type ProjectDomainListParams struct {
 	// Identifier.
 	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Page number of custom domains, starting at 1.
+	Page param.Field[int64] `query:"page"`
+	// Number of custom domains per page.
+	PerPage param.Field[int64] `query:"per_page"`
+}
+
+// URLQuery serializes [ProjectDomainListParams]'s query parameters as
+// `url.Values`.
+func (r ProjectDomainListParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
 }
 
 type ProjectDomainDeleteParams struct {

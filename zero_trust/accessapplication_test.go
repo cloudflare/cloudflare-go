@@ -32,6 +32,9 @@ func TestAccessApplicationNewWithOptionalParams(t *testing.T) {
 	_, err := client.ZeroTrust.Access.Applications.New(context.TODO(), zero_trust.AccessApplicationNewParams{
 		Body: zero_trust.AccessApplicationNewParamsBodyAccessEndUserProps{
 			OAuthConfiguration: cloudflare.F(zero_trust.AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfiguration{
+				DeviceAuthorization: cloudflare.F(zero_trust.AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfigurationDeviceAuthorization{
+					Enabled: cloudflare.F(true),
+				}),
 				DynamicClientRegistration: cloudflare.F(zero_trust.AccessApplicationNewParamsBodyAccessEndUserPropsOAuthConfigurationDynamicClientRegistration{
 					AllowAnyOnLocalhost: cloudflare.F(true),
 					AllowAnyOnLoopback:  cloudflare.F(true),
@@ -91,6 +94,9 @@ func TestAccessApplicationUpdateWithOptionalParams(t *testing.T) {
 		zero_trust.AccessApplicationUpdateParams{
 			Body: zero_trust.AccessApplicationUpdateParamsBodyAccessEndUserProps{
 				OAuthConfiguration: cloudflare.F(zero_trust.AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfiguration{
+					DeviceAuthorization: cloudflare.F(zero_trust.AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfigurationDeviceAuthorization{
+						Enabled: cloudflare.F(true),
+					}),
 					DynamicClientRegistration: cloudflare.F(zero_trust.AccessApplicationUpdateParamsBodyAccessEndUserPropsOAuthConfigurationDynamicClientRegistration{
 						AllowAnyOnLocalhost: cloudflare.F(true),
 						AllowAnyOnLoopback:  cloudflare.F(true),
@@ -152,7 +158,7 @@ func TestAccessApplicationListWithOptionalParams(t *testing.T) {
 		Exact:            cloudflare.F(true),
 		Name:             cloudflare.F("name"),
 		Page:             cloudflare.F(int64(0)),
-		PerPage:          cloudflare.F(int64(1000)),
+		PerPage:          cloudflare.F(int64(1)),
 		Search:           cloudflare.F("search"),
 		TargetAttributes: cloudflare.F("target_attributes"),
 	})

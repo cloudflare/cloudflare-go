@@ -34,6 +34,7 @@ func TestCopyNewWithOptionalParams(t *testing.T) {
 		AccountID:      cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
 		AllowedOrigins: cloudflare.F([]stream.AllowedOriginsParam{"example.com"}),
 		Creator:        cloudflare.F("creator-id_abcde12345"),
+		EncodingMode:   cloudflare.F(stream.CopyNewParamsEncodingModeDefault),
 		Input:          cloudflare.F("https://example.com/myvideo.mp4"),
 		Meta: cloudflare.F[any](map[string]interface{}{
 			"name": "video12345.mp4",

@@ -328,6 +328,13 @@ func (r httpLocationTLSVersionGetResponseTop0JSON) RawJSON() string {
 }
 
 type HTTPLocationTLSVersionGetParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPLocationTLSVersionGetParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -416,6 +423,23 @@ const (
 func (r HTTPLocationTLSVersionGetParamsTLSVersion) IsKnown() bool {
 	switch r {
 	case HTTPLocationTLSVersionGetParamsTLSVersionTlSv1_0, HTTPLocationTLSVersionGetParamsTLSVersionTlSv1_1, HTTPLocationTLSVersionGetParamsTLSVersionTlSv1_2, HTTPLocationTLSVersionGetParamsTLSVersionTlSv1_3, HTTPLocationTLSVersionGetParamsTLSVersionTlSvQuic:
+		return true
+	}
+	return false
+}
+
+type HTTPLocationTLSVersionGetParamsAsCategory string
+
+const (
+	HTTPLocationTLSVersionGetParamsAsCategoryAccessISP           HTTPLocationTLSVersionGetParamsAsCategory = "ACCESS_ISP"
+	HTTPLocationTLSVersionGetParamsAsCategoryHostingCloudContent HTTPLocationTLSVersionGetParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPLocationTLSVersionGetParamsAsCategoryOrganization        HTTPLocationTLSVersionGetParamsAsCategory = "ORGANIZATION"
+	HTTPLocationTLSVersionGetParamsAsCategoryUnclassified        HTTPLocationTLSVersionGetParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPLocationTLSVersionGetParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPLocationTLSVersionGetParamsAsCategoryAccessISP, HTTPLocationTLSVersionGetParamsAsCategoryHostingCloudContent, HTTPLocationTLSVersionGetParamsAsCategoryOrganization, HTTPLocationTLSVersionGetParamsAsCategoryUnclassified:
 		return true
 	}
 	return false

@@ -35,6 +35,23 @@ func NewDeviceOverrideCodeService(opts ...option.RequestOption) (r *DeviceOverri
 	return
 }
 
+// Generates an account-wide or device-specific uninstall protection override code.
+func (r *DeviceOverrideCodeService) New(ctx context.Context, params DeviceOverrideCodeNewParams, opts ...option.RequestOption) (res *DeviceOverrideCodeNewResponse, err error) {
+	var env DeviceOverrideCodeNewResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/devices/override_codes", params.AccountID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
 // Fetches a one-time use admin override code for a device. This relies on the
 // **Admin Override** setting being enabled in your device configuration. Not
 // supported when
@@ -84,6 +101,28 @@ func (r *DeviceOverrideCodeService) Get(ctx context.Context, registrationID stri
 	}
 	res = &env.Result
 	return res, nil
+}
+
+type DeviceOverrideCodeNewResponse struct {
+	// Uninstall protection override code.
+	Code string                            `json:"code" api:"required"`
+	JSON deviceOverrideCodeNewResponseJSON `json:"-"`
+}
+
+// deviceOverrideCodeNewResponseJSON contains the JSON metadata for the struct
+// [DeviceOverrideCodeNewResponse]
+type deviceOverrideCodeNewResponseJSON struct {
+	Code        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceOverrideCodeNewResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceOverrideCodeNewResponseJSON) RawJSON() string {
+	return r.raw
 }
 
 type DeviceOverrideCodeListResponse struct {
@@ -142,6 +181,7 @@ func (r deviceOverrideCodeListResponseDisableForTimeJSON) RawJSON() string {
 }
 
 type DeviceOverrideCodeGetResponse struct {
+	// Admin override codes keyed by the number of hours they remain valid.
 	DisableForTime map[string]string                 `json:"disable_for_time"`
 	JSON           deviceOverrideCodeGetResponseJSON `json:"-"`
 }
@@ -159,6 +199,132 @@ func (r *DeviceOverrideCodeGetResponse) UnmarshalJSON(data []byte) (err error) {
 }
 
 func (r deviceOverrideCodeGetResponseJSON) RawJSON() string {
+	return r.raw
+}
+
+type DeviceOverrideCodeNewParams struct {
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Number of hours for which the override code should remain valid.
+	DurationHours param.Field[int64] `json:"duration_hours" api:"required"`
+	// Whether the code applies to every device in the account or one physical device.
+	Scope param.Field[DeviceOverrideCodeNewParamsScope] `json:"scope" api:"required"`
+	// The feature that the override code applies to.
+	Type param.Field[DeviceOverrideCodeNewParamsType] `json:"type" api:"required"`
+	// Physical device ID. Required when scope is device and forbidden when scope is
+	// account.
+	DeviceID param.Field[string] `json:"device_id" format:"uuid"`
+}
+
+func (r DeviceOverrideCodeNewParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Whether the code applies to every device in the account or one physical device.
+type DeviceOverrideCodeNewParamsScope string
+
+const (
+	DeviceOverrideCodeNewParamsScopeAccount DeviceOverrideCodeNewParamsScope = "account"
+	DeviceOverrideCodeNewParamsScopeDevice  DeviceOverrideCodeNewParamsScope = "device"
+)
+
+func (r DeviceOverrideCodeNewParamsScope) IsKnown() bool {
+	switch r {
+	case DeviceOverrideCodeNewParamsScopeAccount, DeviceOverrideCodeNewParamsScopeDevice:
+		return true
+	}
+	return false
+}
+
+// The feature that the override code applies to.
+type DeviceOverrideCodeNewParamsType string
+
+const (
+	DeviceOverrideCodeNewParamsTypeUninstallProtection DeviceOverrideCodeNewParamsType = "uninstall_protection"
+)
+
+func (r DeviceOverrideCodeNewParamsType) IsKnown() bool {
+	switch r {
+	case DeviceOverrideCodeNewParamsTypeUninstallProtection:
+		return true
+	}
+	return false
+}
+
+type DeviceOverrideCodeNewResponseEnvelope struct {
+	Errors   []DeviceOverrideCodeNewResponseEnvelopeErrors   `json:"errors" api:"required"`
+	Messages []DeviceOverrideCodeNewResponseEnvelopeMessages `json:"messages" api:"required"`
+	Result   DeviceOverrideCodeNewResponse                   `json:"result" api:"required"`
+	// Whether the API call was successful.
+	Success bool                                      `json:"success" api:"required"`
+	JSON    deviceOverrideCodeNewResponseEnvelopeJSON `json:"-"`
+}
+
+// deviceOverrideCodeNewResponseEnvelopeJSON contains the JSON metadata for the
+// struct [DeviceOverrideCodeNewResponseEnvelope]
+type deviceOverrideCodeNewResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Result      apijson.Field
+	Success     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceOverrideCodeNewResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceOverrideCodeNewResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+// A message which can be returned in either the 'errors' or 'messages' fields in a
+// v4 API response.
+type DeviceOverrideCodeNewResponseEnvelopeErrors struct {
+	Code    int64                                           `json:"code" api:"required"`
+	Message string                                          `json:"message" api:"required"`
+	JSON    deviceOverrideCodeNewResponseEnvelopeErrorsJSON `json:"-"`
+}
+
+// deviceOverrideCodeNewResponseEnvelopeErrorsJSON contains the JSON metadata for
+// the struct [DeviceOverrideCodeNewResponseEnvelopeErrors]
+type deviceOverrideCodeNewResponseEnvelopeErrorsJSON struct {
+	Code        apijson.Field
+	Message     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceOverrideCodeNewResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceOverrideCodeNewResponseEnvelopeErrorsJSON) RawJSON() string {
+	return r.raw
+}
+
+// A message which can be returned in either the 'errors' or 'messages' fields in a
+// v4 API response.
+type DeviceOverrideCodeNewResponseEnvelopeMessages struct {
+	Code    int64                                             `json:"code" api:"required"`
+	Message string                                            `json:"message" api:"required"`
+	JSON    deviceOverrideCodeNewResponseEnvelopeMessagesJSON `json:"-"`
+}
+
+// deviceOverrideCodeNewResponseEnvelopeMessagesJSON contains the JSON metadata for
+// the struct [DeviceOverrideCodeNewResponseEnvelopeMessages]
+type deviceOverrideCodeNewResponseEnvelopeMessagesJSON struct {
+	Code        apijson.Field
+	Message     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *DeviceOverrideCodeNewResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r deviceOverrideCodeNewResponseEnvelopeMessagesJSON) RawJSON() string {
 	return r.raw
 }
 

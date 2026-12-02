@@ -327,6 +327,13 @@ func (r httpLocationOSGetResponseTop0JSON) RawJSON() string {
 }
 
 type HTTPLocationOSGetParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPLocationOSGetParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -417,6 +424,23 @@ const (
 func (r HTTPLocationOSGetParamsOS) IsKnown() bool {
 	switch r {
 	case HTTPLocationOSGetParamsOSWindows, HTTPLocationOSGetParamsOSMacosx, HTTPLocationOSGetParamsOSIos, HTTPLocationOSGetParamsOSAndroid, HTTPLocationOSGetParamsOSChromeos, HTTPLocationOSGetParamsOSLinux, HTTPLocationOSGetParamsOSSmartTv:
+		return true
+	}
+	return false
+}
+
+type HTTPLocationOSGetParamsAsCategory string
+
+const (
+	HTTPLocationOSGetParamsAsCategoryAccessISP           HTTPLocationOSGetParamsAsCategory = "ACCESS_ISP"
+	HTTPLocationOSGetParamsAsCategoryHostingCloudContent HTTPLocationOSGetParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPLocationOSGetParamsAsCategoryOrganization        HTTPLocationOSGetParamsAsCategory = "ORGANIZATION"
+	HTTPLocationOSGetParamsAsCategoryUnclassified        HTTPLocationOSGetParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPLocationOSGetParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPLocationOSGetParamsAsCategoryAccessISP, HTTPLocationOSGetParamsAsCategoryHostingCloudContent, HTTPLocationOSGetParamsAsCategoryOrganization, HTTPLocationOSGetParamsAsCategoryUnclassified:
 		return true
 	}
 	return false

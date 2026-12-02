@@ -127,13 +127,16 @@ type CNINewResponse struct {
 	Interconnect string              `json:"interconnect" api:"required"`
 	Magic        CNINewResponseMagic `json:"magic" api:"required"`
 	// Cloudflare end of the point-to-point link
-	P2pIP string            `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
-	BGP   CNINewResponseBGP `json:"bgp"`
-	// The BGP mode for a CNI. One of the following:
-	//
-	// - `dynamic_route_exchange`
-	// - `advertise_only`
-	BGPMode CNINewResponseBGPMode `json:"bgp_mode"`
+	P2pIP string `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
+	// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+	// require BGP configuration, so explicit null is rejected; omission preserves
+	// stored settings or repairs missing settings with the Google defaults.
+	BGP CNINewResponseBGP `json:"bgp" api:"nullable"`
+	// Controls the customer-facing route exchange behavior. Omitting this field during
+	// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+	// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+	// explicitly selected mode.
+	BGPMode CNINewResponseBGPMode `json:"bgp_mode" api:"nullable"`
 	JSON    cniNewResponseJSON    `json:"-"`
 }
 
@@ -184,6 +187,9 @@ func (r cniNewResponseMagicJSON) RawJSON() string {
 	return r.raw
 }
 
+// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+// require BGP configuration, so explicit null is rejected; omission preserves
+// stored settings or repairs missing settings with the Google defaults.
 type CNINewResponseBGP struct {
 	// ASN used on the customer end of the BGP session
 	CustomerASN int64 `json:"customer_asn" api:"required"`
@@ -231,10 +237,10 @@ func (r cniNewResponseBGPJSON) RawJSON() string {
 	return r.raw
 }
 
-// The BGP mode for a CNI. One of the following:
-//
-// - `dynamic_route_exchange`
-// - `advertise_only`
+// Controls the customer-facing route exchange behavior. Omitting this field during
+// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+// explicitly selected mode.
 type CNINewResponseBGPMode string
 
 const (
@@ -262,13 +268,16 @@ type CNIUpdateResponse struct {
 	Interconnect string                 `json:"interconnect" api:"required"`
 	Magic        CNIUpdateResponseMagic `json:"magic" api:"required"`
 	// Cloudflare end of the point-to-point link
-	P2pIP string               `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
-	BGP   CNIUpdateResponseBGP `json:"bgp"`
-	// The BGP mode for a CNI. One of the following:
-	//
-	// - `dynamic_route_exchange`
-	// - `advertise_only`
-	BGPMode CNIUpdateResponseBGPMode `json:"bgp_mode"`
+	P2pIP string `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
+	// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+	// require BGP configuration, so explicit null is rejected; omission preserves
+	// stored settings or repairs missing settings with the Google defaults.
+	BGP CNIUpdateResponseBGP `json:"bgp" api:"nullable"`
+	// Controls the customer-facing route exchange behavior. Omitting this field during
+	// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+	// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+	// explicitly selected mode.
+	BGPMode CNIUpdateResponseBGPMode `json:"bgp_mode" api:"nullable"`
 	JSON    cniUpdateResponseJSON    `json:"-"`
 }
 
@@ -320,6 +329,9 @@ func (r cniUpdateResponseMagicJSON) RawJSON() string {
 	return r.raw
 }
 
+// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+// require BGP configuration, so explicit null is rejected; omission preserves
+// stored settings or repairs missing settings with the Google defaults.
 type CNIUpdateResponseBGP struct {
 	// ASN used on the customer end of the BGP session
 	CustomerASN int64 `json:"customer_asn" api:"required"`
@@ -367,10 +379,10 @@ func (r cniUpdateResponseBGPJSON) RawJSON() string {
 	return r.raw
 }
 
-// The BGP mode for a CNI. One of the following:
-//
-// - `dynamic_route_exchange`
-// - `advertise_only`
+// Controls the customer-facing route exchange behavior. Omitting this field during
+// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+// explicitly selected mode.
 type CNIUpdateResponseBGPMode string
 
 const (
@@ -420,13 +432,16 @@ type CNIListResponseItem struct {
 	Interconnect string                    `json:"interconnect" api:"required"`
 	Magic        CNIListResponseItemsMagic `json:"magic" api:"required"`
 	// Cloudflare end of the point-to-point link
-	P2pIP string                  `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
-	BGP   CNIListResponseItemsBGP `json:"bgp"`
-	// The BGP mode for a CNI. One of the following:
-	//
-	// - `dynamic_route_exchange`
-	// - `advertise_only`
-	BGPMode CNIListResponseItemsBGPMode `json:"bgp_mode"`
+	P2pIP string `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
+	// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+	// require BGP configuration, so explicit null is rejected; omission preserves
+	// stored settings or repairs missing settings with the Google defaults.
+	BGP CNIListResponseItemsBGP `json:"bgp" api:"nullable"`
+	// Controls the customer-facing route exchange behavior. Omitting this field during
+	// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+	// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+	// explicitly selected mode.
+	BGPMode CNIListResponseItemsBGPMode `json:"bgp_mode" api:"nullable"`
 	JSON    cniListResponseItemJSON     `json:"-"`
 }
 
@@ -478,6 +493,9 @@ func (r cniListResponseItemsMagicJSON) RawJSON() string {
 	return r.raw
 }
 
+// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+// require BGP configuration, so explicit null is rejected; omission preserves
+// stored settings or repairs missing settings with the Google defaults.
 type CNIListResponseItemsBGP struct {
 	// ASN used on the customer end of the BGP session
 	CustomerASN int64 `json:"customer_asn" api:"required"`
@@ -525,10 +543,10 @@ func (r cniListResponseItemsBGPJSON) RawJSON() string {
 	return r.raw
 }
 
-// The BGP mode for a CNI. One of the following:
-//
-// - `dynamic_route_exchange`
-// - `advertise_only`
+// Controls the customer-facing route exchange behavior. Omitting this field during
+// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+// explicitly selected mode.
 type CNIListResponseItemsBGPMode string
 
 const (
@@ -556,13 +574,16 @@ type CNIGetResponse struct {
 	Interconnect string              `json:"interconnect" api:"required"`
 	Magic        CNIGetResponseMagic `json:"magic" api:"required"`
 	// Cloudflare end of the point-to-point link
-	P2pIP string            `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
-	BGP   CNIGetResponseBGP `json:"bgp"`
-	// The BGP mode for a CNI. One of the following:
-	//
-	// - `dynamic_route_exchange`
-	// - `advertise_only`
-	BGPMode CNIGetResponseBGPMode `json:"bgp_mode"`
+	P2pIP string `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
+	// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+	// require BGP configuration, so explicit null is rejected; omission preserves
+	// stored settings or repairs missing settings with the Google defaults.
+	BGP CNIGetResponseBGP `json:"bgp" api:"nullable"`
+	// Controls the customer-facing route exchange behavior. Omitting this field during
+	// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+	// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+	// explicitly selected mode.
+	BGPMode CNIGetResponseBGPMode `json:"bgp_mode" api:"nullable"`
 	JSON    cniGetResponseJSON    `json:"-"`
 }
 
@@ -613,6 +634,9 @@ func (r cniGetResponseMagicJSON) RawJSON() string {
 	return r.raw
 }
 
+// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+// require BGP configuration, so explicit null is rejected; omission preserves
+// stored settings or repairs missing settings with the Google defaults.
 type CNIGetResponseBGP struct {
 	// ASN used on the customer end of the BGP session
 	CustomerASN int64 `json:"customer_asn" api:"required"`
@@ -660,10 +684,10 @@ func (r cniGetResponseBGPJSON) RawJSON() string {
 	return r.raw
 }
 
-// The BGP mode for a CNI. One of the following:
-//
-// - `dynamic_route_exchange`
-// - `advertise_only`
+// Controls the customer-facing route exchange behavior. Omitting this field during
+// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+// explicitly selected mode.
 type CNIGetResponseBGPMode string
 
 const (
@@ -686,7 +710,10 @@ type CNINewParams struct {
 	Account      param.Field[string]            `json:"account" api:"required"`
 	Interconnect param.Field[string]            `json:"interconnect" api:"required"`
 	Magic        param.Field[CNINewParamsMagic] `json:"magic" api:"required"`
-	BGP          param.Field[CNINewParamsBGP]   `json:"bgp"`
+	// BGP Control settings. For GCP CNIs, omitting this field or setting it to null
+	// enables BGP with the Google ASN and AdvertiseOnly mode by default. For other CNI
+	// types, omission or null leaves BGP disabled.
+	BGP param.Field[CNINewParamsBGP] `json:"bgp"`
 }
 
 func (r CNINewParams) MarshalJSON() (data []byte, err error) {
@@ -703,6 +730,9 @@ func (r CNINewParamsMagic) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
+// BGP Control settings. For GCP CNIs, omitting this field or setting it to null
+// enables BGP with the Google ASN and AdvertiseOnly mode by default. For other CNI
+// types, omission or null leaves BGP disabled.
 type CNINewParamsBGP struct {
 	// ASN used on the customer end of the BGP session
 	CustomerASN param.Field[int64] `json:"customer_asn" api:"required"`
@@ -749,12 +779,15 @@ type CNIUpdateParams struct {
 	Interconnect param.Field[string]               `json:"interconnect" api:"required"`
 	Magic        param.Field[CNIUpdateParamsMagic] `json:"magic" api:"required"`
 	// Cloudflare end of the point-to-point link
-	P2pIP param.Field[string]             `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
-	BGP   param.Field[CNIUpdateParamsBGP] `json:"bgp"`
-	// The BGP mode for a CNI. One of the following:
-	//
-	// - `dynamic_route_exchange`
-	// - `advertise_only`
+	P2pIP param.Field[string] `json:"p2p_ip" api:"required" format:"A.B.C.D/N"`
+	// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+	// require BGP configuration, so explicit null is rejected; omission preserves
+	// stored settings or repairs missing settings with the Google defaults.
+	BGP param.Field[CNIUpdateParamsBGP] `json:"bgp"`
+	// Controls the customer-facing route exchange behavior. Omitting this field during
+	// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+	// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+	// explicitly selected mode.
 	BGPMode param.Field[CNIUpdateParamsBGPMode] `json:"bgp_mode"`
 }
 
@@ -772,6 +805,9 @@ func (r CNIUpdateParamsMagic) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
+// BGP Control settings. For non-GCP CNIs, null disables BGP Control. GCP CNIs
+// require BGP configuration, so explicit null is rejected; omission preserves
+// stored settings or repairs missing settings with the Google defaults.
 type CNIUpdateParamsBGP struct {
 	// ASN used on the customer end of the BGP session
 	CustomerASN param.Field[int64] `json:"customer_asn" api:"required"`
@@ -804,10 +840,10 @@ func (r CNIUpdateParamsBGP) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
-// The BGP mode for a CNI. One of the following:
-//
-// - `dynamic_route_exchange`
-// - `advertise_only`
+// Controls the customer-facing route exchange behavior. Omitting this field during
+// an update preserves the current mode. When enabling BGP on a BGP-disabled CNI,
+// an omitted or null mode defaults to AdvertiseOnly. Otherwise, null clears the
+// explicitly selected mode.
 type CNIUpdateParamsBGPMode string
 
 const (

@@ -329,6 +329,13 @@ func (r attackLayer7TopAseOriginResponseTop0JSON) RawJSON() string {
 }
 
 type AttackLayer7TopAseOriginParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]AttackLayer7TopAseOriginParamsAsCategory] `query:"asCategory"`
 	// Filters results by continent. Specify a comma-separated list of alpha-2 codes.
 	// Prefix with `-` to exclude continents from results. For example, `-EU,NA`
 	// excludes results from EU, but includes results from NA.
@@ -384,6 +391,23 @@ func (r AttackLayer7TopAseOriginParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
 		NestedFormat: apiquery.NestedQueryFormatDots,
 	})
+}
+
+type AttackLayer7TopAseOriginParamsAsCategory string
+
+const (
+	AttackLayer7TopAseOriginParamsAsCategoryAccessISP           AttackLayer7TopAseOriginParamsAsCategory = "ACCESS_ISP"
+	AttackLayer7TopAseOriginParamsAsCategoryHostingCloudContent AttackLayer7TopAseOriginParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	AttackLayer7TopAseOriginParamsAsCategoryOrganization        AttackLayer7TopAseOriginParamsAsCategory = "ORGANIZATION"
+	AttackLayer7TopAseOriginParamsAsCategoryUnclassified        AttackLayer7TopAseOriginParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r AttackLayer7TopAseOriginParamsAsCategory) IsKnown() bool {
+	switch r {
+	case AttackLayer7TopAseOriginParamsAsCategoryAccessISP, AttackLayer7TopAseOriginParamsAsCategoryHostingCloudContent, AttackLayer7TopAseOriginParamsAsCategoryOrganization, AttackLayer7TopAseOriginParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
 }
 
 // Format in which results will be returned.

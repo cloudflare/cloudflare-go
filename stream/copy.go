@@ -64,6 +64,10 @@ type CopyNewParams struct {
 	AllowedOrigins param.Field[[]AllowedOriginsParam] `json:"allowedOrigins"`
 	// A user-defined identifier for the media creator.
 	Creator param.Field[string] `json:"creator"`
+	// Specifies whether to generate a preview rendition before the standard encoding
+	// ladder. `default` generates only the standard encoding ladder. `previewFirst`
+	// generates a preview rendition first.
+	EncodingMode param.Field[CopyNewParamsEncodingMode] `json:"encodingMode"`
 	// A video's URL. The server must be publicly routable and support `HTTP HEAD`
 	// requests and `HTTP GET` range requests. The server should respond to `HTTP HEAD`
 	// requests with a `content-range` header that includes the size of the file. This
@@ -98,6 +102,24 @@ type CopyNewParams struct {
 
 func (r CopyNewParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Specifies whether to generate a preview rendition before the standard encoding
+// ladder. `default` generates only the standard encoding ladder. `previewFirst`
+// generates a preview rendition first.
+type CopyNewParamsEncodingMode string
+
+const (
+	CopyNewParamsEncodingModeDefault      CopyNewParamsEncodingMode = "default"
+	CopyNewParamsEncodingModePreviewFirst CopyNewParamsEncodingMode = "previewFirst"
+)
+
+func (r CopyNewParamsEncodingMode) IsKnown() bool {
+	switch r {
+	case CopyNewParamsEncodingModeDefault, CopyNewParamsEncodingModePreviewFirst:
+		return true
+	}
+	return false
 }
 
 type CopyNewParamsWatermark struct {

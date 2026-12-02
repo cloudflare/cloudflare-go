@@ -36,7 +36,7 @@ func TestCasbPostureFindingTypeRemediationTypeListWithOptionalParams(t *testing.
 			Cursor:        cloudflare.F("cursor"),
 			IntegrationID: cloudflare.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
 			Page:          cloudflare.F(int64(0)),
-			PerPage:       cloudflare.F(int64(0)),
+			PerPage:       cloudflare.F(int64(1)),
 		},
 	)
 	if err != nil {

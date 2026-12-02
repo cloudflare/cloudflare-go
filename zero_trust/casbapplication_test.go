@@ -30,7 +30,7 @@ func TestCasbApplicationListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.ZeroTrust.Casb.Applications.List(context.TODO(), zero_trust.CasbApplicationListParams{
 		AccountID:   cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
-		Environment: cloudflare.F("environment"),
+		Environment: cloudflare.F(zero_trust.CasbApplicationListParamsEnvironmentFedramp),
 		Page:        cloudflare.F(int64(0)),
 		PageSize:    cloudflare.F(int64(0)),
 	})
@@ -43,7 +43,7 @@ func TestCasbApplicationListWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestCasbApplicationGet(t *testing.T) {
+func TestCasbApplicationGetWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -61,7 +61,8 @@ func TestCasbApplicationGet(t *testing.T) {
 		context.TODO(),
 		zero_trust.CasbApplicationGetParamsApplicationIDAnthropic,
 		zero_trust.CasbApplicationGetParams{
-			AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+			AccountID:   cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+			Environment: cloudflare.F(zero_trust.CasbApplicationGetParamsEnvironmentFedramp),
 		},
 	)
 	if err != nil {

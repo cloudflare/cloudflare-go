@@ -186,7 +186,8 @@ func (r *SessionService) GetSessionSummary(ctx context.Context, appID string, se
 	return res, err
 }
 
-// Returns a URL to download the transcript for the session ID in CSV format.
+// Returns a URL to download the transcript for the session ID in the requested
+// format.
 func (r *SessionService) GetSessionTranscripts(ctx context.Context, appID string, sessionID string, params SessionGetSessionTranscriptsParams, opts ...option.RequestOption) (res *SessionGetSessionTranscriptsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if params.AccountID.Value == "" {
@@ -3295,7 +3296,7 @@ type SessionGetSessionDetailsResponseData struct {
 	UpdatedAt     string        `json:"updated_at" api:"required"`
 	BreakoutRooms []interface{} `json:"breakout_rooms"`
 	// timestamp when session ended
-	EndedAt string                                   `json:"ended_at"`
+	EndedAt string                                   `json:"ended_at" api:"nullable"`
 	JSON    sessionGetSessionDetailsResponseDataJSON `json:"-"`
 }
 
@@ -3804,7 +3805,7 @@ func (r sessionGetSessionTranscriptsResponseJSON) RawJSON() string {
 }
 
 type SessionGetSessionTranscriptsResponseData struct {
-	SessionID string `json:"sessionId" api:"required"`
+	SessionID string `json:"session_id" api:"required"`
 	// URL where the transcript can be downloaded
 	TranscriptDownloadURL string `json:"transcript_download_url" api:"required"`
 	// Time when the download URL will expire
@@ -3905,7 +3906,7 @@ type SessionGetSessionsResponseDataSession struct {
 	UpdatedAt     string        `json:"updated_at" api:"required"`
 	BreakoutRooms []interface{} `json:"breakout_rooms"`
 	// timestamp when session ended
-	EndedAt string                                    `json:"ended_at"`
+	EndedAt string                                    `json:"ended_at" api:"nullable"`
 	JSON    sessionGetSessionsResponseDataSessionJSON `json:"-"`
 }
 

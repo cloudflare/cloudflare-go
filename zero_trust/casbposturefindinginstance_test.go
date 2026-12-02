@@ -43,7 +43,7 @@ func TestCasbPostureFindingInstanceListWithOptionalParams(t *testing.T) {
 			MinAfflictionDate:   cloudflare.F(time.Now()),
 			Order:               cloudflare.F(zero_trust.CasbPostureFindingInstanceListParamsOrderAfflictionDate),
 			Page:                cloudflare.F(int64(0)),
-			PerPage:             cloudflare.F(int64(0)),
+			PerPage:             cloudflare.F(int64(1)),
 			RemediationStatuses: cloudflare.F([]zero_trust.CasbPostureFindingInstanceListParamsRemediationStatus{zero_trust.CasbPostureFindingInstanceListParamsRemediationStatusNone}),
 			Search:              cloudflare.F("search"),
 		},

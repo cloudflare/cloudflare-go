@@ -33,6 +33,7 @@ func TestDNSSummaryV2WithOptionalParams(t *testing.T) {
 		context.TODO(),
 		radar.DNSSummaryV2ParamsDimensionAs,
 		radar.DNSSummaryV2Params{
+			AsCategory:     cloudflare.F([]radar.DNSSummaryV2ParamsAsCategory{radar.DNSSummaryV2ParamsAsCategoryAccessISP}),
 			ASN:            cloudflare.F([]string{"string"}),
 			CacheHit:       cloudflare.F([]bool{true}),
 			Continent:      cloudflare.F([]string{"string"}),
@@ -81,6 +82,7 @@ func TestDNSTimeseriesWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Radar.DNS.Timeseries(context.TODO(), radar.DNSTimeseriesParams{
 		AggInterval:    cloudflare.F(radar.DNSTimeseriesParamsAggInterval1h),
+		AsCategory:     cloudflare.F([]radar.DNSTimeseriesParamsAsCategory{radar.DNSTimeseriesParamsAsCategoryAccessISP}),
 		ASN:            cloudflare.F([]string{"string"}),
 		CacheHit:       cloudflare.F([]bool{true}),
 		Continent:      cloudflare.F([]string{"string"}),
@@ -130,6 +132,7 @@ func TestDNSTimeseriesGroupsV2WithOptionalParams(t *testing.T) {
 		radar.DNSTimeseriesGroupsV2ParamsDimensionAs,
 		radar.DNSTimeseriesGroupsV2Params{
 			AggInterval:    cloudflare.F(radar.DNSTimeseriesGroupsV2ParamsAggInterval1h),
+			AsCategory:     cloudflare.F([]radar.DNSTimeseriesGroupsV2ParamsAsCategory{radar.DNSTimeseriesGroupsV2ParamsAsCategoryAccessISP}),
 			ASN:            cloudflare.F([]string{"string"}),
 			CacheHit:       cloudflare.F([]bool{true}),
 			Continent:      cloudflare.F([]string{"string"}),

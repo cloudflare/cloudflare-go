@@ -142,7 +142,12 @@ func (r entityASNListResponseJSON) RawJSON() string {
 }
 
 type EntityASNListResponseASN struct {
-	ASN            int64                                   `json:"asn" api:"required"`
+	ASN int64 `json:"asn" api:"required"`
+	// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+	// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+	// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+	// servers). `null` when the AS is not classified.
+	Category       EntityASNListResponseASNsCategory       `json:"category" api:"required,nullable"`
 	Country        string                                  `json:"country" api:"required"`
 	CountryName    string                                  `json:"countryName" api:"required"`
 	EstimatedUsers EntityASNListResponseASNsEstimatedUsers `json:"estimatedUsers" api:"required"`
@@ -157,6 +162,7 @@ type EntityASNListResponseASN struct {
 // [EntityASNListResponseASN]
 type entityASNListResponseASNJSON struct {
 	ASN            apijson.Field
+	Category       apijson.Field
 	Country        apijson.Field
 	CountryName    apijson.Field
 	EstimatedUsers apijson.Field
@@ -174,6 +180,26 @@ func (r *EntityASNListResponseASN) UnmarshalJSON(data []byte) (err error) {
 
 func (r entityASNListResponseASNJSON) RawJSON() string {
 	return r.raw
+}
+
+// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+// servers). `null` when the AS is not classified.
+type EntityASNListResponseASNsCategory string
+
+const (
+	EntityASNListResponseASNsCategoryAccessISP           EntityASNListResponseASNsCategory = "ACCESS_ISP"
+	EntityASNListResponseASNsCategoryHostingCloudContent EntityASNListResponseASNsCategory = "HOSTING_CLOUD_CONTENT"
+	EntityASNListResponseASNsCategoryOrganization        EntityASNListResponseASNsCategory = "ORGANIZATION"
+)
+
+func (r EntityASNListResponseASNsCategory) IsKnown() bool {
+	switch r {
+	case EntityASNListResponseASNsCategoryAccessISP, EntityASNListResponseASNsCategoryHostingCloudContent, EntityASNListResponseASNsCategoryOrganization:
+		return true
+	}
+	return false
 }
 
 type EntityASNListResponseASNsEstimatedUsers struct {
@@ -367,26 +393,32 @@ func (r entityASNGetResponseJSON) RawJSON() string {
 }
 
 type EntityASNGetResponseASN struct {
-	ASN             int64                                 `json:"asn" api:"required"`
-	ConfidenceLevel int64                                 `json:"confidenceLevel" api:"required"`
-	Country         string                                `json:"country" api:"required"`
-	CountryName     string                                `json:"countryName" api:"required"`
-	EstimatedUsers  EntityASNGetResponseASNEstimatedUsers `json:"estimatedUsers" api:"required"`
-	Name            string                                `json:"name" api:"required"`
-	OrgName         string                                `json:"orgName" api:"required"`
-	Related         []EntityASNGetResponseASNRelated      `json:"related" api:"required"`
+	ASN int64 `json:"asn" api:"required"`
+	// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+	// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+	// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+	// servers). `null` when the AS is not classified.
+	Category       EntityASNGetResponseASNCategory       `json:"category" api:"required,nullable"`
+	Country        string                                `json:"country" api:"required"`
+	CountryName    string                                `json:"countryName" api:"required"`
+	EstimatedUsers EntityASNGetResponseASNEstimatedUsers `json:"estimatedUsers" api:"required"`
+	Name           string                                `json:"name" api:"required"`
+	OrgName        string                                `json:"orgName" api:"required"`
+	Related        []EntityASNGetResponseASNRelated      `json:"related" api:"required"`
 	// Regional Internet Registry.
-	Source  string                      `json:"source" api:"required"`
-	Website string                      `json:"website" api:"required"`
-	Aka     string                      `json:"aka"`
-	JSON    entityASNGetResponseASNJSON `json:"-"`
+	Source  string `json:"source" api:"required"`
+	Website string `json:"website" api:"required"`
+	Aka     string `json:"aka"`
+	// Omitted when `includeConfidenceLevel` is `false`.
+	ConfidenceLevel int64                       `json:"confidenceLevel"`
+	JSON            entityASNGetResponseASNJSON `json:"-"`
 }
 
 // entityASNGetResponseASNJSON contains the JSON metadata for the struct
 // [EntityASNGetResponseASN]
 type entityASNGetResponseASNJSON struct {
 	ASN             apijson.Field
-	ConfidenceLevel apijson.Field
+	Category        apijson.Field
 	Country         apijson.Field
 	CountryName     apijson.Field
 	EstimatedUsers  apijson.Field
@@ -396,6 +428,7 @@ type entityASNGetResponseASNJSON struct {
 	Source          apijson.Field
 	Website         apijson.Field
 	Aka             apijson.Field
+	ConfidenceLevel apijson.Field
 	raw             string
 	ExtraFields     map[string]apijson.Field
 }
@@ -406,6 +439,26 @@ func (r *EntityASNGetResponseASN) UnmarshalJSON(data []byte) (err error) {
 
 func (r entityASNGetResponseASNJSON) RawJSON() string {
 	return r.raw
+}
+
+// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+// servers). `null` when the AS is not classified.
+type EntityASNGetResponseASNCategory string
+
+const (
+	EntityASNGetResponseASNCategoryAccessISP           EntityASNGetResponseASNCategory = "ACCESS_ISP"
+	EntityASNGetResponseASNCategoryHostingCloudContent EntityASNGetResponseASNCategory = "HOSTING_CLOUD_CONTENT"
+	EntityASNGetResponseASNCategoryOrganization        EntityASNGetResponseASNCategory = "ORGANIZATION"
+)
+
+func (r EntityASNGetResponseASNCategory) IsKnown() bool {
+	switch r {
+	case EntityASNGetResponseASNCategoryAccessISP, EntityASNGetResponseASNCategoryHostingCloudContent, EntityASNGetResponseASNCategoryOrganization:
+		return true
+	}
+	return false
 }
 
 type EntityASNGetResponseASNEstimatedUsers struct {
@@ -459,9 +512,14 @@ func (r entityASNGetResponseASNEstimatedUsersLocationJSON) RawJSON() string {
 }
 
 type EntityASNGetResponseASNRelated struct {
-	ASN  int64  `json:"asn" api:"required"`
-	Name string `json:"name" api:"required"`
-	Aka  string `json:"aka"`
+	ASN int64 `json:"asn" api:"required"`
+	// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+	// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+	// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+	// servers). `null` when the AS is not classified.
+	Category EntityASNGetResponseASNRelatedCategory `json:"category" api:"required,nullable"`
+	Name     string                                 `json:"name" api:"required"`
+	Aka      string                                 `json:"aka"`
 	// Total estimated users.
 	EstimatedUsers int64                              `json:"estimatedUsers"`
 	JSON           entityASNGetResponseASNRelatedJSON `json:"-"`
@@ -471,6 +529,7 @@ type EntityASNGetResponseASNRelated struct {
 // [EntityASNGetResponseASNRelated]
 type entityASNGetResponseASNRelatedJSON struct {
 	ASN            apijson.Field
+	Category       apijson.Field
 	Name           apijson.Field
 	Aka            apijson.Field
 	EstimatedUsers apijson.Field
@@ -484,6 +543,26 @@ func (r *EntityASNGetResponseASNRelated) UnmarshalJSON(data []byte) (err error) 
 
 func (r entityASNGetResponseASNRelatedJSON) RawJSON() string {
 	return r.raw
+}
+
+// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+// servers). `null` when the AS is not classified.
+type EntityASNGetResponseASNRelatedCategory string
+
+const (
+	EntityASNGetResponseASNRelatedCategoryAccessISP           EntityASNGetResponseASNRelatedCategory = "ACCESS_ISP"
+	EntityASNGetResponseASNRelatedCategoryHostingCloudContent EntityASNGetResponseASNRelatedCategory = "HOSTING_CLOUD_CONTENT"
+	EntityASNGetResponseASNRelatedCategoryOrganization        EntityASNGetResponseASNRelatedCategory = "ORGANIZATION"
+)
+
+func (r EntityASNGetResponseASNRelatedCategory) IsKnown() bool {
+	switch r {
+	case EntityASNGetResponseASNRelatedCategoryAccessISP, EntityASNGetResponseASNRelatedCategoryHostingCloudContent, EntityASNGetResponseASNRelatedCategoryOrganization:
+		return true
+	}
+	return false
 }
 
 type EntityAsnipResponse struct {
@@ -508,7 +587,12 @@ func (r entityAsnipResponseJSON) RawJSON() string {
 }
 
 type EntityAsnipResponseASN struct {
-	ASN            int64                                `json:"asn" api:"required"`
+	ASN int64 `json:"asn" api:"required"`
+	// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+	// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+	// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+	// servers). `null` when the AS is not classified.
+	Category       EntityAsnipResponseASNCategory       `json:"category" api:"required,nullable"`
 	Country        string                               `json:"country" api:"required"`
 	CountryName    string                               `json:"countryName" api:"required"`
 	EstimatedUsers EntityAsnipResponseASNEstimatedUsers `json:"estimatedUsers" api:"required"`
@@ -526,6 +610,7 @@ type EntityAsnipResponseASN struct {
 // [EntityAsnipResponseASN]
 type entityAsnipResponseASNJSON struct {
 	ASN            apijson.Field
+	Category       apijson.Field
 	Country        apijson.Field
 	CountryName    apijson.Field
 	EstimatedUsers apijson.Field
@@ -545,6 +630,26 @@ func (r *EntityAsnipResponseASN) UnmarshalJSON(data []byte) (err error) {
 
 func (r entityAsnipResponseASNJSON) RawJSON() string {
 	return r.raw
+}
+
+// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+// servers). `null` when the AS is not classified.
+type EntityAsnipResponseASNCategory string
+
+const (
+	EntityAsnipResponseASNCategoryAccessISP           EntityAsnipResponseASNCategory = "ACCESS_ISP"
+	EntityAsnipResponseASNCategoryHostingCloudContent EntityAsnipResponseASNCategory = "HOSTING_CLOUD_CONTENT"
+	EntityAsnipResponseASNCategoryOrganization        EntityAsnipResponseASNCategory = "ORGANIZATION"
+)
+
+func (r EntityAsnipResponseASNCategory) IsKnown() bool {
+	switch r {
+	case EntityAsnipResponseASNCategoryAccessISP, EntityAsnipResponseASNCategoryHostingCloudContent, EntityAsnipResponseASNCategoryOrganization:
+		return true
+	}
+	return false
 }
 
 type EntityAsnipResponseASNEstimatedUsers struct {
@@ -598,9 +703,14 @@ func (r entityAsnipResponseASNEstimatedUsersLocationJSON) RawJSON() string {
 }
 
 type EntityAsnipResponseASNRelated struct {
-	ASN  int64  `json:"asn" api:"required"`
-	Name string `json:"name" api:"required"`
-	Aka  string `json:"aka"`
+	ASN int64 `json:"asn" api:"required"`
+	// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+	// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+	// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+	// servers). `null` when the AS is not classified.
+	Category EntityAsnipResponseASNRelatedCategory `json:"category" api:"required,nullable"`
+	Name     string                                `json:"name" api:"required"`
+	Aka      string                                `json:"aka"`
 	// Total estimated users.
 	EstimatedUsers int64                             `json:"estimatedUsers"`
 	JSON           entityAsnipResponseASNRelatedJSON `json:"-"`
@@ -610,6 +720,7 @@ type EntityAsnipResponseASNRelated struct {
 // [EntityAsnipResponseASNRelated]
 type entityAsnipResponseASNRelatedJSON struct {
 	ASN            apijson.Field
+	Category       apijson.Field
 	Name           apijson.Field
 	Aka            apijson.Field
 	EstimatedUsers apijson.Field
@@ -623,6 +734,26 @@ func (r *EntityAsnipResponseASNRelated) UnmarshalJSON(data []byte) (err error) {
 
 func (r entityAsnipResponseASNRelatedJSON) RawJSON() string {
 	return r.raw
+}
+
+// Inferred network type of the AS: `ACCESS_ISP` (networks connecting end users,
+// plus transit), `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs) or
+// `ORGANIZATION` (enterprises, universities, governments, banks and IXP route
+// servers). `null` when the AS is not classified.
+type EntityAsnipResponseASNRelatedCategory string
+
+const (
+	EntityAsnipResponseASNRelatedCategoryAccessISP           EntityAsnipResponseASNRelatedCategory = "ACCESS_ISP"
+	EntityAsnipResponseASNRelatedCategoryHostingCloudContent EntityAsnipResponseASNRelatedCategory = "HOSTING_CLOUD_CONTENT"
+	EntityAsnipResponseASNRelatedCategoryOrganization        EntityAsnipResponseASNRelatedCategory = "ORGANIZATION"
+)
+
+func (r EntityAsnipResponseASNRelatedCategory) IsKnown() bool {
+	switch r {
+	case EntityAsnipResponseASNRelatedCategoryAccessISP, EntityAsnipResponseASNRelatedCategoryHostingCloudContent, EntityAsnipResponseASNRelatedCategoryOrganization:
+		return true
+	}
+	return false
 }
 
 type EntityASNRelResponse struct {
@@ -947,6 +1078,9 @@ func (r entityASNBotnetThreatFeedResponseEnvelopeJSON) RawJSON() string {
 type EntityASNGetParams struct {
 	// Format in which results will be returned.
 	Format param.Field[EntityASNGetParamsFormat] `query:"format"`
+	// Include the traffic data confidence level in the response. Set to `false` to
+	// skip it and get a faster response.
+	IncludeConfidenceLevel param.Field[bool] `query:"includeConfidenceLevel"`
 }
 
 // URLQuery serializes [EntityASNGetParams]'s query parameters as `url.Values`.

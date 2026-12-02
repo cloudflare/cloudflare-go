@@ -55,6 +55,7 @@ func TestNamespaceInstanceNewWithOptionalParams(t *testing.T) {
 				Vector:  cloudflare.F(true),
 			}),
 			IndexingOptions: cloudflare.F(ai_search.NamespaceInstanceNewParamsIndexingOptions{
+				FileSummary:      cloudflare.F(true),
 				KeywordTokenizer: cloudflare.F(ai_search.NamespaceInstanceNewParamsIndexingOptionsKeywordTokenizerPorter),
 				UseOCR:           cloudflare.F(true),
 			}),
@@ -102,6 +103,10 @@ func TestNamespaceInstanceNewWithOptionalParams(t *testing.T) {
 			ScoreThreshold: cloudflare.F(0.000000),
 			Source:         cloudflare.F("source"),
 			SourceParams: cloudflare.F(ai_search.NamespaceInstanceNewParamsSourceParams{
+				D1: cloudflare.F(ai_search.NamespaceInstanceNewParamsSourceParamsD1{
+					Query:    cloudflare.F("x"),
+					Template: cloudflare.F(ai_search.NamespaceInstanceNewParamsSourceParamsD1TemplateLabelled),
+				}),
 				ExcludeItems:   cloudflare.F([]string{"/admin/**", "/private/**", "**\\temp\\**"}),
 				IncludeItems:   cloudflare.F([]string{"/blog/**", "/docs/**/*.html", "**\\blog\\**.html"}),
 				Prefix:         cloudflare.F("prefix"),
@@ -116,6 +121,7 @@ func TestNamespaceInstanceNewWithOptionalParams(t *testing.T) {
 						Source:               cloudflare.F(ai_search.NamespaceInstanceNewParamsSourceParamsWebCrawlerDiscoverOptionsSourceAll),
 					}),
 					ParseOptions: cloudflare.F(ai_search.NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptions{
+						BrowserRenderingWaitUntil: cloudflare.F(ai_search.NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad),
 						ContentSelector: cloudflare.F([]ai_search.NamespaceInstanceNewParamsSourceParamsWebCrawlerParseOptionsContentSelector{{
 							Path:     cloudflare.F("**/blog/**"),
 							Selector: cloudflare.F("article div.post-body"),
@@ -186,6 +192,7 @@ func TestNamespaceInstanceUpdateWithOptionalParams(t *testing.T) {
 				Vector:  cloudflare.F(true),
 			}),
 			IndexingOptions: cloudflare.F(ai_search.NamespaceInstanceUpdateParamsIndexingOptions{
+				FileSummary:      cloudflare.F(true),
 				KeywordTokenizer: cloudflare.F(ai_search.NamespaceInstanceUpdateParamsIndexingOptionsKeywordTokenizerPorter),
 				UseOCR:           cloudflare.F(true),
 			}),
@@ -234,6 +241,10 @@ func TestNamespaceInstanceUpdateWithOptionalParams(t *testing.T) {
 			ScoreThreshold: cloudflare.F(0.000000),
 			Source:         cloudflare.F("source"),
 			SourceParams: cloudflare.F(ai_search.NamespaceInstanceUpdateParamsSourceParams{
+				D1: cloudflare.F(ai_search.NamespaceInstanceUpdateParamsSourceParamsD1{
+					Query:    cloudflare.F("x"),
+					Template: cloudflare.F(ai_search.NamespaceInstanceUpdateParamsSourceParamsD1TemplateLabelled),
+				}),
 				ExcludeItems:   cloudflare.F([]string{"/admin/**", "/private/**", "**\\temp\\**"}),
 				IncludeItems:   cloudflare.F([]string{"/blog/**", "/docs/**/*.html", "**\\blog\\**.html"}),
 				Prefix:         cloudflare.F("prefix"),
@@ -248,6 +259,7 @@ func TestNamespaceInstanceUpdateWithOptionalParams(t *testing.T) {
 						Source:               cloudflare.F(ai_search.NamespaceInstanceUpdateParamsSourceParamsWebCrawlerDiscoverOptionsSourceAll),
 					}),
 					ParseOptions: cloudflare.F(ai_search.NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptions{
+						BrowserRenderingWaitUntil: cloudflare.F(ai_search.NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsBrowserRenderingWaitUntilLoad),
 						ContentSelector: cloudflare.F([]ai_search.NamespaceInstanceUpdateParamsSourceParamsWebCrawlerParseOptionsContentSelector{{
 							Path:     cloudflare.F("**/blog/**"),
 							Selector: cloudflare.F("article div.post-body"),

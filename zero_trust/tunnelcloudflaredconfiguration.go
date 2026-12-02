@@ -57,6 +57,33 @@ func (r *TunnelCloudflaredConfigurationService) Update(ctx context.Context, tunn
 	return res, nil
 }
 
+// Resets a remotely managed Cloudflare Tunnel to an empty configuration, removing
+// ingress rules and origin request settings. The tunnel remains remotely managed,
+// and private network routes continue to determine WARP routing. Publishes a new
+// configuration version when the configuration changes. Repeated requests succeed
+// without creating additional versions. If the tunnel or configuration is absent,
+// returns a null result. Locally managed tunnels cannot be reset with this
+// endpoint.
+func (r *TunnelCloudflaredConfigurationService) Delete(ctx context.Context, tunnelID string, body TunnelCloudflaredConfigurationDeleteParams, opts ...option.RequestOption) (res *TunnelCloudflaredConfigurationDeleteResponseEnvelopeResult, err error) {
+	var env TunnelCloudflaredConfigurationDeleteResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if body.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if tunnelID == "" {
+		err = errors.New("missing required tunnel_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/cfd_tunnel/%s/configurations", body.AccountID, tunnelID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
 // Retrieves the configuration for a remotely managed Cloudflare Tunnel.
 func (r *TunnelCloudflaredConfigurationService) Get(ctx context.Context, tunnelID string, query TunnelCloudflaredConfigurationGetParams, opts ...option.RequestOption) (res *TunnelCloudflaredConfigurationGetResponse, err error) {
 	var env TunnelCloudflaredConfigurationGetResponseEnvelope
@@ -1074,6 +1101,498 @@ const (
 func (r TunnelCloudflaredConfigurationUpdateResponseEnvelopeSuccess) IsKnown() bool {
 	switch r {
 	case TunnelCloudflaredConfigurationUpdateResponseEnvelopeSuccessTrue:
+		return true
+	}
+	return false
+}
+
+type TunnelCloudflaredConfigurationDeleteParams struct {
+	// Identifier.
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+}
+
+type TunnelCloudflaredConfigurationDeleteResponseEnvelope struct {
+	Errors   []TunnelCloudflaredConfigurationDeleteResponseEnvelopeErrors   `json:"errors" api:"required"`
+	Messages []TunnelCloudflaredConfigurationDeleteResponseEnvelopeMessages `json:"messages" api:"required"`
+	// Whether the API call was successful.
+	Success TunnelCloudflaredConfigurationDeleteResponseEnvelopeSuccess `json:"success" api:"required"`
+	// Cloudflare Tunnel configuration
+	Result TunnelCloudflaredConfigurationDeleteResponseEnvelopeResult `json:"result"`
+	JSON   tunnelCloudflaredConfigurationDeleteResponseEnvelopeJSON   `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeJSON contains the JSON
+// metadata for the struct [TunnelCloudflaredConfigurationDeleteResponseEnvelope]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeErrors struct {
+	Code             int64                                                            `json:"code" api:"required"`
+	Message          string                                                           `json:"message" api:"required"`
+	DocumentationURL string                                                           `json:"documentation_url"`
+	Source           TunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsSource `json:"source"`
+	JSON             tunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsJSON   `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsJSON contains the JSON
+// metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeErrors]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsJSON) RawJSON() string {
+	return r.raw
+}
+
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsSource struct {
+	Pointer string                                                               `json:"pointer"`
+	JSON    tunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsSourceJSON `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsSourceJSON contains
+// the JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsSource]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeErrorsSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeMessages struct {
+	Code             int64                                                              `json:"code" api:"required"`
+	Message          string                                                             `json:"message" api:"required"`
+	DocumentationURL string                                                             `json:"documentation_url"`
+	Source           TunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesSource `json:"source"`
+	JSON             tunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesJSON   `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesJSON contains the
+// JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeMessages]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesJSON) RawJSON() string {
+	return r.raw
+}
+
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesSource struct {
+	Pointer string                                                                 `json:"pointer"`
+	JSON    tunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesSourceJSON `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesSourceJSON contains
+// the JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesSource]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeMessagesSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+// Whether the API call was successful.
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeSuccess bool
+
+const (
+	TunnelCloudflaredConfigurationDeleteResponseEnvelopeSuccessTrue TunnelCloudflaredConfigurationDeleteResponseEnvelopeSuccess = true
+)
+
+func (r TunnelCloudflaredConfigurationDeleteResponseEnvelopeSuccess) IsKnown() bool {
+	switch r {
+	case TunnelCloudflaredConfigurationDeleteResponseEnvelopeSuccessTrue:
+		return true
+	}
+	return false
+}
+
+// Cloudflare Tunnel configuration
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeResult struct {
+	// Identifier.
+	AccountID string `json:"account_id"`
+	// The tunnel configuration and ingress rules.
+	Config    TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfig `json:"config"`
+	CreatedAt time.Time                                                        `json:"created_at" format:"date-time"`
+	// Indicates if this is a locally or remotely configured tunnel. If `local`, manage
+	// the tunnel using a YAML file on the origin machine. If `cloudflare`, manage the
+	// tunnel's configuration on the Zero Trust dashboard.
+	Source TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSource `json:"source"`
+	// UUID of the tunnel.
+	TunnelID string `json:"tunnel_id" format:"uuid"`
+	// The version of the Tunnel Configuration.
+	Version int64                                                          `json:"version"`
+	JSON    tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultJSON `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultJSON contains the JSON
+// metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeResult]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultJSON struct {
+	AccountID   apijson.Field
+	Config      apijson.Field
+	CreatedAt   apijson.Field
+	Source      apijson.Field
+	TunnelID    apijson.Field
+	Version     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeResult) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultJSON) RawJSON() string {
+	return r.raw
+}
+
+// The tunnel configuration and ingress rules.
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfig struct {
+	// List of public hostname definitions. At least one ingress rule needs to be
+	// defined for the tunnel.
+	Ingress []TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngress `json:"ingress"`
+	// Configuration parameters for the public hostname specific connection settings
+	// between cloudflared and origin server.
+	OriginRequest TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequest `json:"originRequest"`
+	JSON          tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigJSON          `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigJSON contains
+// the JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfig]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigJSON struct {
+	Ingress       apijson.Field
+	OriginRequest apijson.Field
+	raw           string
+	ExtraFields   map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfig) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigJSON) RawJSON() string {
+	return r.raw
+}
+
+// Public hostname
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngress struct {
+	// Public hostname for this service.
+	Hostname string `json:"hostname" api:"required"`
+	// Protocol and address of destination server. Supported protocols: http://,
+	// https://, unix://, tcp://, ssh://, rdp://, unix+tls://, smb://. Alternatively
+	// can return a HTTP status code http_status:[code] e.g. 'http_status:404'.
+	Service string `json:"service" api:"required"`
+	// Configuration parameters for the public hostname specific connection settings
+	// between cloudflared and origin server.
+	OriginRequest TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequest `json:"originRequest"`
+	// Requests with this path route to this public hostname.
+	Path string                                                                      `json:"path"`
+	JSON tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressJSON `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressJSON
+// contains the JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngress]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressJSON struct {
+	Hostname      apijson.Field
+	Service       apijson.Field
+	OriginRequest apijson.Field
+	Path          apijson.Field
+	raw           string
+	ExtraFields   map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngress) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressJSON) RawJSON() string {
+	return r.raw
+}
+
+// Configuration parameters for the public hostname specific connection settings
+// between cloudflared and origin server.
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequest struct {
+	// For all L7 requests to this hostname, cloudflared will validate each request's
+	// Cf-Access-Jwt-Assertion request header.
+	Access TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestAccess `json:"access"`
+	// Path to the certificate authority (CA) for the certificate of your origin. This
+	// option should be used only if your certificate is not signed by Cloudflare.
+	CAPool string `json:"caPool"`
+	// Timeout for establishing a new TCP connection to your origin server. This
+	// excludes the time taken to establish TLS, which is controlled by tlsTimeout.
+	ConnectTimeout int64 `json:"connectTimeout"`
+	// Disables chunked transfer encoding. Useful if you are running a WSGI server.
+	DisableChunkedEncoding bool `json:"disableChunkedEncoding"`
+	// Attempt to connect to origin using HTTP2. Origin must be configured as https.
+	HTTP2Origin bool `json:"http2Origin"`
+	// Sets the HTTP Host header on requests sent to the local service.
+	HTTPHostHeader string `json:"httpHostHeader"`
+	// Maximum number of idle keepalive connections between Tunnel and your origin.
+	// This does not restrict the total number of concurrent connections.
+	KeepAliveConnections int64 `json:"keepAliveConnections"`
+	// Timeout after which an idle keepalive connection can be discarded.
+	KeepAliveTimeout int64 `json:"keepAliveTimeout"`
+	// Auto configure the Hostname on the origin server certificate.
+	MatchSnItoHost bool `json:"matchSNItoHost"`
+	// Disable the “happy eyeballs” algorithm for IPv4/IPv6 fallback if your local
+	// network has misconfigured one of the protocols.
+	NoHappyEyeballs bool `json:"noHappyEyeballs"`
+	// Disables TLS verification of the certificate presented by your origin. Will
+	// allow any certificate from the origin to be accepted.
+	NoTLSVerify bool `json:"noTLSVerify"`
+	// Hostname that cloudflared should expect from your origin server certificate.
+	OriginServerName string `json:"originServerName"`
+	// cloudflared starts a proxy server to translate HTTP traffic into TCP when
+	// proxying, for example, SSH or RDP. This configures what type of proxy will be
+	// started. Valid options are: "" for the regular proxy and "socks" for a SOCKS5
+	// proxy.
+	ProxyType string `json:"proxyType"`
+	// The timeout after which a TCP keepalive packet is sent on a connection between
+	// Tunnel and the origin server.
+	TCPKeepAlive int64 `json:"tcpKeepAlive"`
+	// Timeout for completing a TLS handshake to your origin server, if you have chosen
+	// to connect Tunnel to an HTTPS server.
+	TLSTimeout int64                                                                                    `json:"tlsTimeout"`
+	JSON       tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestJSON `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestJSON
+// contains the JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequest]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestJSON struct {
+	Access                 apijson.Field
+	CAPool                 apijson.Field
+	ConnectTimeout         apijson.Field
+	DisableChunkedEncoding apijson.Field
+	HTTP2Origin            apijson.Field
+	HTTPHostHeader         apijson.Field
+	KeepAliveConnections   apijson.Field
+	KeepAliveTimeout       apijson.Field
+	MatchSnItoHost         apijson.Field
+	NoHappyEyeballs        apijson.Field
+	NoTLSVerify            apijson.Field
+	OriginServerName       apijson.Field
+	ProxyType              apijson.Field
+	TCPKeepAlive           apijson.Field
+	TLSTimeout             apijson.Field
+	raw                    string
+	ExtraFields            map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequest) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestJSON) RawJSON() string {
+	return r.raw
+}
+
+// For all L7 requests to this hostname, cloudflared will validate each request's
+// Cf-Access-Jwt-Assertion request header.
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestAccess struct {
+	// Access applications that are allowed to reach this hostname for this Tunnel.
+	// Audience tags can be identified in the dashboard or via the List Access policies
+	// API.
+	AUDTag   []string `json:"audTag" api:"required"`
+	TeamName string   `json:"teamName" api:"required"`
+	// Deny traffic that has not fulfilled Access authorization.
+	Required bool                                                                                           `json:"required"`
+	JSON     tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestAccessJSON `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestAccessJSON
+// contains the JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestAccess]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestAccessJSON struct {
+	AUDTag      apijson.Field
+	TeamName    apijson.Field
+	Required    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestAccess) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigIngressOriginRequestAccessJSON) RawJSON() string {
+	return r.raw
+}
+
+// Configuration parameters for the public hostname specific connection settings
+// between cloudflared and origin server.
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequest struct {
+	// For all L7 requests to this hostname, cloudflared will validate each request's
+	// Cf-Access-Jwt-Assertion request header.
+	Access TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestAccess `json:"access"`
+	// Path to the certificate authority (CA) for the certificate of your origin. This
+	// option should be used only if your certificate is not signed by Cloudflare.
+	CAPool string `json:"caPool"`
+	// Timeout for establishing a new TCP connection to your origin server. This
+	// excludes the time taken to establish TLS, which is controlled by tlsTimeout.
+	ConnectTimeout int64 `json:"connectTimeout"`
+	// Disables chunked transfer encoding. Useful if you are running a WSGI server.
+	DisableChunkedEncoding bool `json:"disableChunkedEncoding"`
+	// Attempt to connect to origin using HTTP2. Origin must be configured as https.
+	HTTP2Origin bool `json:"http2Origin"`
+	// Sets the HTTP Host header on requests sent to the local service.
+	HTTPHostHeader string `json:"httpHostHeader"`
+	// Maximum number of idle keepalive connections between Tunnel and your origin.
+	// This does not restrict the total number of concurrent connections.
+	KeepAliveConnections int64 `json:"keepAliveConnections"`
+	// Timeout after which an idle keepalive connection can be discarded.
+	KeepAliveTimeout int64 `json:"keepAliveTimeout"`
+	// Auto configure the Hostname on the origin server certificate.
+	MatchSnItoHost bool `json:"matchSNItoHost"`
+	// Disable the “happy eyeballs” algorithm for IPv4/IPv6 fallback if your local
+	// network has misconfigured one of the protocols.
+	NoHappyEyeballs bool `json:"noHappyEyeballs"`
+	// Disables TLS verification of the certificate presented by your origin. Will
+	// allow any certificate from the origin to be accepted.
+	NoTLSVerify bool `json:"noTLSVerify"`
+	// Hostname that cloudflared should expect from your origin server certificate.
+	OriginServerName string `json:"originServerName"`
+	// cloudflared starts a proxy server to translate HTTP traffic into TCP when
+	// proxying, for example, SSH or RDP. This configures what type of proxy will be
+	// started. Valid options are: "" for the regular proxy and "socks" for a SOCKS5
+	// proxy.
+	ProxyType string `json:"proxyType"`
+	// The timeout after which a TCP keepalive packet is sent on a connection between
+	// Tunnel and the origin server.
+	TCPKeepAlive int64 `json:"tcpKeepAlive"`
+	// Timeout for completing a TLS handshake to your origin server, if you have chosen
+	// to connect Tunnel to an HTTPS server.
+	TLSTimeout int64                                                                             `json:"tlsTimeout"`
+	JSON       tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestJSON `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestJSON
+// contains the JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequest]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestJSON struct {
+	Access                 apijson.Field
+	CAPool                 apijson.Field
+	ConnectTimeout         apijson.Field
+	DisableChunkedEncoding apijson.Field
+	HTTP2Origin            apijson.Field
+	HTTPHostHeader         apijson.Field
+	KeepAliveConnections   apijson.Field
+	KeepAliveTimeout       apijson.Field
+	MatchSnItoHost         apijson.Field
+	NoHappyEyeballs        apijson.Field
+	NoTLSVerify            apijson.Field
+	OriginServerName       apijson.Field
+	ProxyType              apijson.Field
+	TCPKeepAlive           apijson.Field
+	TLSTimeout             apijson.Field
+	raw                    string
+	ExtraFields            map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequest) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestJSON) RawJSON() string {
+	return r.raw
+}
+
+// For all L7 requests to this hostname, cloudflared will validate each request's
+// Cf-Access-Jwt-Assertion request header.
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestAccess struct {
+	// Access applications that are allowed to reach this hostname for this Tunnel.
+	// Audience tags can be identified in the dashboard or via the List Access policies
+	// API.
+	AUDTag   []string `json:"audTag" api:"required"`
+	TeamName string   `json:"teamName" api:"required"`
+	// Deny traffic that has not fulfilled Access authorization.
+	Required bool                                                                                    `json:"required"`
+	JSON     tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestAccessJSON `json:"-"`
+}
+
+// tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestAccessJSON
+// contains the JSON metadata for the struct
+// [TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestAccess]
+type tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestAccessJSON struct {
+	AUDTag      apijson.Field
+	TeamName    apijson.Field
+	Required    apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestAccess) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r tunnelCloudflaredConfigurationDeleteResponseEnvelopeResultConfigOriginRequestAccessJSON) RawJSON() string {
+	return r.raw
+}
+
+// Indicates if this is a locally or remotely configured tunnel. If `local`, manage
+// the tunnel using a YAML file on the origin machine. If `cloudflare`, manage the
+// tunnel's configuration on the Zero Trust dashboard.
+type TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSource string
+
+const (
+	TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSourceLocal      TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSource = "local"
+	TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSourceCloudflare TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSource = "cloudflare"
+)
+
+func (r TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSource) IsKnown() bool {
+	switch r {
+	case TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSourceLocal, TunnelCloudflaredConfigurationDeleteResponseEnvelopeResultSourceCloudflare:
 		return true
 	}
 	return false

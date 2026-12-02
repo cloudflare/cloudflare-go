@@ -284,7 +284,7 @@ func TestDynamicRoutingGetVersion(t *testing.T) {
 	}
 }
 
-func TestDynamicRoutingListDeployments(t *testing.T) {
+func TestDynamicRoutingListDeploymentsWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -304,6 +304,8 @@ func TestDynamicRoutingListDeployments(t *testing.T) {
 		"54442216",
 		ai_gateway.DynamicRoutingListDeploymentsParams{
 			AccountID: cloudflare.F("0d37909e38d3e99c29fa2cd343ac421a"),
+			Page:      cloudflare.F(int64(1)),
+			PerPage:   cloudflare.F(int64(20)),
 		},
 	)
 	if err != nil {
@@ -315,7 +317,7 @@ func TestDynamicRoutingListDeployments(t *testing.T) {
 	}
 }
 
-func TestDynamicRoutingListVersions(t *testing.T) {
+func TestDynamicRoutingListVersionsWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -335,6 +337,8 @@ func TestDynamicRoutingListVersions(t *testing.T) {
 		"54442216",
 		ai_gateway.DynamicRoutingListVersionsParams{
 			AccountID: cloudflare.F("0d37909e38d3e99c29fa2cd343ac421a"),
+			Page:      cloudflare.F(int64(1)),
+			PerPage:   cloudflare.F(int64(20)),
 		},
 	)
 	if err != nil {

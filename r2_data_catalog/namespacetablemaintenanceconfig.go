@@ -138,19 +138,25 @@ type NamespaceTableMaintenanceConfigUpdateResponseCompaction struct {
 	// Sets the target file size for compaction in megabytes. Defaults to "128".
 	TargetSizeMB NamespaceTableMaintenanceConfigUpdateResponseCompactionTargetSizeMB `json:"target_size_mb" api:"required"`
 	// Earliest time when the scheduler can claim this operation. Null when disabled.
-	NextEligibleAt time.Time                                                   `json:"next_eligible_at" api:"nullable" format:"date-time"`
-	JSON           namespaceTableMaintenanceConfigUpdateResponseCompactionJSON `json:"-"`
+	NextEligibleAt time.Time `json:"next_eligible_at" api:"nullable" format:"date-time"`
+	// Why the operation is not eligible to run before next_eligible_at. Returned by
+	// the per-table GET only, and absent from the update response.
+	// `held_after_user_error` means a customer-caused failure holds the lease until it
+	// expires.
+	NextEligibleReason NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReason `json:"next_eligible_reason"`
+	JSON               namespaceTableMaintenanceConfigUpdateResponseCompactionJSON               `json:"-"`
 }
 
 // namespaceTableMaintenanceConfigUpdateResponseCompactionJSON contains the JSON
 // metadata for the struct
 // [NamespaceTableMaintenanceConfigUpdateResponseCompaction]
 type namespaceTableMaintenanceConfigUpdateResponseCompactionJSON struct {
-	State          apijson.Field
-	TargetSizeMB   apijson.Field
-	NextEligibleAt apijson.Field
-	raw            string
-	ExtraFields    map[string]apijson.Field
+	State              apijson.Field
+	TargetSizeMB       apijson.Field
+	NextEligibleAt     apijson.Field
+	NextEligibleReason apijson.Field
+	raw                string
+	ExtraFields        map[string]apijson.Field
 }
 
 func (r *NamespaceTableMaintenanceConfigUpdateResponseCompaction) UnmarshalJSON(data []byte) (err error) {
@@ -195,6 +201,28 @@ func (r NamespaceTableMaintenanceConfigUpdateResponseCompactionTargetSizeMB) IsK
 	return false
 }
 
+// Why the operation is not eligible to run before next_eligible_at. Returned by
+// the per-table GET only, and absent from the update response.
+// `held_after_user_error` means a customer-caused failure holds the lease until it
+// expires.
+type NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReason string
+
+const (
+	NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonDisabled           NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReason = "disabled"
+	NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonHeldAfterUserError NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReason = "held_after_user_error"
+	NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonRunning            NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReason = "running"
+	NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonNoCredential       NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReason = "no_credential"
+	NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonScheduled          NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReason = "scheduled"
+)
+
+func (r NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReason) IsKnown() bool {
+	switch r {
+	case NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonDisabled, NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonHeldAfterUserError, NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonRunning, NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonNoCredential, NamespaceTableMaintenanceConfigUpdateResponseCompactionNextEligibleReasonScheduled:
+		return true
+	}
+	return false
+}
+
 type NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpiration struct {
 	// Specifies the maximum age for snapshots.
 	MaxSnapshotAge string `json:"max_snapshot_age" api:"required"`
@@ -203,8 +231,13 @@ type NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpiration struct {
 	// Specifies the state of maintenance operations.
 	State NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationState `json:"state" api:"required"`
 	// Earliest time when the scheduler can claim this operation. Null when disabled.
-	NextEligibleAt time.Time                                                           `json:"next_eligible_at" api:"nullable" format:"date-time"`
-	JSON           namespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationJSON `json:"-"`
+	NextEligibleAt time.Time `json:"next_eligible_at" api:"nullable" format:"date-time"`
+	// Why the operation is not eligible to run before next_eligible_at. Returned by
+	// the per-table GET only, and absent from the update response.
+	// `held_after_user_error` means a customer-caused failure holds the lease until it
+	// expires.
+	NextEligibleReason NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReason `json:"next_eligible_reason"`
+	JSON               namespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationJSON               `json:"-"`
 }
 
 // namespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationJSON contains the
@@ -215,6 +248,7 @@ type namespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationJSON struct 
 	MinSnapshotsToKeep apijson.Field
 	State              apijson.Field
 	NextEligibleAt     apijson.Field
+	NextEligibleReason apijson.Field
 	raw                string
 	ExtraFields        map[string]apijson.Field
 }
@@ -238,6 +272,28 @@ const (
 func (r NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationState) IsKnown() bool {
 	switch r {
 	case NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationStateEnabled, NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationStateDisabled:
+		return true
+	}
+	return false
+}
+
+// Why the operation is not eligible to run before next_eligible_at. Returned by
+// the per-table GET only, and absent from the update response.
+// `held_after_user_error` means a customer-caused failure holds the lease until it
+// expires.
+type NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReason string
+
+const (
+	NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonDisabled           NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReason = "disabled"
+	NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonHeldAfterUserError NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReason = "held_after_user_error"
+	NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonRunning            NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReason = "running"
+	NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonNoCredential       NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReason = "no_credential"
+	NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonScheduled          NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReason = "scheduled"
+)
+
+func (r NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReason) IsKnown() bool {
+	switch r {
+	case NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonDisabled, NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonHeldAfterUserError, NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonRunning, NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonNoCredential, NamespaceTableMaintenanceConfigUpdateResponseSnapshotExpirationNextEligibleReasonScheduled:
 		return true
 	}
 	return false
@@ -302,19 +358,25 @@ type NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompaction struc
 	// Sets the target file size for compaction in megabytes. Defaults to "128".
 	TargetSizeMB NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionTargetSizeMB `json:"target_size_mb" api:"required"`
 	// Earliest time when the scheduler can claim this operation. Null when disabled.
-	NextEligibleAt time.Time                                                                 `json:"next_eligible_at" api:"nullable" format:"date-time"`
-	JSON           namespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionJSON `json:"-"`
+	NextEligibleAt time.Time `json:"next_eligible_at" api:"nullable" format:"date-time"`
+	// Why the operation is not eligible to run before next_eligible_at. Returned by
+	// the per-table GET only, and absent from the update response.
+	// `held_after_user_error` means a customer-caused failure holds the lease until it
+	// expires.
+	NextEligibleReason NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReason `json:"next_eligible_reason"`
+	JSON               namespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionJSON               `json:"-"`
 }
 
 // namespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionJSON
 // contains the JSON metadata for the struct
 // [NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompaction]
 type namespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionJSON struct {
-	State          apijson.Field
-	TargetSizeMB   apijson.Field
-	NextEligibleAt apijson.Field
-	raw            string
-	ExtraFields    map[string]apijson.Field
+	State              apijson.Field
+	TargetSizeMB       apijson.Field
+	NextEligibleAt     apijson.Field
+	NextEligibleReason apijson.Field
+	raw                string
+	ExtraFields        map[string]apijson.Field
 }
 
 func (r *NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompaction) UnmarshalJSON(data []byte) (err error) {
@@ -359,6 +421,28 @@ func (r NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionTar
 	return false
 }
 
+// Why the operation is not eligible to run before next_eligible_at. Returned by
+// the per-table GET only, and absent from the update response.
+// `held_after_user_error` means a customer-caused failure holds the lease until it
+// expires.
+type NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReason string
+
+const (
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonDisabled           NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReason = "disabled"
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonHeldAfterUserError NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReason = "held_after_user_error"
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonRunning            NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReason = "running"
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonNoCredential       NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReason = "no_credential"
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonScheduled          NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReason = "scheduled"
+)
+
+func (r NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReason) IsKnown() bool {
+	switch r {
+	case NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonDisabled, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonHeldAfterUserError, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonRunning, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonNoCredential, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigCompactionNextEligibleReasonScheduled:
+		return true
+	}
+	return false
+}
+
 type NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpiration struct {
 	// Specifies the maximum age for snapshots.
 	MaxSnapshotAge string `json:"max_snapshot_age" api:"required"`
@@ -367,8 +451,13 @@ type NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirati
 	// Specifies the state of maintenance operations.
 	State NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationState `json:"state" api:"required"`
 	// Earliest time when the scheduler can claim this operation. Null when disabled.
-	NextEligibleAt time.Time                                                                         `json:"next_eligible_at" api:"nullable" format:"date-time"`
-	JSON           namespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationJSON `json:"-"`
+	NextEligibleAt time.Time `json:"next_eligible_at" api:"nullable" format:"date-time"`
+	// Why the operation is not eligible to run before next_eligible_at. Returned by
+	// the per-table GET only, and absent from the update response.
+	// `held_after_user_error` means a customer-caused failure holds the lease until it
+	// expires.
+	NextEligibleReason NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReason `json:"next_eligible_reason"`
+	JSON               namespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationJSON               `json:"-"`
 }
 
 // namespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationJSON
@@ -379,6 +468,7 @@ type namespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirati
 	MinSnapshotsToKeep apijson.Field
 	State              apijson.Field
 	NextEligibleAt     apijson.Field
+	NextEligibleReason apijson.Field
 	raw                string
 	ExtraFields        map[string]apijson.Field
 }
@@ -402,6 +492,28 @@ const (
 func (r NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationState) IsKnown() bool {
 	switch r {
 	case NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationStateEnabled, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationStateDisabled:
+		return true
+	}
+	return false
+}
+
+// Why the operation is not eligible to run before next_eligible_at. Returned by
+// the per-table GET only, and absent from the update response.
+// `held_after_user_error` means a customer-caused failure holds the lease until it
+// expires.
+type NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReason string
+
+const (
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonDisabled           NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReason = "disabled"
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonHeldAfterUserError NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReason = "held_after_user_error"
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonRunning            NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReason = "running"
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonNoCredential       NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReason = "no_credential"
+	NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonScheduled          NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReason = "scheduled"
+)
+
+func (r NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReason) IsKnown() bool {
+	switch r {
+	case NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonDisabled, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonHeldAfterUserError, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonRunning, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonNoCredential, NamespaceTableMaintenanceConfigGetResponseMaintenanceConfigSnapshotExpirationNextEligibleReasonScheduled:
 		return true
 	}
 	return false

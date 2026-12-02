@@ -36,7 +36,8 @@ func NewDirectUploadService(opts ...option.RequestOption) (r *DirectUploadServic
 }
 
 // Creates a direct upload endpoint that allows an end-user to upload a video
-// without an API key.
+// without an API key. `encodingMode` is fixed when the upload URL is created and
+// cannot be changed when the generated URL is used.
 func (r *DirectUploadService) New(ctx context.Context, params DirectUploadNewParams, opts ...option.RequestOption) (res *DirectUploadNewResponse, err error) {
 	var env DirectUploadNewResponseEnvelope
 	if params.UploadCreator.Present {
@@ -103,6 +104,10 @@ type DirectUploadNewParams struct {
 	AllowedOrigins param.Field[[]AllowedOriginsParam] `json:"allowedOrigins"`
 	// A user-defined identifier for the media creator.
 	Creator param.Field[string] `json:"creator"`
+	// Specifies whether to generate a preview rendition before the standard encoding
+	// ladder. `default` generates only the standard encoding ladder. `previewFirst`
+	// generates a preview rendition first.
+	EncodingMode param.Field[DirectUploadNewParamsEncodingMode] `json:"encodingMode"`
 	// The date and time after upload when videos will not be accepted.
 	Expiry param.Field[time.Time] `json:"expiry" format:"date-time"`
 	// A user modifiable key-value store used to reference other systems of record for
@@ -127,6 +132,24 @@ type DirectUploadNewParams struct {
 
 func (r DirectUploadNewParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Specifies whether to generate a preview rendition before the standard encoding
+// ladder. `default` generates only the standard encoding ladder. `previewFirst`
+// generates a preview rendition first.
+type DirectUploadNewParamsEncodingMode string
+
+const (
+	DirectUploadNewParamsEncodingModeDefault      DirectUploadNewParamsEncodingMode = "default"
+	DirectUploadNewParamsEncodingModePreviewFirst DirectUploadNewParamsEncodingMode = "previewFirst"
+)
+
+func (r DirectUploadNewParamsEncodingMode) IsKnown() bool {
+	switch r {
+	case DirectUploadNewParamsEncodingModeDefault, DirectUploadNewParamsEncodingModePreviewFirst:
+		return true
+	}
+	return false
 }
 
 type DirectUploadNewParamsWatermark struct {

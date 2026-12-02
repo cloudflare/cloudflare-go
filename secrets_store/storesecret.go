@@ -290,11 +290,12 @@ const (
 	StoreSecretNewResponseScopeAccess     StoreSecretNewResponseScope = "access"
 	StoreSecretNewResponseScopeContainers StoreSecretNewResponseScope = "containers"
 	StoreSecretNewResponseScopeWebsearch  StoreSecretNewResponseScope = "websearch"
+	StoreSecretNewResponseScopeAgents     StoreSecretNewResponseScope = "agents"
 )
 
 func (r StoreSecretNewResponseScope) IsKnown() bool {
 	switch r {
-	case StoreSecretNewResponseScopeWorkers, StoreSecretNewResponseScopeAIGateway, StoreSecretNewResponseScopeDEX, StoreSecretNewResponseScopeAccess, StoreSecretNewResponseScopeContainers, StoreSecretNewResponseScopeWebsearch:
+	case StoreSecretNewResponseScopeWorkers, StoreSecretNewResponseScopeAIGateway, StoreSecretNewResponseScopeDEX, StoreSecretNewResponseScopeAccess, StoreSecretNewResponseScopeContainers, StoreSecretNewResponseScopeWebsearch, StoreSecretNewResponseScopeAgents:
 		return true
 	}
 	return false
@@ -369,11 +370,12 @@ const (
 	StoreSecretListResponseScopeAccess     StoreSecretListResponseScope = "access"
 	StoreSecretListResponseScopeContainers StoreSecretListResponseScope = "containers"
 	StoreSecretListResponseScopeWebsearch  StoreSecretListResponseScope = "websearch"
+	StoreSecretListResponseScopeAgents     StoreSecretListResponseScope = "agents"
 )
 
 func (r StoreSecretListResponseScope) IsKnown() bool {
 	switch r {
-	case StoreSecretListResponseScopeWorkers, StoreSecretListResponseScopeAIGateway, StoreSecretListResponseScopeDEX, StoreSecretListResponseScopeAccess, StoreSecretListResponseScopeContainers, StoreSecretListResponseScopeWebsearch:
+	case StoreSecretListResponseScopeWorkers, StoreSecretListResponseScopeAIGateway, StoreSecretListResponseScopeDEX, StoreSecretListResponseScopeAccess, StoreSecretListResponseScopeContainers, StoreSecretListResponseScopeWebsearch, StoreSecretListResponseScopeAgents:
 		return true
 	}
 	return false
@@ -452,11 +454,12 @@ const (
 	StoreSecretDuplicateResponseScopeAccess     StoreSecretDuplicateResponseScope = "access"
 	StoreSecretDuplicateResponseScopeContainers StoreSecretDuplicateResponseScope = "containers"
 	StoreSecretDuplicateResponseScopeWebsearch  StoreSecretDuplicateResponseScope = "websearch"
+	StoreSecretDuplicateResponseScopeAgents     StoreSecretDuplicateResponseScope = "agents"
 )
 
 func (r StoreSecretDuplicateResponseScope) IsKnown() bool {
 	switch r {
-	case StoreSecretDuplicateResponseScopeWorkers, StoreSecretDuplicateResponseScopeAIGateway, StoreSecretDuplicateResponseScopeDEX, StoreSecretDuplicateResponseScopeAccess, StoreSecretDuplicateResponseScopeContainers, StoreSecretDuplicateResponseScopeWebsearch:
+	case StoreSecretDuplicateResponseScopeWorkers, StoreSecretDuplicateResponseScopeAIGateway, StoreSecretDuplicateResponseScopeDEX, StoreSecretDuplicateResponseScopeAccess, StoreSecretDuplicateResponseScopeContainers, StoreSecretDuplicateResponseScopeWebsearch, StoreSecretDuplicateResponseScopeAgents:
 		return true
 	}
 	return false
@@ -531,11 +534,12 @@ const (
 	StoreSecretEditResponseScopeAccess     StoreSecretEditResponseScope = "access"
 	StoreSecretEditResponseScopeContainers StoreSecretEditResponseScope = "containers"
 	StoreSecretEditResponseScopeWebsearch  StoreSecretEditResponseScope = "websearch"
+	StoreSecretEditResponseScopeAgents     StoreSecretEditResponseScope = "agents"
 )
 
 func (r StoreSecretEditResponseScope) IsKnown() bool {
 	switch r {
-	case StoreSecretEditResponseScopeWorkers, StoreSecretEditResponseScopeAIGateway, StoreSecretEditResponseScopeDEX, StoreSecretEditResponseScopeAccess, StoreSecretEditResponseScopeContainers, StoreSecretEditResponseScopeWebsearch:
+	case StoreSecretEditResponseScopeWorkers, StoreSecretEditResponseScopeAIGateway, StoreSecretEditResponseScopeDEX, StoreSecretEditResponseScopeAccess, StoreSecretEditResponseScopeContainers, StoreSecretEditResponseScopeWebsearch, StoreSecretEditResponseScopeAgents:
 		return true
 	}
 	return false
@@ -610,11 +614,12 @@ const (
 	StoreSecretGetResponseScopeAccess     StoreSecretGetResponseScope = "access"
 	StoreSecretGetResponseScopeContainers StoreSecretGetResponseScope = "containers"
 	StoreSecretGetResponseScopeWebsearch  StoreSecretGetResponseScope = "websearch"
+	StoreSecretGetResponseScopeAgents     StoreSecretGetResponseScope = "agents"
 )
 
 func (r StoreSecretGetResponseScope) IsKnown() bool {
 	switch r {
-	case StoreSecretGetResponseScopeWorkers, StoreSecretGetResponseScopeAIGateway, StoreSecretGetResponseScopeDEX, StoreSecretGetResponseScopeAccess, StoreSecretGetResponseScopeContainers, StoreSecretGetResponseScopeWebsearch:
+	case StoreSecretGetResponseScopeWorkers, StoreSecretGetResponseScopeAIGateway, StoreSecretGetResponseScopeDEX, StoreSecretGetResponseScopeAccess, StoreSecretGetResponseScopeContainers, StoreSecretGetResponseScopeWebsearch, StoreSecretGetResponseScopeAgents:
 		return true
 	}
 	return false
@@ -656,11 +661,12 @@ const (
 	StoreSecretNewParamsBodyScopeAccess     StoreSecretNewParamsBodyScope = "access"
 	StoreSecretNewParamsBodyScopeContainers StoreSecretNewParamsBodyScope = "containers"
 	StoreSecretNewParamsBodyScopeWebsearch  StoreSecretNewParamsBodyScope = "websearch"
+	StoreSecretNewParamsBodyScopeAgents     StoreSecretNewParamsBodyScope = "agents"
 )
 
 func (r StoreSecretNewParamsBodyScope) IsKnown() bool {
 	switch r {
-	case StoreSecretNewParamsBodyScopeWorkers, StoreSecretNewParamsBodyScopeAIGateway, StoreSecretNewParamsBodyScopeDEX, StoreSecretNewParamsBodyScopeAccess, StoreSecretNewParamsBodyScopeContainers, StoreSecretNewParamsBodyScopeWebsearch:
+	case StoreSecretNewParamsBodyScopeWorkers, StoreSecretNewParamsBodyScopeAIGateway, StoreSecretNewParamsBodyScopeDEX, StoreSecretNewParamsBodyScopeAccess, StoreSecretNewParamsBodyScopeContainers, StoreSecretNewParamsBodyScopeWebsearch, StoreSecretNewParamsBodyScopeAgents:
 		return true
 	}
 	return false
@@ -734,11 +740,12 @@ const (
 	StoreSecretListParamsScopeAccess     StoreSecretListParamsScope = "access"
 	StoreSecretListParamsScopeContainers StoreSecretListParamsScope = "containers"
 	StoreSecretListParamsScopeWebsearch  StoreSecretListParamsScope = "websearch"
+	StoreSecretListParamsScopeAgents     StoreSecretListParamsScope = "agents"
 )
 
 func (r StoreSecretListParamsScope) IsKnown() bool {
 	switch r {
-	case StoreSecretListParamsScopeWorkers, StoreSecretListParamsScopeAIGateway, StoreSecretListParamsScopeDEX, StoreSecretListParamsScopeAccess, StoreSecretListParamsScopeContainers, StoreSecretListParamsScopeWebsearch:
+	case StoreSecretListParamsScopeWorkers, StoreSecretListParamsScopeAIGateway, StoreSecretListParamsScopeDEX, StoreSecretListParamsScopeAccess, StoreSecretListParamsScopeContainers, StoreSecretListParamsScopeWebsearch, StoreSecretListParamsScopeAgents:
 		return true
 	}
 	return false
@@ -1056,11 +1063,12 @@ const (
 	StoreSecretDuplicateParamsScopeAccess     StoreSecretDuplicateParamsScope = "access"
 	StoreSecretDuplicateParamsScopeContainers StoreSecretDuplicateParamsScope = "containers"
 	StoreSecretDuplicateParamsScopeWebsearch  StoreSecretDuplicateParamsScope = "websearch"
+	StoreSecretDuplicateParamsScopeAgents     StoreSecretDuplicateParamsScope = "agents"
 )
 
 func (r StoreSecretDuplicateParamsScope) IsKnown() bool {
 	switch r {
-	case StoreSecretDuplicateParamsScopeWorkers, StoreSecretDuplicateParamsScopeAIGateway, StoreSecretDuplicateParamsScopeDEX, StoreSecretDuplicateParamsScopeAccess, StoreSecretDuplicateParamsScopeContainers, StoreSecretDuplicateParamsScopeWebsearch:
+	case StoreSecretDuplicateParamsScopeWorkers, StoreSecretDuplicateParamsScopeAIGateway, StoreSecretDuplicateParamsScopeDEX, StoreSecretDuplicateParamsScopeAccess, StoreSecretDuplicateParamsScopeContainers, StoreSecretDuplicateParamsScopeWebsearch, StoreSecretDuplicateParamsScopeAgents:
 		return true
 	}
 	return false
@@ -1232,11 +1240,12 @@ const (
 	StoreSecretEditParamsScopeAccess     StoreSecretEditParamsScope = "access"
 	StoreSecretEditParamsScopeContainers StoreSecretEditParamsScope = "containers"
 	StoreSecretEditParamsScopeWebsearch  StoreSecretEditParamsScope = "websearch"
+	StoreSecretEditParamsScopeAgents     StoreSecretEditParamsScope = "agents"
 )
 
 func (r StoreSecretEditParamsScope) IsKnown() bool {
 	switch r {
-	case StoreSecretEditParamsScopeWorkers, StoreSecretEditParamsScopeAIGateway, StoreSecretEditParamsScopeDEX, StoreSecretEditParamsScopeAccess, StoreSecretEditParamsScopeContainers, StoreSecretEditParamsScopeWebsearch:
+	case StoreSecretEditParamsScopeWorkers, StoreSecretEditParamsScopeAIGateway, StoreSecretEditParamsScopeDEX, StoreSecretEditParamsScopeAccess, StoreSecretEditParamsScopeContainers, StoreSecretEditParamsScopeWebsearch, StoreSecretEditParamsScopeAgents:
 		return true
 	}
 	return false

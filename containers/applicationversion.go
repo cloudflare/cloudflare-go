@@ -35,9 +35,9 @@ func NewApplicationVersionService(opts ...option.RequestOption) (r *ApplicationV
 	return
 }
 
-// Returns all versions for a scheduler-backed application with
-// `scheduling_policy: "default"`. Versions and rollouts do not apply to
-// applications with `scheduling_policy: "durable_object"`.
+// Returns configuration history for applications with
+// `scheduling_policy: "default"` and for Durable Object applications with
+// versioning enabled.
 func (r *ApplicationVersionService) List(ctx context.Context, applicationID string, query ApplicationVersionListParams, opts ...option.RequestOption) (res *pagination.SinglePage[ApplicationVersionListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -63,9 +63,9 @@ func (r *ApplicationVersionService) List(ctx context.Context, applicationID stri
 	return res, nil
 }
 
-// Returns all versions for a scheduler-backed application with
-// `scheduling_policy: "default"`. Versions and rollouts do not apply to
-// applications with `scheduling_policy: "durable_object"`.
+// Returns configuration history for applications with
+// `scheduling_policy: "default"` and for Durable Object applications with
+// versioning enabled.
 func (r *ApplicationVersionService) ListAutoPaging(ctx context.Context, applicationID string, query ApplicationVersionListParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[ApplicationVersionListResponse] {
 	return pagination.NewSinglePageAutoPager(r.List(ctx, applicationID, query, opts...))
 }

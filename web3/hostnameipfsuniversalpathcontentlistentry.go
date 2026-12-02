@@ -37,7 +37,7 @@ func NewHostnameIPFSUniversalPathContentListEntryService(opts ...option.RequestO
 	return
 }
 
-// Create IPFS Universal Path Gateway Content List Entry
+// Creates a new entry in an IPFS Universal Path Gateway content list.
 func (r *HostnameIPFSUniversalPathContentListEntryService) New(ctx context.Context, identifier string, params HostnameIPFSUniversalPathContentListEntryNewParams, opts ...option.RequestOption) (res *HostnameIPFSUniversalPathContentListEntryNewResponse, err error) {
 	var env HostnameIPFSUniversalPathContentListEntryNewResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -58,7 +58,7 @@ func (r *HostnameIPFSUniversalPathContentListEntryService) New(ctx context.Conte
 	return res, nil
 }
 
-// Edit IPFS Universal Path Gateway Content List Entry
+// Updates an IPFS Universal Path Gateway content list entry.
 func (r *HostnameIPFSUniversalPathContentListEntryService) Update(ctx context.Context, identifier string, contentListEntryIdentifier string, params HostnameIPFSUniversalPathContentListEntryUpdateParams, opts ...option.RequestOption) (res *HostnameIPFSUniversalPathContentListEntryUpdateResponse, err error) {
 	var env HostnameIPFSUniversalPathContentListEntryUpdateResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -83,7 +83,7 @@ func (r *HostnameIPFSUniversalPathContentListEntryService) Update(ctx context.Co
 	return res, nil
 }
 
-// List IPFS Universal Path Gateway Content List Entries
+// Lists entries in an IPFS Universal Path Gateway content list.
 func (r *HostnameIPFSUniversalPathContentListEntryService) List(ctx context.Context, identifier string, query HostnameIPFSUniversalPathContentListEntryListParams, opts ...option.RequestOption) (res *HostnameIPFSUniversalPathContentListEntryListResponse, err error) {
 	var env HostnameIPFSUniversalPathContentListEntryListResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -104,7 +104,7 @@ func (r *HostnameIPFSUniversalPathContentListEntryService) List(ctx context.Cont
 	return res, nil
 }
 
-// Delete IPFS Universal Path Gateway Content List Entry
+// Deletes an entry from an IPFS Universal Path Gateway content list.
 func (r *HostnameIPFSUniversalPathContentListEntryService) Delete(ctx context.Context, identifier string, contentListEntryIdentifier string, body HostnameIPFSUniversalPathContentListEntryDeleteParams, opts ...option.RequestOption) (res *HostnameIPFSUniversalPathContentListEntryDeleteResponse, err error) {
 	var env HostnameIPFSUniversalPathContentListEntryDeleteResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -129,7 +129,7 @@ func (r *HostnameIPFSUniversalPathContentListEntryService) Delete(ctx context.Co
 	return res, nil
 }
 
-// IPFS Universal Path Gateway Content List Entry Details
+// Retrieves details for a specific IPFS Universal Path Gateway content list entry.
 func (r *HostnameIPFSUniversalPathContentListEntryService) Get(ctx context.Context, identifier string, contentListEntryIdentifier string, query HostnameIPFSUniversalPathContentListEntryGetParams, opts ...option.RequestOption) (res *HostnameIPFSUniversalPathContentListEntryGetResponse, err error) {
 	var env HostnameIPFSUniversalPathContentListEntryGetResponseEnvelope
 	opts = slices.Concat(r.Options, opts)
@@ -575,11 +575,10 @@ type HostnameIPFSUniversalPathContentListEntryListParams struct {
 type HostnameIPFSUniversalPathContentListEntryListResponseEnvelope struct {
 	Errors   []shared.ResponseInfo                                 `json:"errors" api:"required"`
 	Messages []shared.ResponseInfo                                 `json:"messages" api:"required"`
-	Result   HostnameIPFSUniversalPathContentListEntryListResponse `json:"result" api:"required,nullable"`
+	Result   HostnameIPFSUniversalPathContentListEntryListResponse `json:"result" api:"required"`
 	// Specifies whether the API call was successful.
-	Success    HostnameIPFSUniversalPathContentListEntryListResponseEnvelopeSuccess    `json:"success" api:"required"`
-	ResultInfo HostnameIPFSUniversalPathContentListEntryListResponseEnvelopeResultInfo `json:"result_info"`
-	JSON       hostnameIPFSUniversalPathContentListEntryListResponseEnvelopeJSON       `json:"-"`
+	Success HostnameIPFSUniversalPathContentListEntryListResponseEnvelopeSuccess `json:"success" api:"required"`
+	JSON    hostnameIPFSUniversalPathContentListEntryListResponseEnvelopeJSON    `json:"-"`
 }
 
 // hostnameIPFSUniversalPathContentListEntryListResponseEnvelopeJSON contains the
@@ -590,7 +589,6 @@ type hostnameIPFSUniversalPathContentListEntryListResponseEnvelopeJSON struct {
 	Messages    apijson.Field
 	Result      apijson.Field
 	Success     apijson.Field
-	ResultInfo  apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -616,38 +614,6 @@ func (r HostnameIPFSUniversalPathContentListEntryListResponseEnvelopeSuccess) Is
 		return true
 	}
 	return false
-}
-
-type HostnameIPFSUniversalPathContentListEntryListResponseEnvelopeResultInfo struct {
-	// Specifies the total number of results for the requested service.
-	Count float64 `json:"count"`
-	// Specifies the current page within paginated list of results.
-	Page float64 `json:"page"`
-	// Specifies the number of results per page of results.
-	PerPage float64 `json:"per_page"`
-	// Specifies the total results available without any search parameters.
-	TotalCount float64                                                                     `json:"total_count"`
-	JSON       hostnameIPFSUniversalPathContentListEntryListResponseEnvelopeResultInfoJSON `json:"-"`
-}
-
-// hostnameIPFSUniversalPathContentListEntryListResponseEnvelopeResultInfoJSON
-// contains the JSON metadata for the struct
-// [HostnameIPFSUniversalPathContentListEntryListResponseEnvelopeResultInfo]
-type hostnameIPFSUniversalPathContentListEntryListResponseEnvelopeResultInfoJSON struct {
-	Count       apijson.Field
-	Page        apijson.Field
-	PerPage     apijson.Field
-	TotalCount  apijson.Field
-	raw         string
-	ExtraFields map[string]apijson.Field
-}
-
-func (r *HostnameIPFSUniversalPathContentListEntryListResponseEnvelopeResultInfo) UnmarshalJSON(data []byte) (err error) {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func (r hostnameIPFSUniversalPathContentListEntryListResponseEnvelopeResultInfoJSON) RawJSON() string {
-	return r.raw
 }
 
 type HostnameIPFSUniversalPathContentListEntryDeleteParams struct {

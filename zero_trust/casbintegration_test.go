@@ -68,6 +68,12 @@ func TestCasbIntegrationUpdateWithOptionalParams(t *testing.T) {
 		"id",
 		zero_trust.CasbIntegrationUpdateParams{
 			AccountID: cloudflare.F("023e105f4ecef8ad9ca31a8372d0c353"),
+			Config: cloudflare.F(zero_trust.CasbIntegrationUpdateParamsConfig{
+				Gitlab: cloudflare.F(zero_trust.CasbIntegrationUpdateParamsConfigGitlab{
+					GroupIDs:   cloudflare.F([]string{"x"}),
+					ProjectIDs: cloudflare.F([]string{"x"}),
+				}),
+			}),
 			Credentials: cloudflare.F(map[string]interface{}{
 				"access_token":  "bar",
 				"refresh_token": "bar",

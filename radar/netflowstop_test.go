@@ -30,16 +30,17 @@ func TestNetFlowsTopAsesWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Radar.NetFlows.Top.Ases(context.TODO(), radar.NetFlowsTopAsesParams{
-		ASN:       cloudflare.F([]string{"string"}),
-		Continent: cloudflare.F([]string{"string"}),
-		DateEnd:   cloudflare.F([]time.Time{time.Now()}),
-		DateRange: cloudflare.F([]string{"7d"}),
-		DateStart: cloudflare.F([]time.Time{time.Now()}),
-		Format:    cloudflare.F(radar.NetFlowsTopAsesParamsFormatJson),
-		GeoID:     cloudflare.F([]string{"string"}),
-		Limit:     cloudflare.F(int64(1)),
-		Location:  cloudflare.F([]string{"string"}),
-		Name:      cloudflare.F([]string{"main_series"}),
+		AsCategory: cloudflare.F([]radar.NetFlowsTopAsesParamsAsCategory{radar.NetFlowsTopAsesParamsAsCategoryAccessISP}),
+		ASN:        cloudflare.F([]string{"string"}),
+		Continent:  cloudflare.F([]string{"string"}),
+		DateEnd:    cloudflare.F([]time.Time{time.Now()}),
+		DateRange:  cloudflare.F([]string{"7d"}),
+		DateStart:  cloudflare.F([]time.Time{time.Now()}),
+		Format:     cloudflare.F(radar.NetFlowsTopAsesParamsFormatJson),
+		GeoID:      cloudflare.F([]string{"string"}),
+		Limit:      cloudflare.F(int64(1)),
+		Location:   cloudflare.F([]string{"string"}),
+		Name:       cloudflare.F([]string{"main_series"}),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error
@@ -65,16 +66,17 @@ func TestNetFlowsTopLocationsWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.Radar.NetFlows.Top.Locations(context.TODO(), radar.NetFlowsTopLocationsParams{
-		ASN:       cloudflare.F([]string{"string"}),
-		Continent: cloudflare.F([]string{"string"}),
-		DateEnd:   cloudflare.F([]time.Time{time.Now()}),
-		DateRange: cloudflare.F([]string{"7d"}),
-		DateStart: cloudflare.F([]time.Time{time.Now()}),
-		Format:    cloudflare.F(radar.NetFlowsTopLocationsParamsFormatJson),
-		GeoID:     cloudflare.F([]string{"string"}),
-		Limit:     cloudflare.F(int64(1)),
-		Location:  cloudflare.F([]string{"string"}),
-		Name:      cloudflare.F([]string{"main_series"}),
+		AsCategory: cloudflare.F([]radar.NetFlowsTopLocationsParamsAsCategory{radar.NetFlowsTopLocationsParamsAsCategoryAccessISP}),
+		ASN:        cloudflare.F([]string{"string"}),
+		Continent:  cloudflare.F([]string{"string"}),
+		DateEnd:    cloudflare.F([]time.Time{time.Now()}),
+		DateRange:  cloudflare.F([]string{"7d"}),
+		DateStart:  cloudflare.F([]time.Time{time.Now()}),
+		Format:     cloudflare.F(radar.NetFlowsTopLocationsParamsFormatJson),
+		GeoID:      cloudflare.F([]string{"string"}),
+		Limit:      cloudflare.F(int64(1)),
+		Location:   cloudflare.F([]string{"string"}),
+		Name:       cloudflare.F([]string{"main_series"}),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

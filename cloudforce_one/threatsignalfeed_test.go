@@ -29,14 +29,15 @@ func TestThreatSignalFeedNewWithOptionalParams(t *testing.T) {
 		option.WithAPIEmail("user@example.com"),
 	)
 	_, err := client.CloudforceOne.ThreatSignals.Feeds.New(context.TODO(), cloudforce_one.ThreatSignalFeedNewParams{
-		AccountID:     cloudflare.F("account_id"),
-		CategoryID:    cloudflare.F(cloudforce_one.ThreatSignalFeedNewParamsCategoryIDB12a0fd6F7b9_5393_9ef3F888d506c550),
-		CuratedFeedID: cloudflare.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-		DisplayName:   cloudflare.F("display_name"),
-		Enabled:       cloudflare.F(true),
-		PollIntervalS: cloudflare.F(int64(60)),
-		Title:         cloudflare.F("title"),
-		URL:           cloudflare.F("https://example.com"),
+		AccountID:      cloudflare.F("account_id"),
+		CategoryID:     cloudflare.F(cloudforce_one.ThreatSignalFeedNewParamsCategoryIDB12a0fd6F7b9_5393_9ef3F888d506c550),
+		CuratedFeedID:  cloudflare.F("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+		DisplayName:    cloudflare.F("display_name"),
+		Enabled:        cloudflare.F(true),
+		PollIntervalS:  cloudflare.F(int64(60)),
+		TaggingEnabled: cloudflare.F(true),
+		Title:          cloudflare.F("title"),
+		URL:            cloudflare.F("https://example.com"),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error
@@ -129,12 +130,13 @@ func TestThreatSignalFeedEditWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		cloudforce_one.ThreatSignalFeedEditParams{
-			AccountID:     cloudflare.F("account_id"),
-			CategoryID:    cloudflare.F(cloudforce_one.ThreatSignalFeedEditParamsCategoryIDB12a0fd6F7b9_5393_9ef3F888d506c550),
-			DisplayName:   cloudflare.F("display_name"),
-			Enabled:       cloudflare.F(true),
-			PollIntervalS: cloudflare.F(int64(60)),
-			Title:         cloudflare.F("title"),
+			AccountID:      cloudflare.F("account_id"),
+			CategoryID:     cloudflare.F(cloudforce_one.ThreatSignalFeedEditParamsCategoryIDB12a0fd6F7b9_5393_9ef3F888d506c550),
+			DisplayName:    cloudflare.F("display_name"),
+			Enabled:        cloudflare.F(true),
+			PollIntervalS:  cloudflare.F(int64(60)),
+			TaggingEnabled: cloudflare.F(true),
+			Title:          cloudflare.F("title"),
 		},
 	)
 	if err != nil {

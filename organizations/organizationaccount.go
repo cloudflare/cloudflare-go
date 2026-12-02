@@ -68,13 +68,15 @@ func (r *OrganizationAccountService) Get(ctx context.Context, organizationID str
 type OrganizationAccountGetResponse struct {
 	CreatedOn time.Time `json:"created_on" api:"required" format:"date-time"`
 	// This field can have the runtime type of [tenants.TenantAccountSettings],
-	// [OrganizationAccountGetResponseOrganizationsAPILegacyAccountSettings].
-	Settings       interface{}                               `json:"settings" api:"required"`
-	ID             string                                    `json:"id"`
-	AccountPubname string                                    `json:"account_pubname" api:"nullable"`
-	AccountTag     string                                    `json:"account_tag"`
-	AccountType    OrganizationAccountGetResponseAccountType `json:"account_type"`
-	Name           string                                    `json:"name" api:"nullable"`
+	// [OrganizationAccountGetResponseOrganizationsLegacyAccountSettings].
+	Settings                     interface{}                                                `json:"settings" api:"required"`
+	ID                           string                                                     `json:"id"`
+	AccountPubname               string                                                     `json:"account_pubname" api:"nullable"`
+	AccountTag                   string                                                     `json:"account_tag"`
+	AccountType                  OrganizationAccountGetResponseAccountType                  `json:"account_type"`
+	EnterpriseProvisioningStatus OrganizationAccountGetResponseEnterpriseProvisioningStatus `json:"enterprise_provisioning_status"`
+	Name                         string                                                     `json:"name" api:"nullable"`
+	ProvisioningMode             OrganizationAccountGetResponseProvisioningMode             `json:"provisioning_mode"`
 	// This field can have the runtime type of [map[string]string].
 	Tags  interface{}                        `json:"tags"`
 	Type  OrganizationAccountGetResponseType `json:"type"`
@@ -85,17 +87,19 @@ type OrganizationAccountGetResponse struct {
 // organizationAccountGetResponseJSON contains the JSON metadata for the struct
 // [OrganizationAccountGetResponse]
 type organizationAccountGetResponseJSON struct {
-	CreatedOn      apijson.Field
-	Settings       apijson.Field
-	ID             apijson.Field
-	AccountPubname apijson.Field
-	AccountTag     apijson.Field
-	AccountType    apijson.Field
-	Name           apijson.Field
-	Tags           apijson.Field
-	Type           apijson.Field
-	raw            string
-	ExtraFields    map[string]apijson.Field
+	CreatedOn                    apijson.Field
+	Settings                     apijson.Field
+	ID                           apijson.Field
+	AccountPubname               apijson.Field
+	AccountTag                   apijson.Field
+	AccountType                  apijson.Field
+	EnterpriseProvisioningStatus apijson.Field
+	Name                         apijson.Field
+	ProvisioningMode             apijson.Field
+	Tags                         apijson.Field
+	Type                         apijson.Field
+	raw                          string
+	ExtraFields                  map[string]apijson.Field
 }
 
 func (r organizationAccountGetResponseJSON) RawJSON() string {
@@ -115,13 +119,13 @@ func (r *OrganizationAccountGetResponse) UnmarshalJSON(data []byte) (err error) 
 // cast to the specific types for more type safety.
 //
 // Possible runtime types of the union are [tenants.TenantAccount],
-// [OrganizationAccountGetResponseOrganizationsAPILegacyAccount].
+// [OrganizationAccountGetResponseOrganizationsLegacyAccount].
 func (r OrganizationAccountGetResponse) AsUnion() OrganizationAccountGetResponseUnion {
 	return r.union
 }
 
 // Union satisfied by [tenants.TenantAccount] or
-// [OrganizationAccountGetResponseOrganizationsAPILegacyAccount].
+// [OrganizationAccountGetResponseOrganizationsLegacyAccount].
 type OrganizationAccountGetResponseUnion interface {
 	ImplementsOrganizationAccountGetResponse()
 }
@@ -136,24 +140,24 @@ func init() {
 		},
 		apijson.UnionVariant{
 			TypeFilter: gjson.JSON,
-			Type:       reflect.TypeOf(OrganizationAccountGetResponseOrganizationsAPILegacyAccount{}),
+			Type:       reflect.TypeOf(OrganizationAccountGetResponseOrganizationsLegacyAccount{}),
 		},
 	)
 }
 
-type OrganizationAccountGetResponseOrganizationsAPILegacyAccount struct {
-	AccountPubname string                                                                 `json:"account_pubname" api:"required,nullable"`
-	AccountTag     string                                                                 `json:"account_tag" api:"required"`
-	AccountType    OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountType `json:"account_type" api:"required"`
-	CreatedOn      time.Time                                                              `json:"created_on" api:"required" format:"date-time"`
-	Settings       OrganizationAccountGetResponseOrganizationsAPILegacyAccountSettings    `json:"settings" api:"required"`
-	JSON           organizationAccountGetResponseOrganizationsAPILegacyAccountJSON        `json:"-"`
+type OrganizationAccountGetResponseOrganizationsLegacyAccount struct {
+	AccountPubname string                                                              `json:"account_pubname" api:"required,nullable"`
+	AccountTag     string                                                              `json:"account_tag" api:"required"`
+	AccountType    OrganizationAccountGetResponseOrganizationsLegacyAccountAccountType `json:"account_type" api:"required"`
+	CreatedOn      time.Time                                                           `json:"created_on" api:"required" format:"date-time"`
+	Settings       OrganizationAccountGetResponseOrganizationsLegacyAccountSettings    `json:"settings" api:"required"`
+	JSON           organizationAccountGetResponseOrganizationsLegacyAccountJSON        `json:"-"`
 }
 
-// organizationAccountGetResponseOrganizationsAPILegacyAccountJSON contains the
-// JSON metadata for the struct
-// [OrganizationAccountGetResponseOrganizationsAPILegacyAccount]
-type organizationAccountGetResponseOrganizationsAPILegacyAccountJSON struct {
+// organizationAccountGetResponseOrganizationsLegacyAccountJSON contains the JSON
+// metadata for the struct
+// [OrganizationAccountGetResponseOrganizationsLegacyAccount]
+type organizationAccountGetResponseOrganizationsLegacyAccountJSON struct {
 	AccountPubname apijson.Field
 	AccountTag     apijson.Field
 	AccountType    apijson.Field
@@ -163,44 +167,44 @@ type organizationAccountGetResponseOrganizationsAPILegacyAccountJSON struct {
 	ExtraFields    map[string]apijson.Field
 }
 
-func (r *OrganizationAccountGetResponseOrganizationsAPILegacyAccount) UnmarshalJSON(data []byte) (err error) {
+func (r *OrganizationAccountGetResponseOrganizationsLegacyAccount) UnmarshalJSON(data []byte) (err error) {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-func (r organizationAccountGetResponseOrganizationsAPILegacyAccountJSON) RawJSON() string {
+func (r organizationAccountGetResponseOrganizationsLegacyAccountJSON) RawJSON() string {
 	return r.raw
 }
 
-func (r OrganizationAccountGetResponseOrganizationsAPILegacyAccount) ImplementsOrganizationAccountGetResponse() {
+func (r OrganizationAccountGetResponseOrganizationsLegacyAccount) ImplementsOrganizationAccountGetResponse() {
 }
 
-type OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountType string
+type OrganizationAccountGetResponseOrganizationsLegacyAccountAccountType string
 
 const (
-	OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountTypeStandard   OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountType = "standard"
-	OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountTypeEnterprise OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountType = "enterprise"
+	OrganizationAccountGetResponseOrganizationsLegacyAccountAccountTypeStandard   OrganizationAccountGetResponseOrganizationsLegacyAccountAccountType = "standard"
+	OrganizationAccountGetResponseOrganizationsLegacyAccountAccountTypeEnterprise OrganizationAccountGetResponseOrganizationsLegacyAccountAccountType = "enterprise"
 )
 
-func (r OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountType) IsKnown() bool {
+func (r OrganizationAccountGetResponseOrganizationsLegacyAccountAccountType) IsKnown() bool {
 	switch r {
-	case OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountTypeStandard, OrganizationAccountGetResponseOrganizationsAPILegacyAccountAccountTypeEnterprise:
+	case OrganizationAccountGetResponseOrganizationsLegacyAccountAccountTypeStandard, OrganizationAccountGetResponseOrganizationsLegacyAccountAccountTypeEnterprise:
 		return true
 	}
 	return false
 }
 
-type OrganizationAccountGetResponseOrganizationsAPILegacyAccountSettings struct {
-	AccessApprovalExpiry        time.Time                                                               `json:"access_approval_expiry" api:"required,nullable" format:"date-time"`
-	APIAccessEnabled            bool                                                                    `json:"api_access_enabled" api:"required"`
-	EnforceTwoFactor            bool                                                                    `json:"enforce_two_factor" api:"required"`
-	UseAccountCustomNSByDefault bool                                                                    `json:"use_account_custom_ns_by_default" api:"required"`
-	JSON                        organizationAccountGetResponseOrganizationsAPILegacyAccountSettingsJSON `json:"-"`
+type OrganizationAccountGetResponseOrganizationsLegacyAccountSettings struct {
+	AccessApprovalExpiry        time.Time                                                            `json:"access_approval_expiry" api:"required,nullable" format:"date-time"`
+	APIAccessEnabled            bool                                                                 `json:"api_access_enabled" api:"required"`
+	EnforceTwoFactor            bool                                                                 `json:"enforce_two_factor" api:"required"`
+	UseAccountCustomNSByDefault bool                                                                 `json:"use_account_custom_ns_by_default" api:"required"`
+	JSON                        organizationAccountGetResponseOrganizationsLegacyAccountSettingsJSON `json:"-"`
 }
 
-// organizationAccountGetResponseOrganizationsAPILegacyAccountSettingsJSON contains
+// organizationAccountGetResponseOrganizationsLegacyAccountSettingsJSON contains
 // the JSON metadata for the struct
-// [OrganizationAccountGetResponseOrganizationsAPILegacyAccountSettings]
-type organizationAccountGetResponseOrganizationsAPILegacyAccountSettingsJSON struct {
+// [OrganizationAccountGetResponseOrganizationsLegacyAccountSettings]
+type organizationAccountGetResponseOrganizationsLegacyAccountSettingsJSON struct {
 	AccessApprovalExpiry        apijson.Field
 	APIAccessEnabled            apijson.Field
 	EnforceTwoFactor            apijson.Field
@@ -209,11 +213,11 @@ type organizationAccountGetResponseOrganizationsAPILegacyAccountSettingsJSON str
 	ExtraFields                 map[string]apijson.Field
 }
 
-func (r *OrganizationAccountGetResponseOrganizationsAPILegacyAccountSettings) UnmarshalJSON(data []byte) (err error) {
+func (r *OrganizationAccountGetResponseOrganizationsLegacyAccountSettings) UnmarshalJSON(data []byte) (err error) {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-func (r organizationAccountGetResponseOrganizationsAPILegacyAccountSettingsJSON) RawJSON() string {
+func (r organizationAccountGetResponseOrganizationsLegacyAccountSettingsJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -227,6 +231,37 @@ const (
 func (r OrganizationAccountGetResponseAccountType) IsKnown() bool {
 	switch r {
 	case OrganizationAccountGetResponseAccountTypeStandard, OrganizationAccountGetResponseAccountTypeEnterprise:
+		return true
+	}
+	return false
+}
+
+type OrganizationAccountGetResponseEnterpriseProvisioningStatus string
+
+const (
+	OrganizationAccountGetResponseEnterpriseProvisioningStatusPending   OrganizationAccountGetResponseEnterpriseProvisioningStatus = "pending"
+	OrganizationAccountGetResponseEnterpriseProvisioningStatusCompleted OrganizationAccountGetResponseEnterpriseProvisioningStatus = "completed"
+	OrganizationAccountGetResponseEnterpriseProvisioningStatusRejected  OrganizationAccountGetResponseEnterpriseProvisioningStatus = "rejected"
+	OrganizationAccountGetResponseEnterpriseProvisioningStatusCancelled OrganizationAccountGetResponseEnterpriseProvisioningStatus = "cancelled"
+)
+
+func (r OrganizationAccountGetResponseEnterpriseProvisioningStatus) IsKnown() bool {
+	switch r {
+	case OrganizationAccountGetResponseEnterpriseProvisioningStatusPending, OrganizationAccountGetResponseEnterpriseProvisioningStatusCompleted, OrganizationAccountGetResponseEnterpriseProvisioningStatusRejected, OrganizationAccountGetResponseEnterpriseProvisioningStatusCancelled:
+		return true
+	}
+	return false
+}
+
+type OrganizationAccountGetResponseProvisioningMode string
+
+const (
+	OrganizationAccountGetResponseProvisioningModeAssisted OrganizationAccountGetResponseProvisioningMode = "assisted"
+)
+
+func (r OrganizationAccountGetResponseProvisioningMode) IsKnown() bool {
+	switch r {
+	case OrganizationAccountGetResponseProvisioningModeAssisted:
 		return true
 	}
 	return false

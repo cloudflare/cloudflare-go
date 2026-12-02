@@ -107,6 +107,7 @@ func TestSubscriptionListWithOptionalParams(t *testing.T) {
 		Order:     cloudflare.F(queues.SubscriptionListParamsOrderCreatedAt),
 		Page:      cloudflare.F(int64(1)),
 		PerPage:   cloudflare.F(int64(1)),
+		QueueID:   cloudflare.F("queue_id"),
 	})
 	if err != nil {
 		var apierr *cloudflare.Error

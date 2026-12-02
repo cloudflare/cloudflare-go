@@ -906,6 +906,13 @@ func (r dnsTimeseriesGroupsV2ResponseSerie0JSON) RawJSON() string {
 }
 
 type DNSSummaryV2Params struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]DNSSummaryV2ParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -996,6 +1003,7 @@ type DNSSummaryV2ParamsDimension string
 
 const (
 	DNSSummaryV2ParamsDimensionAs              DNSSummaryV2ParamsDimension = "AS"
+	DNSSummaryV2ParamsDimensionAsCategory      DNSSummaryV2ParamsDimension = "AS_CATEGORY"
 	DNSSummaryV2ParamsDimensionCacheHit        DNSSummaryV2ParamsDimension = "CACHE_HIT"
 	DNSSummaryV2ParamsDimensionDNSSEC          DNSSummaryV2ParamsDimension = "DNSSEC"
 	DNSSummaryV2ParamsDimensionDNSSECAware     DNSSummaryV2ParamsDimension = "DNSSEC_AWARE"
@@ -1013,7 +1021,24 @@ const (
 
 func (r DNSSummaryV2ParamsDimension) IsKnown() bool {
 	switch r {
-	case DNSSummaryV2ParamsDimensionAs, DNSSummaryV2ParamsDimensionCacheHit, DNSSummaryV2ParamsDimensionDNSSEC, DNSSummaryV2ParamsDimensionDNSSECAware, DNSSummaryV2ParamsDimensionDNSSECE2E, DNSSummaryV2ParamsDimensionIPVersion, DNSSummaryV2ParamsDimensionLocation, DNSSummaryV2ParamsDimensionMatchingAnswer, DNSSummaryV2ParamsDimensionProtocol, DNSSummaryV2ParamsDimensionQueryType, DNSSummaryV2ParamsDimensionResponseCode, DNSSummaryV2ParamsDimensionResponseTTL, DNSSummaryV2ParamsDimensionTLD, DNSSummaryV2ParamsDimensionTLDDNSMagnitude:
+	case DNSSummaryV2ParamsDimensionAs, DNSSummaryV2ParamsDimensionAsCategory, DNSSummaryV2ParamsDimensionCacheHit, DNSSummaryV2ParamsDimensionDNSSEC, DNSSummaryV2ParamsDimensionDNSSECAware, DNSSummaryV2ParamsDimensionDNSSECE2E, DNSSummaryV2ParamsDimensionIPVersion, DNSSummaryV2ParamsDimensionLocation, DNSSummaryV2ParamsDimensionMatchingAnswer, DNSSummaryV2ParamsDimensionProtocol, DNSSummaryV2ParamsDimensionQueryType, DNSSummaryV2ParamsDimensionResponseCode, DNSSummaryV2ParamsDimensionResponseTTL, DNSSummaryV2ParamsDimensionTLD, DNSSummaryV2ParamsDimensionTLDDNSMagnitude:
+		return true
+	}
+	return false
+}
+
+type DNSSummaryV2ParamsAsCategory string
+
+const (
+	DNSSummaryV2ParamsAsCategoryAccessISP           DNSSummaryV2ParamsAsCategory = "ACCESS_ISP"
+	DNSSummaryV2ParamsAsCategoryHostingCloudContent DNSSummaryV2ParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	DNSSummaryV2ParamsAsCategoryOrganization        DNSSummaryV2ParamsAsCategory = "ORGANIZATION"
+	DNSSummaryV2ParamsAsCategoryUnclassified        DNSSummaryV2ParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r DNSSummaryV2ParamsAsCategory) IsKnown() bool {
+	switch r {
+	case DNSSummaryV2ParamsAsCategoryAccessISP, DNSSummaryV2ParamsAsCategoryHostingCloudContent, DNSSummaryV2ParamsAsCategoryOrganization, DNSSummaryV2ParamsAsCategoryUnclassified:
 		return true
 	}
 	return false
@@ -1283,6 +1308,13 @@ type DNSTimeseriesParams struct {
 	// intervals are only available for shorter ranges. If the requested interval is
 	// too granular for the date range, the request is rejected.
 	AggInterval param.Field[DNSTimeseriesParamsAggInterval] `query:"aggInterval"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]DNSTimeseriesParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1379,6 +1411,23 @@ const (
 func (r DNSTimeseriesParamsAggInterval) IsKnown() bool {
 	switch r {
 	case DNSTimeseriesParamsAggInterval15m, DNSTimeseriesParamsAggInterval1h, DNSTimeseriesParamsAggInterval1d, DNSTimeseriesParamsAggInterval1w:
+		return true
+	}
+	return false
+}
+
+type DNSTimeseriesParamsAsCategory string
+
+const (
+	DNSTimeseriesParamsAsCategoryAccessISP           DNSTimeseriesParamsAsCategory = "ACCESS_ISP"
+	DNSTimeseriesParamsAsCategoryHostingCloudContent DNSTimeseriesParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	DNSTimeseriesParamsAsCategoryOrganization        DNSTimeseriesParamsAsCategory = "ORGANIZATION"
+	DNSTimeseriesParamsAsCategoryUnclassified        DNSTimeseriesParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r DNSTimeseriesParamsAsCategory) IsKnown() bool {
+	switch r {
+	case DNSTimeseriesParamsAsCategoryAccessISP, DNSTimeseriesParamsAsCategoryHostingCloudContent, DNSTimeseriesParamsAsCategoryOrganization, DNSTimeseriesParamsAsCategoryUnclassified:
 		return true
 	}
 	return false
@@ -1648,6 +1697,13 @@ type DNSTimeseriesGroupsV2Params struct {
 	// intervals are only available for shorter ranges. If the requested interval is
 	// too granular for the date range, the request is rejected.
 	AggInterval param.Field[DNSTimeseriesGroupsV2ParamsAggInterval] `query:"aggInterval"`
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]DNSTimeseriesGroupsV2ParamsAsCategory] `query:"asCategory"`
 	// Filters results by Autonomous System. Specify one or more Autonomous System
 	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
 	// results. For example, `-174, 3356` excludes results from AS174, but includes
@@ -1745,6 +1801,7 @@ type DNSTimeseriesGroupsV2ParamsDimension string
 
 const (
 	DNSTimeseriesGroupsV2ParamsDimensionAs              DNSTimeseriesGroupsV2ParamsDimension = "AS"
+	DNSTimeseriesGroupsV2ParamsDimensionAsCategory      DNSTimeseriesGroupsV2ParamsDimension = "AS_CATEGORY"
 	DNSTimeseriesGroupsV2ParamsDimensionCacheHit        DNSTimeseriesGroupsV2ParamsDimension = "CACHE_HIT"
 	DNSTimeseriesGroupsV2ParamsDimensionDNSSEC          DNSTimeseriesGroupsV2ParamsDimension = "DNSSEC"
 	DNSTimeseriesGroupsV2ParamsDimensionDNSSECAware     DNSTimeseriesGroupsV2ParamsDimension = "DNSSEC_AWARE"
@@ -1762,7 +1819,7 @@ const (
 
 func (r DNSTimeseriesGroupsV2ParamsDimension) IsKnown() bool {
 	switch r {
-	case DNSTimeseriesGroupsV2ParamsDimensionAs, DNSTimeseriesGroupsV2ParamsDimensionCacheHit, DNSTimeseriesGroupsV2ParamsDimensionDNSSEC, DNSTimeseriesGroupsV2ParamsDimensionDNSSECAware, DNSTimeseriesGroupsV2ParamsDimensionDNSSECE2E, DNSTimeseriesGroupsV2ParamsDimensionIPVersion, DNSTimeseriesGroupsV2ParamsDimensionLocation, DNSTimeseriesGroupsV2ParamsDimensionMatchingAnswer, DNSTimeseriesGroupsV2ParamsDimensionProtocol, DNSTimeseriesGroupsV2ParamsDimensionQueryType, DNSTimeseriesGroupsV2ParamsDimensionResponseCode, DNSTimeseriesGroupsV2ParamsDimensionResponseTTL, DNSTimeseriesGroupsV2ParamsDimensionTLD, DNSTimeseriesGroupsV2ParamsDimensionTLDDNSMagnitude:
+	case DNSTimeseriesGroupsV2ParamsDimensionAs, DNSTimeseriesGroupsV2ParamsDimensionAsCategory, DNSTimeseriesGroupsV2ParamsDimensionCacheHit, DNSTimeseriesGroupsV2ParamsDimensionDNSSEC, DNSTimeseriesGroupsV2ParamsDimensionDNSSECAware, DNSTimeseriesGroupsV2ParamsDimensionDNSSECE2E, DNSTimeseriesGroupsV2ParamsDimensionIPVersion, DNSTimeseriesGroupsV2ParamsDimensionLocation, DNSTimeseriesGroupsV2ParamsDimensionMatchingAnswer, DNSTimeseriesGroupsV2ParamsDimensionProtocol, DNSTimeseriesGroupsV2ParamsDimensionQueryType, DNSTimeseriesGroupsV2ParamsDimensionResponseCode, DNSTimeseriesGroupsV2ParamsDimensionResponseTTL, DNSTimeseriesGroupsV2ParamsDimensionTLD, DNSTimeseriesGroupsV2ParamsDimensionTLDDNSMagnitude:
 		return true
 	}
 	return false
@@ -1786,6 +1843,23 @@ const (
 func (r DNSTimeseriesGroupsV2ParamsAggInterval) IsKnown() bool {
 	switch r {
 	case DNSTimeseriesGroupsV2ParamsAggInterval15m, DNSTimeseriesGroupsV2ParamsAggInterval1h, DNSTimeseriesGroupsV2ParamsAggInterval1d, DNSTimeseriesGroupsV2ParamsAggInterval1w:
+		return true
+	}
+	return false
+}
+
+type DNSTimeseriesGroupsV2ParamsAsCategory string
+
+const (
+	DNSTimeseriesGroupsV2ParamsAsCategoryAccessISP           DNSTimeseriesGroupsV2ParamsAsCategory = "ACCESS_ISP"
+	DNSTimeseriesGroupsV2ParamsAsCategoryHostingCloudContent DNSTimeseriesGroupsV2ParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	DNSTimeseriesGroupsV2ParamsAsCategoryOrganization        DNSTimeseriesGroupsV2ParamsAsCategory = "ORGANIZATION"
+	DNSTimeseriesGroupsV2ParamsAsCategoryUnclassified        DNSTimeseriesGroupsV2ParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r DNSTimeseriesGroupsV2ParamsAsCategory) IsKnown() bool {
+	switch r {
+	case DNSTimeseriesGroupsV2ParamsAsCategoryAccessISP, DNSTimeseriesGroupsV2ParamsAsCategoryHostingCloudContent, DNSTimeseriesGroupsV2ParamsAsCategoryOrganization, DNSTimeseriesGroupsV2ParamsAsCategoryUnclassified:
 		return true
 	}
 	return false

@@ -96,7 +96,6 @@ func TestNetworkSubnetWARPEditWithOptionalParams(t *testing.T) {
 			Comment:          cloudflare.F("example comment"),
 			IsDefaultNetwork: cloudflare.F(true),
 			Name:             cloudflare.F("IPv4 Cloudflare Source IPs"),
-			Network:          cloudflare.F("100.64.0.0/12"),
 		},
 	)
 	if err != nil {

@@ -72,7 +72,7 @@ func (r *ZoneTagService) Delete(ctx context.Context, params ZoneTagDeleteParams,
 		return err
 	}
 	path := fmt.Sprintf("zones/%s/tags", params.ZoneID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, nil, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, params, nil, opts...)
 	return err
 }
 
@@ -175,6 +175,7 @@ func (r *ZoneTagUpdateResponse) UnmarshalJSON(data []byte) (err error) {
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAlertingPolicy],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAlertingWebhook],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation],
+// [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplication],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectCloudflaredTunnel],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectCustomCertificate],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectCustomHostname],
@@ -228,6 +229,7 @@ func (r ZoneTagUpdateResponse) AsUnion() ZoneTagUpdateResponseUnion {
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAlertingPolicy],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAlertingWebhook],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation],
+// [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplication],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectCloudflaredTunnel],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectCustomCertificate],
 // [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectCustomHostname],
@@ -329,6 +331,11 @@ func init() {
 			TypeFilter:         gjson.JSON,
 			Type:               reflect.TypeOf(ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation{}),
 			DiscriminatorValue: "api_gateway_operation",
+		},
+		apijson.UnionVariant{
+			TypeFilter:         gjson.JSON,
+			Type:               reflect.TypeOf(ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplication{}),
+			DiscriminatorValue: "app_library_application",
 		},
 		apijson.UnionVariant{
 			TypeFilter:         gjson.JSON,
@@ -1299,6 +1306,72 @@ const (
 func (r ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAPIGatewayOperationType) IsKnown() bool {
 	switch r {
 	case ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAPIGatewayOperationTypeAPIGatewayOperation:
+		return true
+	}
+	return false
+}
+
+// Response for app_library_application resources
+type ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplication struct {
+	// Identifies the unique resource.
+	ID string `json:"id" api:"required"`
+	// ETag identifier for optimistic concurrency control. Formatted as "v1:<hash>"
+	// where the hash is the base64url-encoded SHA-256 (truncated to 128 bits) of the
+	// tags map canonicalized using RFC 8785 (JSON Canonicalization Scheme). Clients
+	// should treat ETags as opaque strings and pass them back via the If-Match header
+	// on write operations.
+	Etag string `json:"etag" api:"required"`
+	// Human-readable name of the resource.
+	Name string `json:"name" api:"required"`
+	// Contains key-value pairs of tags. Keys may contain at most 256 characters.
+	// Values may contain at most 1024 characters and may be empty for key-only tags.
+	Tags map[string]string                                                                 `json:"tags" api:"required"`
+	Type ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType `json:"type" api:"required"`
+	// Monotonic version of the resource's tags: the timestamp assigned when the tags
+	// were last written. Returned by read endpoints, by 2PC prepare (the version that
+	// will be assigned on commit, unless a concurrent write lands first, in which case
+	// a newer version is assigned), and by 2PC commit (the authoritative committed
+	// version). Omitted for untagged resources and delete commits: a deleted resource
+	// has no current version, and deletions are ordered by event order rather than by
+	// version.
+	TagsUpdatedAt time.Time                                                                         `json:"tags_updated_at" format:"date-time"`
+	JSON          zoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON `json:"-"`
+}
+
+// zoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON
+// contains the JSON metadata for the struct
+// [ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplication]
+type zoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON struct {
+	ID            apijson.Field
+	Etag          apijson.Field
+	Name          apijson.Field
+	Tags          apijson.Field
+	Type          apijson.Field
+	TagsUpdatedAt apijson.Field
+	raw           string
+	ExtraFields   map[string]apijson.Field
+}
+
+func (r *ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplication) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r zoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplication) implementsZoneTagUpdateResponse() {
+}
+
+type ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType string
+
+const (
+	ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationTypeAppLibraryApplication ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType = "app_library_application"
+)
+
+func (r ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType) IsKnown() bool {
+	switch r {
+	case ZoneTagUpdateResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationTypeAppLibraryApplication:
 		return true
 	}
 	return false
@@ -3629,6 +3702,7 @@ const (
 	ZoneTagUpdateResponseTypeAlertingPolicy           ZoneTagUpdateResponseType = "alerting_policy"
 	ZoneTagUpdateResponseTypeAlertingWebhook          ZoneTagUpdateResponseType = "alerting_webhook"
 	ZoneTagUpdateResponseTypeAPIGatewayOperation      ZoneTagUpdateResponseType = "api_gateway_operation"
+	ZoneTagUpdateResponseTypeAppLibraryApplication    ZoneTagUpdateResponseType = "app_library_application"
 	ZoneTagUpdateResponseTypeCloudflaredTunnel        ZoneTagUpdateResponseType = "cloudflared_tunnel"
 	ZoneTagUpdateResponseTypeCustomCertificate        ZoneTagUpdateResponseType = "custom_certificate"
 	ZoneTagUpdateResponseTypeCustomHostname           ZoneTagUpdateResponseType = "custom_hostname"
@@ -3667,7 +3741,7 @@ const (
 
 func (r ZoneTagUpdateResponseType) IsKnown() bool {
 	switch r {
-	case ZoneTagUpdateResponseTypeAccessApplication, ZoneTagUpdateResponseTypeAccessApplicationPolicy, ZoneTagUpdateResponseTypeAccessGroup, ZoneTagUpdateResponseTypeAccessServiceToken, ZoneTagUpdateResponseTypeAccount, ZoneTagUpdateResponseTypeAccountRuleset, ZoneTagUpdateResponseTypeAIGateway, ZoneTagUpdateResponseTypeAISearchInstance, ZoneTagUpdateResponseTypeAISearchNamespace, ZoneTagUpdateResponseTypeAlertingPolicy, ZoneTagUpdateResponseTypeAlertingWebhook, ZoneTagUpdateResponseTypeAPIGatewayOperation, ZoneTagUpdateResponseTypeCloudflaredTunnel, ZoneTagUpdateResponseTypeCustomCertificate, ZoneTagUpdateResponseTypeCustomHostname, ZoneTagUpdateResponseTypeCWSDeployment, ZoneTagUpdateResponseTypeCWSPolicy, ZoneTagUpdateResponseTypeCWSPolicySet, ZoneTagUpdateResponseTypeCWSWorkload, ZoneTagUpdateResponseTypeD1Database, ZoneTagUpdateResponseTypeDevice, ZoneTagUpdateResponseTypeDNSRecord, ZoneTagUpdateResponseTypeDurableObjectNamespace, ZoneTagUpdateResponseTypeGatewayList, ZoneTagUpdateResponseTypeGatewayRule, ZoneTagUpdateResponseTypeHealthcheck, ZoneTagUpdateResponseTypeImage, ZoneTagUpdateResponseTypeInfrastructureTarget, ZoneTagUpdateResponseTypeKVNamespace, ZoneTagUpdateResponseTypeLoadBalancer, ZoneTagUpdateResponseTypeLoadBalancerMonitor, ZoneTagUpdateResponseTypeLoadBalancerPool, ZoneTagUpdateResponseTypeManagedClientCertificate, ZoneTagUpdateResponseTypeNamespaceWorker, ZoneTagUpdateResponseTypePagesProject, ZoneTagUpdateResponseTypeQueue, ZoneTagUpdateResponseTypeR2Bucket, ZoneTagUpdateResponseTypeResourceShare, ZoneTagUpdateResponseTypeStreamLiveInput, ZoneTagUpdateResponseTypeStreamVideo, ZoneTagUpdateResponseTypeVectorizeIndex, ZoneTagUpdateResponseTypeWorker, ZoneTagUpdateResponseTypeWorkerRoute, ZoneTagUpdateResponseTypeWorkerVersion, ZoneTagUpdateResponseTypeZone, ZoneTagUpdateResponseTypeZoneRuleset:
+	case ZoneTagUpdateResponseTypeAccessApplication, ZoneTagUpdateResponseTypeAccessApplicationPolicy, ZoneTagUpdateResponseTypeAccessGroup, ZoneTagUpdateResponseTypeAccessServiceToken, ZoneTagUpdateResponseTypeAccount, ZoneTagUpdateResponseTypeAccountRuleset, ZoneTagUpdateResponseTypeAIGateway, ZoneTagUpdateResponseTypeAISearchInstance, ZoneTagUpdateResponseTypeAISearchNamespace, ZoneTagUpdateResponseTypeAlertingPolicy, ZoneTagUpdateResponseTypeAlertingWebhook, ZoneTagUpdateResponseTypeAPIGatewayOperation, ZoneTagUpdateResponseTypeAppLibraryApplication, ZoneTagUpdateResponseTypeCloudflaredTunnel, ZoneTagUpdateResponseTypeCustomCertificate, ZoneTagUpdateResponseTypeCustomHostname, ZoneTagUpdateResponseTypeCWSDeployment, ZoneTagUpdateResponseTypeCWSPolicy, ZoneTagUpdateResponseTypeCWSPolicySet, ZoneTagUpdateResponseTypeCWSWorkload, ZoneTagUpdateResponseTypeD1Database, ZoneTagUpdateResponseTypeDevice, ZoneTagUpdateResponseTypeDNSRecord, ZoneTagUpdateResponseTypeDurableObjectNamespace, ZoneTagUpdateResponseTypeGatewayList, ZoneTagUpdateResponseTypeGatewayRule, ZoneTagUpdateResponseTypeHealthcheck, ZoneTagUpdateResponseTypeImage, ZoneTagUpdateResponseTypeInfrastructureTarget, ZoneTagUpdateResponseTypeKVNamespace, ZoneTagUpdateResponseTypeLoadBalancer, ZoneTagUpdateResponseTypeLoadBalancerMonitor, ZoneTagUpdateResponseTypeLoadBalancerPool, ZoneTagUpdateResponseTypeManagedClientCertificate, ZoneTagUpdateResponseTypeNamespaceWorker, ZoneTagUpdateResponseTypePagesProject, ZoneTagUpdateResponseTypeQueue, ZoneTagUpdateResponseTypeR2Bucket, ZoneTagUpdateResponseTypeResourceShare, ZoneTagUpdateResponseTypeStreamLiveInput, ZoneTagUpdateResponseTypeStreamVideo, ZoneTagUpdateResponseTypeVectorizeIndex, ZoneTagUpdateResponseTypeWorker, ZoneTagUpdateResponseTypeWorkerRoute, ZoneTagUpdateResponseTypeWorkerVersion, ZoneTagUpdateResponseTypeZone, ZoneTagUpdateResponseTypeZoneRuleset:
 		return true
 	}
 	return false
@@ -3755,6 +3829,7 @@ func (r *ZoneTagGetResponse) UnmarshalJSON(data []byte) (err error) {
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAlertingPolicy],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAlertingWebhook],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation],
+// [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplication],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectCloudflaredTunnel],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectCustomCertificate],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectCustomHostname],
@@ -3808,6 +3883,7 @@ func (r ZoneTagGetResponse) AsUnion() ZoneTagGetResponseUnion {
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAlertingPolicy],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAlertingWebhook],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation],
+// [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplication],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectCloudflaredTunnel],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectCustomCertificate],
 // [ZoneTagGetResponseResourceTaggingTaggedResourceObjectCustomHostname],
@@ -3909,6 +3985,11 @@ func init() {
 			TypeFilter:         gjson.JSON,
 			Type:               reflect.TypeOf(ZoneTagGetResponseResourceTaggingTaggedResourceObjectAPIGatewayOperation{}),
 			DiscriminatorValue: "api_gateway_operation",
+		},
+		apijson.UnionVariant{
+			TypeFilter:         gjson.JSON,
+			Type:               reflect.TypeOf(ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplication{}),
+			DiscriminatorValue: "app_library_application",
 		},
 		apijson.UnionVariant{
 			TypeFilter:         gjson.JSON,
@@ -4879,6 +4960,72 @@ const (
 func (r ZoneTagGetResponseResourceTaggingTaggedResourceObjectAPIGatewayOperationType) IsKnown() bool {
 	switch r {
 	case ZoneTagGetResponseResourceTaggingTaggedResourceObjectAPIGatewayOperationTypeAPIGatewayOperation:
+		return true
+	}
+	return false
+}
+
+// Response for app_library_application resources
+type ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplication struct {
+	// Identifies the unique resource.
+	ID string `json:"id" api:"required"`
+	// ETag identifier for optimistic concurrency control. Formatted as "v1:<hash>"
+	// where the hash is the base64url-encoded SHA-256 (truncated to 128 bits) of the
+	// tags map canonicalized using RFC 8785 (JSON Canonicalization Scheme). Clients
+	// should treat ETags as opaque strings and pass them back via the If-Match header
+	// on write operations.
+	Etag string `json:"etag" api:"required"`
+	// Human-readable name of the resource.
+	Name string `json:"name" api:"required"`
+	// Contains key-value pairs of tags. Keys may contain at most 256 characters.
+	// Values may contain at most 1024 characters and may be empty for key-only tags.
+	Tags map[string]string                                                              `json:"tags" api:"required"`
+	Type ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType `json:"type" api:"required"`
+	// Monotonic version of the resource's tags: the timestamp assigned when the tags
+	// were last written. Returned by read endpoints, by 2PC prepare (the version that
+	// will be assigned on commit, unless a concurrent write lands first, in which case
+	// a newer version is assigned), and by 2PC commit (the authoritative committed
+	// version). Omitted for untagged resources and delete commits: a deleted resource
+	// has no current version, and deletions are ordered by event order rather than by
+	// version.
+	TagsUpdatedAt time.Time                                                                      `json:"tags_updated_at" format:"date-time"`
+	JSON          zoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON `json:"-"`
+}
+
+// zoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON
+// contains the JSON metadata for the struct
+// [ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplication]
+type zoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON struct {
+	ID            apijson.Field
+	Etag          apijson.Field
+	Name          apijson.Field
+	Tags          apijson.Field
+	Type          apijson.Field
+	TagsUpdatedAt apijson.Field
+	raw           string
+	ExtraFields   map[string]apijson.Field
+}
+
+func (r *ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplication) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r zoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationJSON) RawJSON() string {
+	return r.raw
+}
+
+func (r ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplication) implementsZoneTagGetResponse() {
+}
+
+type ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType string
+
+const (
+	ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationTypeAppLibraryApplication ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType = "app_library_application"
+)
+
+func (r ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationType) IsKnown() bool {
+	switch r {
+	case ZoneTagGetResponseResourceTaggingTaggedResourceObjectAppLibraryApplicationTypeAppLibraryApplication:
 		return true
 	}
 	return false
@@ -7204,6 +7351,7 @@ const (
 	ZoneTagGetResponseTypeAlertingPolicy           ZoneTagGetResponseType = "alerting_policy"
 	ZoneTagGetResponseTypeAlertingWebhook          ZoneTagGetResponseType = "alerting_webhook"
 	ZoneTagGetResponseTypeAPIGatewayOperation      ZoneTagGetResponseType = "api_gateway_operation"
+	ZoneTagGetResponseTypeAppLibraryApplication    ZoneTagGetResponseType = "app_library_application"
 	ZoneTagGetResponseTypeCloudflaredTunnel        ZoneTagGetResponseType = "cloudflared_tunnel"
 	ZoneTagGetResponseTypeCustomCertificate        ZoneTagGetResponseType = "custom_certificate"
 	ZoneTagGetResponseTypeCustomHostname           ZoneTagGetResponseType = "custom_hostname"
@@ -7242,7 +7390,7 @@ const (
 
 func (r ZoneTagGetResponseType) IsKnown() bool {
 	switch r {
-	case ZoneTagGetResponseTypeAccessApplication, ZoneTagGetResponseTypeAccessApplicationPolicy, ZoneTagGetResponseTypeAccessGroup, ZoneTagGetResponseTypeAccessServiceToken, ZoneTagGetResponseTypeAccount, ZoneTagGetResponseTypeAccountRuleset, ZoneTagGetResponseTypeAIGateway, ZoneTagGetResponseTypeAISearchInstance, ZoneTagGetResponseTypeAISearchNamespace, ZoneTagGetResponseTypeAlertingPolicy, ZoneTagGetResponseTypeAlertingWebhook, ZoneTagGetResponseTypeAPIGatewayOperation, ZoneTagGetResponseTypeCloudflaredTunnel, ZoneTagGetResponseTypeCustomCertificate, ZoneTagGetResponseTypeCustomHostname, ZoneTagGetResponseTypeCWSDeployment, ZoneTagGetResponseTypeCWSPolicy, ZoneTagGetResponseTypeCWSPolicySet, ZoneTagGetResponseTypeCWSWorkload, ZoneTagGetResponseTypeD1Database, ZoneTagGetResponseTypeDevice, ZoneTagGetResponseTypeDNSRecord, ZoneTagGetResponseTypeDurableObjectNamespace, ZoneTagGetResponseTypeGatewayList, ZoneTagGetResponseTypeGatewayRule, ZoneTagGetResponseTypeHealthcheck, ZoneTagGetResponseTypeImage, ZoneTagGetResponseTypeInfrastructureTarget, ZoneTagGetResponseTypeKVNamespace, ZoneTagGetResponseTypeLoadBalancer, ZoneTagGetResponseTypeLoadBalancerMonitor, ZoneTagGetResponseTypeLoadBalancerPool, ZoneTagGetResponseTypeManagedClientCertificate, ZoneTagGetResponseTypeNamespaceWorker, ZoneTagGetResponseTypePagesProject, ZoneTagGetResponseTypeQueue, ZoneTagGetResponseTypeR2Bucket, ZoneTagGetResponseTypeResourceShare, ZoneTagGetResponseTypeStreamLiveInput, ZoneTagGetResponseTypeStreamVideo, ZoneTagGetResponseTypeVectorizeIndex, ZoneTagGetResponseTypeWorker, ZoneTagGetResponseTypeWorkerRoute, ZoneTagGetResponseTypeWorkerVersion, ZoneTagGetResponseTypeZone, ZoneTagGetResponseTypeZoneRuleset:
+	case ZoneTagGetResponseTypeAccessApplication, ZoneTagGetResponseTypeAccessApplicationPolicy, ZoneTagGetResponseTypeAccessGroup, ZoneTagGetResponseTypeAccessServiceToken, ZoneTagGetResponseTypeAccount, ZoneTagGetResponseTypeAccountRuleset, ZoneTagGetResponseTypeAIGateway, ZoneTagGetResponseTypeAISearchInstance, ZoneTagGetResponseTypeAISearchNamespace, ZoneTagGetResponseTypeAlertingPolicy, ZoneTagGetResponseTypeAlertingWebhook, ZoneTagGetResponseTypeAPIGatewayOperation, ZoneTagGetResponseTypeAppLibraryApplication, ZoneTagGetResponseTypeCloudflaredTunnel, ZoneTagGetResponseTypeCustomCertificate, ZoneTagGetResponseTypeCustomHostname, ZoneTagGetResponseTypeCWSDeployment, ZoneTagGetResponseTypeCWSPolicy, ZoneTagGetResponseTypeCWSPolicySet, ZoneTagGetResponseTypeCWSWorkload, ZoneTagGetResponseTypeD1Database, ZoneTagGetResponseTypeDevice, ZoneTagGetResponseTypeDNSRecord, ZoneTagGetResponseTypeDurableObjectNamespace, ZoneTagGetResponseTypeGatewayList, ZoneTagGetResponseTypeGatewayRule, ZoneTagGetResponseTypeHealthcheck, ZoneTagGetResponseTypeImage, ZoneTagGetResponseTypeInfrastructureTarget, ZoneTagGetResponseTypeKVNamespace, ZoneTagGetResponseTypeLoadBalancer, ZoneTagGetResponseTypeLoadBalancerMonitor, ZoneTagGetResponseTypeLoadBalancerPool, ZoneTagGetResponseTypeManagedClientCertificate, ZoneTagGetResponseTypeNamespaceWorker, ZoneTagGetResponseTypePagesProject, ZoneTagGetResponseTypeQueue, ZoneTagGetResponseTypeR2Bucket, ZoneTagGetResponseTypeResourceShare, ZoneTagGetResponseTypeStreamLiveInput, ZoneTagGetResponseTypeStreamVideo, ZoneTagGetResponseTypeVectorizeIndex, ZoneTagGetResponseTypeWorker, ZoneTagGetResponseTypeWorkerRoute, ZoneTagGetResponseTypeWorkerVersion, ZoneTagGetResponseTypeZone, ZoneTagGetResponseTypeZoneRuleset:
 		return true
 	}
 	return false
@@ -7532,8 +7680,48 @@ func (r ZoneTagUpdateResponseEnvelopeSuccess) IsKnown() bool {
 
 type ZoneTagDeleteParams struct {
 	// Zone ID is required only for zone-level resources
-	ZoneID  param.Field[string] `path:"zone_id" api:"required"`
-	IfMatch param.Field[string] `header:"If-Match"`
+	ZoneID param.Field[string] `path:"zone_id" api:"required"`
+	// The ID of the resource to remove tags from.
+	ResourceID param.Field[string] `query:"resource_id" api:"required"`
+	// The type of the resource.
+	ResourceType param.Field[ZoneTagDeleteParamsResourceType] `query:"resource_type" api:"required"`
+	// Access application ID identifier. Required for access_application_policy
+	// resources.
+	AccessApplicationID param.Field[string] `query:"access_application_id" format:"uuid"`
+	IfMatch             param.Field[string] `header:"If-Match"`
+}
+
+// URLQuery serializes [ZoneTagDeleteParams]'s query parameters as `url.Values`.
+func (r ZoneTagDeleteParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+// The type of the resource.
+type ZoneTagDeleteParamsResourceType string
+
+const (
+	ZoneTagDeleteParamsResourceTypeAccessApplicationPolicy  ZoneTagDeleteParamsResourceType = "access_application_policy"
+	ZoneTagDeleteParamsResourceTypeAPIGatewayOperation      ZoneTagDeleteParamsResourceType = "api_gateway_operation"
+	ZoneTagDeleteParamsResourceTypeCustomCertificate        ZoneTagDeleteParamsResourceType = "custom_certificate"
+	ZoneTagDeleteParamsResourceTypeCustomHostname           ZoneTagDeleteParamsResourceType = "custom_hostname"
+	ZoneTagDeleteParamsResourceTypeDNSRecord                ZoneTagDeleteParamsResourceType = "dns_record"
+	ZoneTagDeleteParamsResourceTypeHealthcheck              ZoneTagDeleteParamsResourceType = "healthcheck"
+	ZoneTagDeleteParamsResourceTypeLoadBalancer             ZoneTagDeleteParamsResourceType = "load_balancer"
+	ZoneTagDeleteParamsResourceTypeManagedClientCertificate ZoneTagDeleteParamsResourceType = "managed_client_certificate"
+	ZoneTagDeleteParamsResourceTypeWorkerRoute              ZoneTagDeleteParamsResourceType = "worker_route"
+	ZoneTagDeleteParamsResourceTypeZone                     ZoneTagDeleteParamsResourceType = "zone"
+	ZoneTagDeleteParamsResourceTypeZoneRuleset              ZoneTagDeleteParamsResourceType = "zone_ruleset"
+)
+
+func (r ZoneTagDeleteParamsResourceType) IsKnown() bool {
+	switch r {
+	case ZoneTagDeleteParamsResourceTypeAccessApplicationPolicy, ZoneTagDeleteParamsResourceTypeAPIGatewayOperation, ZoneTagDeleteParamsResourceTypeCustomCertificate, ZoneTagDeleteParamsResourceTypeCustomHostname, ZoneTagDeleteParamsResourceTypeDNSRecord, ZoneTagDeleteParamsResourceTypeHealthcheck, ZoneTagDeleteParamsResourceTypeLoadBalancer, ZoneTagDeleteParamsResourceTypeManagedClientCertificate, ZoneTagDeleteParamsResourceTypeWorkerRoute, ZoneTagDeleteParamsResourceTypeZone, ZoneTagDeleteParamsResourceTypeZoneRuleset:
+		return true
+	}
+	return false
 }
 
 type ZoneTagGetParams struct {
