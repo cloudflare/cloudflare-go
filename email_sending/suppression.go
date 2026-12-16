@@ -204,7 +204,7 @@ func (r suppressionNewResponseJSON) RawJSON() string {
 // account, or `sending_domain` for one envelope MAIL FROM domain.
 type SuppressionNewResponseScope struct {
 	// Blocks the recipient for every sending domain of the account.
-	Type SuppressionNewResponseScopeType `json:"type" api:"required"`
+	Type SuppressionNewResponseScopeTypeType `json:"type" api:"required"`
 	// The sending domain: the domain part of the envelope MAIL FROM, lowercase,
 	// without a trailing dot.
 	Value string                          `json:"value"`
@@ -399,7 +399,7 @@ func (r suppressionListResponseJSON) RawJSON() string {
 // account, or `sending_domain` for one envelope MAIL FROM domain.
 type SuppressionListResponseScope struct {
 	// Blocks the recipient for every sending domain of the account.
-	Type SuppressionListResponseScopeType `json:"type" api:"required"`
+	Type SuppressionListResponseScopeTypeType `json:"type" api:"required"`
 	// The sending domain: the domain part of the envelope MAIL FROM, lowercase,
 	// without a trailing dot.
 	Value string                           `json:"value"`
@@ -574,7 +574,7 @@ func (r suppressionDeleteResponseJSON) RawJSON() string {
 // account, or `sending_domain` for one envelope MAIL FROM domain.
 type SuppressionDeleteResponseScope struct {
 	// Blocks the recipient for every sending domain of the account.
-	Type SuppressionDeleteResponseScopeType `json:"type" api:"required"`
+	Type SuppressionDeleteResponseScopeTypeType `json:"type" api:"required"`
 	// The sending domain: the domain part of the envelope MAIL FROM, lowercase,
 	// without a trailing dot.
 	Value string                             `json:"value"`
@@ -769,7 +769,7 @@ func (r suppressionEditResponseJSON) RawJSON() string {
 // account, or `sending_domain` for one envelope MAIL FROM domain.
 type SuppressionEditResponseScope struct {
 	// Blocks the recipient for every sending domain of the account.
-	Type SuppressionEditResponseScopeType `json:"type" api:"required"`
+	Type SuppressionEditResponseScopeTypeType `json:"type" api:"required"`
 	// The sending domain: the domain part of the envelope MAIL FROM, lowercase,
 	// without a trailing dot.
 	Value string                           `json:"value"`
@@ -964,7 +964,7 @@ func (r suppressionGetResponseJSON) RawJSON() string {
 // account, or `sending_domain` for one envelope MAIL FROM domain.
 type SuppressionGetResponseScope struct {
 	// Blocks the recipient for every sending domain of the account.
-	Type SuppressionGetResponseScopeType `json:"type" api:"required"`
+	Type SuppressionGetResponseScopeTypeType `json:"type" api:"required"`
 	// The sending domain: the domain part of the envelope MAIL FROM, lowercase,
 	// without a trailing dot.
 	Value string                          `json:"value"`
@@ -1213,7 +1213,7 @@ func (r SuppressionImportResponseItemsStatus) IsKnown() bool {
 // account, or `sending_domain` for one envelope MAIL FROM domain.
 type SuppressionImportResponseItemsScope struct {
 	// Blocks the recipient for every sending domain of the account.
-	Type SuppressionImportResponseItemsScopeType `json:"type" api:"required"`
+	Type SuppressionImportResponseItemsScopeTypeType `json:"type" api:"required"`
 	// The sending domain: the domain part of the envelope MAIL FROM, lowercase,
 	// without a trailing dot.
 	Value string                                  `json:"value"`
