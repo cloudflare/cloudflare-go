@@ -357,6 +357,8 @@ type CustomHostnameNewResponseSSL struct {
 	BundleMethod BundleMethod `json:"bundle_method"`
 	// The Certificate Authority that will issue the certificate.
 	CertificateAuthority shared.CertificateCA `json:"certificate_authority"`
+	// List of SSL certificates for the custom hostname.
+	Certificates []CustomHostnameNewResponseSSLCertificate `json:"certificates"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrID string `json:"custom_csr_id"`
 	// DCV Delegation records for domain validation.
@@ -396,6 +398,7 @@ type customHostnameNewResponseSSLJSON struct {
 	ID                   apijson.Field
 	BundleMethod         apijson.Field
 	CertificateAuthority apijson.Field
+	Certificates         apijson.Field
 	CustomCsrID          apijson.Field
 	DCVDelegationRecords apijson.Field
 	ExpiresOn            apijson.Field
@@ -420,6 +423,49 @@ func (r *CustomHostnameNewResponseSSL) UnmarshalJSON(data []byte) (err error) {
 }
 
 func (r customHostnameNewResponseSSLJSON) RawJSON() string {
+	return r.raw
+}
+
+type CustomHostnameNewResponseSSLCertificate struct {
+	// Custom hostname SSL certificate identifier tag.
+	ID string `json:"id"`
+	// The time the certificate expires on.
+	ExpiresOn time.Time `json:"expires_on" format:"date-time"`
+	// The SHA-256 fingerprint of the certificate.
+	FingerprintSha256 string `json:"fingerprint_sha256"`
+	// The time the certificate was issued.
+	IssuedOn time.Time `json:"issued_on" format:"date-time"`
+	// The issuer on the certificate.
+	Issuer string `json:"issuer"`
+	// The serial number on the certificate.
+	SerialNumber string `json:"serial_number"`
+	// The signature on the certificate.
+	Signature string `json:"signature"`
+	// The time the custom certificate was uploaded.
+	UploadedOn time.Time                                   `json:"uploaded_on" format:"date-time"`
+	JSON       customHostnameNewResponseSSLCertificateJSON `json:"-"`
+}
+
+// customHostnameNewResponseSSLCertificateJSON contains the JSON metadata for the
+// struct [CustomHostnameNewResponseSSLCertificate]
+type customHostnameNewResponseSSLCertificateJSON struct {
+	ID                apijson.Field
+	ExpiresOn         apijson.Field
+	FingerprintSha256 apijson.Field
+	IssuedOn          apijson.Field
+	Issuer            apijson.Field
+	SerialNumber      apijson.Field
+	Signature         apijson.Field
+	UploadedOn        apijson.Field
+	raw               string
+	ExtraFields       map[string]apijson.Field
+}
+
+func (r *CustomHostnameNewResponseSSLCertificate) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r customHostnameNewResponseSSLCertificateJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -845,6 +891,8 @@ type CustomHostnameListResponseSSL struct {
 	BundleMethod BundleMethod `json:"bundle_method"`
 	// The Certificate Authority that will issue the certificate.
 	CertificateAuthority shared.CertificateCA `json:"certificate_authority"`
+	// List of SSL certificates for the custom hostname.
+	Certificates []CustomHostnameListResponseSSLCertificate `json:"certificates"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrID string `json:"custom_csr_id"`
 	// DCV Delegation records for domain validation.
@@ -884,6 +932,7 @@ type customHostnameListResponseSSLJSON struct {
 	ID                   apijson.Field
 	BundleMethod         apijson.Field
 	CertificateAuthority apijson.Field
+	Certificates         apijson.Field
 	CustomCsrID          apijson.Field
 	DCVDelegationRecords apijson.Field
 	ExpiresOn            apijson.Field
@@ -908,6 +957,49 @@ func (r *CustomHostnameListResponseSSL) UnmarshalJSON(data []byte) (err error) {
 }
 
 func (r customHostnameListResponseSSLJSON) RawJSON() string {
+	return r.raw
+}
+
+type CustomHostnameListResponseSSLCertificate struct {
+	// Custom hostname SSL certificate identifier tag.
+	ID string `json:"id"`
+	// The time the certificate expires on.
+	ExpiresOn time.Time `json:"expires_on" format:"date-time"`
+	// The SHA-256 fingerprint of the certificate.
+	FingerprintSha256 string `json:"fingerprint_sha256"`
+	// The time the certificate was issued.
+	IssuedOn time.Time `json:"issued_on" format:"date-time"`
+	// The issuer on the certificate.
+	Issuer string `json:"issuer"`
+	// The serial number on the certificate.
+	SerialNumber string `json:"serial_number"`
+	// The signature on the certificate.
+	Signature string `json:"signature"`
+	// The time the custom certificate was uploaded.
+	UploadedOn time.Time                                    `json:"uploaded_on" format:"date-time"`
+	JSON       customHostnameListResponseSSLCertificateJSON `json:"-"`
+}
+
+// customHostnameListResponseSSLCertificateJSON contains the JSON metadata for the
+// struct [CustomHostnameListResponseSSLCertificate]
+type customHostnameListResponseSSLCertificateJSON struct {
+	ID                apijson.Field
+	ExpiresOn         apijson.Field
+	FingerprintSha256 apijson.Field
+	IssuedOn          apijson.Field
+	Issuer            apijson.Field
+	SerialNumber      apijson.Field
+	Signature         apijson.Field
+	UploadedOn        apijson.Field
+	raw               string
+	ExtraFields       map[string]apijson.Field
+}
+
+func (r *CustomHostnameListResponseSSLCertificate) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r customHostnameListResponseSSLCertificateJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -1355,6 +1447,8 @@ type CustomHostnameEditResponseSSL struct {
 	BundleMethod BundleMethod `json:"bundle_method"`
 	// The Certificate Authority that will issue the certificate.
 	CertificateAuthority shared.CertificateCA `json:"certificate_authority"`
+	// List of SSL certificates for the custom hostname.
+	Certificates []CustomHostnameEditResponseSSLCertificate `json:"certificates"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrID string `json:"custom_csr_id"`
 	// DCV Delegation records for domain validation.
@@ -1394,6 +1488,7 @@ type customHostnameEditResponseSSLJSON struct {
 	ID                   apijson.Field
 	BundleMethod         apijson.Field
 	CertificateAuthority apijson.Field
+	Certificates         apijson.Field
 	CustomCsrID          apijson.Field
 	DCVDelegationRecords apijson.Field
 	ExpiresOn            apijson.Field
@@ -1418,6 +1513,49 @@ func (r *CustomHostnameEditResponseSSL) UnmarshalJSON(data []byte) (err error) {
 }
 
 func (r customHostnameEditResponseSSLJSON) RawJSON() string {
+	return r.raw
+}
+
+type CustomHostnameEditResponseSSLCertificate struct {
+	// Custom hostname SSL certificate identifier tag.
+	ID string `json:"id"`
+	// The time the certificate expires on.
+	ExpiresOn time.Time `json:"expires_on" format:"date-time"`
+	// The SHA-256 fingerprint of the certificate.
+	FingerprintSha256 string `json:"fingerprint_sha256"`
+	// The time the certificate was issued.
+	IssuedOn time.Time `json:"issued_on" format:"date-time"`
+	// The issuer on the certificate.
+	Issuer string `json:"issuer"`
+	// The serial number on the certificate.
+	SerialNumber string `json:"serial_number"`
+	// The signature on the certificate.
+	Signature string `json:"signature"`
+	// The time the custom certificate was uploaded.
+	UploadedOn time.Time                                    `json:"uploaded_on" format:"date-time"`
+	JSON       customHostnameEditResponseSSLCertificateJSON `json:"-"`
+}
+
+// customHostnameEditResponseSSLCertificateJSON contains the JSON metadata for the
+// struct [CustomHostnameEditResponseSSLCertificate]
+type customHostnameEditResponseSSLCertificateJSON struct {
+	ID                apijson.Field
+	ExpiresOn         apijson.Field
+	FingerprintSha256 apijson.Field
+	IssuedOn          apijson.Field
+	Issuer            apijson.Field
+	SerialNumber      apijson.Field
+	Signature         apijson.Field
+	UploadedOn        apijson.Field
+	raw               string
+	ExtraFields       map[string]apijson.Field
+}
+
+func (r *CustomHostnameEditResponseSSLCertificate) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r customHostnameEditResponseSSLCertificateJSON) RawJSON() string {
 	return r.raw
 }
 
@@ -1843,6 +1981,8 @@ type CustomHostnameGetResponseSSL struct {
 	BundleMethod BundleMethod `json:"bundle_method"`
 	// The Certificate Authority that will issue the certificate.
 	CertificateAuthority shared.CertificateCA `json:"certificate_authority"`
+	// List of SSL certificates for the custom hostname.
+	Certificates []CustomHostnameGetResponseSSLCertificate `json:"certificates"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrID string `json:"custom_csr_id"`
 	// DCV Delegation records for domain validation.
@@ -1882,6 +2022,7 @@ type customHostnameGetResponseSSLJSON struct {
 	ID                   apijson.Field
 	BundleMethod         apijson.Field
 	CertificateAuthority apijson.Field
+	Certificates         apijson.Field
 	CustomCsrID          apijson.Field
 	DCVDelegationRecords apijson.Field
 	ExpiresOn            apijson.Field
@@ -1906,6 +2047,49 @@ func (r *CustomHostnameGetResponseSSL) UnmarshalJSON(data []byte) (err error) {
 }
 
 func (r customHostnameGetResponseSSLJSON) RawJSON() string {
+	return r.raw
+}
+
+type CustomHostnameGetResponseSSLCertificate struct {
+	// Custom hostname SSL certificate identifier tag.
+	ID string `json:"id"`
+	// The time the certificate expires on.
+	ExpiresOn time.Time `json:"expires_on" format:"date-time"`
+	// The SHA-256 fingerprint of the certificate.
+	FingerprintSha256 string `json:"fingerprint_sha256"`
+	// The time the certificate was issued.
+	IssuedOn time.Time `json:"issued_on" format:"date-time"`
+	// The issuer on the certificate.
+	Issuer string `json:"issuer"`
+	// The serial number on the certificate.
+	SerialNumber string `json:"serial_number"`
+	// The signature on the certificate.
+	Signature string `json:"signature"`
+	// The time the custom certificate was uploaded.
+	UploadedOn time.Time                                   `json:"uploaded_on" format:"date-time"`
+	JSON       customHostnameGetResponseSSLCertificateJSON `json:"-"`
+}
+
+// customHostnameGetResponseSSLCertificateJSON contains the JSON metadata for the
+// struct [CustomHostnameGetResponseSSLCertificate]
+type customHostnameGetResponseSSLCertificateJSON struct {
+	ID                apijson.Field
+	ExpiresOn         apijson.Field
+	FingerprintSha256 apijson.Field
+	IssuedOn          apijson.Field
+	Issuer            apijson.Field
+	SerialNumber      apijson.Field
+	Signature         apijson.Field
+	UploadedOn        apijson.Field
+	raw               string
+	ExtraFields       map[string]apijson.Field
+}
+
+func (r *CustomHostnameGetResponseSSLCertificate) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r customHostnameGetResponseSSLCertificateJSON) RawJSON() string {
 	return r.raw
 }
 
